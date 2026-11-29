@@ -302,6 +302,19 @@ const Index = () => {
             decoding="async"
             className="w-full h-full object-cover object-center brightness-110 contrast-105"
           />
+          {/* Cinematic loop made from the same still; the image above is the first paint and the reduced-motion fallback. */}
+          <video
+            src="/media/academy-hero.mp4"
+            poster="/hero-bg.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 w-full h-full object-cover object-center brightness-110 contrast-105 motion-reduce:hidden"
+          />
         </div>
 
         {/* Overlays — left text area covered, trainer on right kept clear */}
