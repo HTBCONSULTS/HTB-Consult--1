@@ -4,6 +4,17 @@ import { optionalAuth, type AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
 
+// The registration forms must keep working even if an unrelated startup migration fails,
+// so the route guarantees its own columns once per process before the first save.
+let columnsReady: Promise<void> | null = null;
+function ensureRegistrationColumns() {
+  columnsReady ??= pool.query(`
+    ALTER TABLE cybersecurity_interest_submissions ADD COLUMN IF NOT EXISTS programme TEXT NOT NULL DEFAULT 'Cybersecurity Bootcamp';
+    ALTER TABLE cybersecurity_interest_submissions ADD COLUMN IF NOT EXISTS user_id TEXT;
+  `).then(() => undefined, err => { columnsReady = null; throw err; });
+  return columnsReady;
+}
+
 const allowedCountries = new Set(["United Kingdom", "Nigeria", "Other"]);
 const allowedBackgrounds = new Set(["Student", "Graduate", "Career changer", "Working professional", "IT professional", "Business owner", "Other"]);
 const allowedProgrammes = new Set([
@@ -38,6 +49,7 @@ router.post("/interests", optionalAuth, async (req: AuthRequest, res) => {
     if (!allowedProgrammes.has(selectedProgramme)) return res.status(400).json({ error: "Please choose a programme." });
     if (consent !== true) return res.status(400).json({ error: "Please agree to be contacted about this programme." });
 
+    await ensureRegistrationColumns();
     const { rows } = await pool.query(
       `INSERT INTO cybersecurity_interest_submissions (full_name, email, country, background, goal, consent)
        VALUES ($1, $2, $3, $4, $5, $6)

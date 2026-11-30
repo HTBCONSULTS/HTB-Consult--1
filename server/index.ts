@@ -57,7 +57,9 @@ pool.connect()
   .then(client => {
     logger.info("Database: connected successfully");
     client.release();
-    return initSchema();
+    return initSchema().catch((err: Error) => {
+      logger.error("Database: schema setup failed; continuing with migrations", { error: err.message });
+    });
   })
   .then(() => runMigrations())
   .then(() => logger.info("Database: schema and migrations applied"))
