@@ -17,6 +17,20 @@ router.get("/cybersecurity-interests", requireAdmin, async (_req, res) => {
   }
 });
 
+router.delete("/cybersecurity-interests/:id", requireAdmin, async (req, res) => {
+  const id = String(req.params.id);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return res.status(400).json({ error: "Invalid registration id" });
+  }
+  try {
+    const { rowCount } = await pool.query("DELETE FROM cybersecurity_interest_submissions WHERE id = $1", [id]);
+    if (!rowCount) return res.status(404).json({ error: "Registration not found" });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to delete registration" });
+  }
+});
+
 router.get("/stats", requireAdmin, async (_req, res) => {
   try {
     const [courses, mentors, enrollments, users, revenue, completed, bookings, articles, registrations] = await Promise.all([
