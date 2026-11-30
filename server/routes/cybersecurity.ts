@@ -51,8 +51,8 @@ router.post("/interests", optionalAuth, async (req: AuthRequest, res) => {
 
     await ensureRegistrationColumns();
     const { rows } = await pool.query(
-      `INSERT INTO cybersecurity_interest_submissions (full_name, email, country, background, goal, consent)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO cybersecurity_interest_submissions (full_name, email, country, background, goal, consent, programme, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, created_at`,
       [fullName, normalizedEmail, selectedCountry, selectedBackground, trimmedGoal || null, true, selectedProgramme, req.user?.id ?? null]
     );
