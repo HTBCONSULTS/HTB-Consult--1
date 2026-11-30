@@ -60,7 +60,9 @@ router.post("/interests", optionalAuth, async (req: AuthRequest, res) => {
     return res.status(201).json({ ok: true, submission: rows[0] });
   } catch (err) {
     console.error("Programme interest submission failed", err);
-    return res.status(500).json({ error: "We could not save your response. Please try again." });
+    // The PostgreSQL error code (e.g. 42501, 42703) carries no data and makes failures diagnosable.
+    const code = typeof (err as { code?: unknown })?.code === "string" ? (err as { code: string }).code : undefined;
+    return res.status(500).json({ error: "We could not save your response. Please try again.", code });
   }
 });
 
