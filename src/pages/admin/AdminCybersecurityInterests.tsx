@@ -1,13 +1,18 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, Mail, Search, ShieldCheck } from "lucide-react";
+import { Download, Mail, Search, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { fadeUp } from "@/lib/animations";
 import AdminLayout from "@/components/AdminLayout";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 type Interest = {
@@ -32,6 +37,19 @@ const AdminCybersecurityInterests = () => {
   const { data: interests, isLoading, isError } = useQuery({
     queryKey: ["admin-cybersecurity-interests"],
     queryFn: () => api.get<Interest[]>("/api/admin/cybersecurity-interests"),
+  });
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [confirmDelete, setConfirmDelete] = useState<Interest | null>(null);
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`/api/admin/cybersecurity-interests/${id}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-cybersecurity-interests"] });
+      qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      toast({ title: "Registration deleted" });
+      setConfirmDelete(null);
+    },
+    onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
   const filtered = useMemo(() => {
@@ -82,6 +100,7 @@ const AdminCybersecurityInterests = () => {
                       <a href={`mailto:${interest.email}`} className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mt-1"><Mail size={13} /> {interest.email}</a>
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs">{interest.programme && <span className="rounded-full border border-primary/30 bg-primary/15 text-primary font-semibold px-2.5 py-1">{interest.programme}</span>}{interest.user_id && <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 px-2.5 py-1">Has account</span>}<span className="rounded-full border border-border bg-muted/40 text-muted-foreground px-2.5 py-1">{interest.country}</span><span className="rounded-full border border-border bg-muted/40 text-muted-foreground px-2.5 py-1">{interest.background}</span></div>
+                    <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(interest)} className="gap-1.5 self-start text-destructive hover:text-destructive hover:bg-destructive/10" aria-label={`Delete registration from ${interest.full_name}`}><Trash2 size={14} /> Delete</Button>
                   </div>
                   {interest.goal && <div className="mt-4 border-t border-border pt-3"><p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">What they want to achieve</p><p className="text-sm text-foreground/80 whitespace-pre-wrap">{interest.goal}</p></div>}
                 </CardContent>
@@ -90,6 +109,27 @@ const AdminCybersecurityInterests = () => {
           </div>
         )}
       </div>
+
+      <AlertDialog open={!!confirmDelete} onOpenChange={(o) => { if (!o) setConfirmDelete(null); }}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif">Delete registration?</AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              This will permanently delete the response from <strong>{confirmDelete?.full_name}</strong> ({confirmDelete?.email}). This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={(e) => { e.preventDefault(); if (confirmDelete) deleteMutation.mutate(confirmDelete.id); }}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Yes, Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
