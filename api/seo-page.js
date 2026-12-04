@@ -243,6 +243,18 @@ export default async function seoPage(req, res) {
     return;
   }
 
+  if (pathname === "/pay" || pathname === "/pay/thanks") {
+    sendSeoDocument(res, {
+      pathname,
+      title: "Make a Payment | HTB Consult Academy",
+      description: "Pay HTB Consult Academy securely by card through Stripe.",
+      h1: "Make a payment",
+      body: '<p><a href="/contact">Contact us</a> if you have a question about a payment.</p>',
+      noindex: true,
+    });
+    return;
+  }
+
   if (/^\/programmes\/[a-z0-9-]+\/register$/.test(pathname)) {
     sendSeoDocument(res, {
       pathname,

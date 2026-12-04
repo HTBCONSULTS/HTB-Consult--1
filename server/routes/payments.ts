@@ -3,6 +3,7 @@ import { pool } from "../db.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
 import { getUncachableStripeClient } from "../stripeClient.js";
 import { logger } from "../lib/logger.js";
+import { parsePayLinkInput } from "../lib/payLink.js";
 
 const router = Router();
 
@@ -181,6 +182,66 @@ router.post("/verify-session", requireAuth, async (req: AuthRequest, res) => {
       stack: err.stack?.split("\n").slice(0, 4).join(" | "),
     });
     return res.status(500).json({ error: err.message || "Verification error" });
+  }
+});
+
+// ── Public payment link (/pay) ────────────────────────────────────────────────
+// Anyone can pay an amount through Stripe Checkout without an account.
+// Nothing is written to enrolments: these payments are tracked in the Stripe dashboard.
+router.post("/pay-link", async (req, res) => {
+  const parsed = parsePayLinkInput(req.body);
+  if (!parsed.value) return res.status(400).json({ error: parsed.error });
+  const { name, email, description, amountPence } = parsed.value;
+
+  try {
+    const stripe = await getUncachableStripeClient();
+    const origin = process.env.FRONTEND_URL || "https://academy.htbconsults.com";
+    const reference = `HTB-PAY-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      customer_email: email,
+      line_items: [{
+        price_data: {
+          currency: "gbp",
+          unit_amount: amountPence,
+          product_data: {
+            name: "HTB Consult Academy payment",
+            ...(description ? { description } : {}),
+          },
+        },
+        quantity: 1,
+      }],
+      payment_intent_data: { description: description || "HTB Consult Academy payment", metadata: { kind: "pay_link", name, reference } },
+      metadata: { kind: "pay_link", name, reference, description },
+      success_url: `${origin}/pay/thanks?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/pay?cancelled=1`,
+    });
+    logger.info("PAY LINK checkout created", { session_id: session.id, amount_pence: amountPence, reference });
+    return res.json({ url: session.url });
+  } catch (err: any) {
+    logger.error("PAY LINK error", { message: err.message, type: err.type, code: err.code });
+    return res.status(500).json({ error: "We couldn't start the payment. Please try again in a moment." });
+  }
+});
+
+// Status for the thank-you page. Checkout session ids are unguessable; only pay-link sessions are answered.
+router.get("/pay-link/:sessionId", async (req, res) => {
+  const { sessionId } = req.params;
+  if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId)) return res.status(400).json({ error: "Invalid session" });
+  try {
+    const stripe = await getUncachableStripeClient();
+    const s = await stripe.checkout.sessions.retrieve(sessionId);
+    if (s.metadata?.kind !== "pay_link") return res.status(404).json({ error: "Payment not found" });
+    return res.json({
+      paid: s.payment_status === "paid",
+      amount: (s.amount_total ?? 0) / 100,
+      currency: (s.currency || "gbp").toUpperCase(),
+      reference: s.metadata?.reference ?? null,
+    });
+  } catch (err: any) {
+    if (err.statusCode === 404) return res.status(404).json({ error: "Payment not found" });
+    logger.error("PAY LINK status error", { message: err.message, code: err.code });
+    return res.status(500).json({ error: "Could not check this payment" });
   }
 });
 

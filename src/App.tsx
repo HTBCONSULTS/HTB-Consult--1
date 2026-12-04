@@ -54,6 +54,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const Pay = lazy(() => import("./pages/Pay").then(m => ({ default: m.Pay })));
+const PayThanks = lazy(() => import("./pages/Pay").then(m => ({ default: m.PayThanks })));
 const Cybersecurity = lazy(() => import("./pages/Cybersecurity"));
 const ProgrammeRegister = lazy(() => import("./pages/ProgrammeRegister"));
 
@@ -112,6 +114,8 @@ function AppRoutes() {
           <Route path="/blog/:slug" element={<ArticleReader />} />
           <Route path="/sessions" element={<Sessions />} />
           <Route path="/payment/success" element={<PaymentSuccess />} />
+          <Route path="/pay" element={<Pay />} />
+          <Route path="/pay/thanks" element={<PayThanks />} />
           <Route path="/cybersecurity" element={<Cybersecurity />} />
           <Route path="/programmes/:slug/register" element={<ProgrammeRegister />} />
           <Route path="*" element={<NotFound />} />
