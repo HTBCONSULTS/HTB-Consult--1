@@ -191,7 +191,7 @@ router.post("/verify-session", requireAuth, async (req: AuthRequest, res) => {
 router.post("/pay-link", async (req, res) => {
   const parsed = parsePayLinkInput(req.body);
   if (!parsed.value) return res.status(400).json({ error: parsed.error });
-  const { name, email, description, amountPence } = parsed.value;
+  const { name, email, description, currency, amountMinor } = parsed.value;
 
   try {
     const stripe = await getUncachableStripeClient();
@@ -202,8 +202,8 @@ router.post("/pay-link", async (req, res) => {
       customer_email: email,
       line_items: [{
         price_data: {
-          currency: "gbp",
-          unit_amount: amountPence,
+          currency: currency.toLowerCase(),
+          unit_amount: amountMinor,
           product_data: {
             name: "HTB Consult Academy payment",
             ...(description ? { description } : {}),
@@ -216,7 +216,7 @@ router.post("/pay-link", async (req, res) => {
       success_url: `${origin}/pay/thanks?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/pay?cancelled=1`,
     });
-    logger.info("PAY LINK checkout created", { session_id: session.id, amount_pence: amountPence, reference });
+    logger.info("PAY LINK checkout created", { session_id: session.id, currency, amount_minor: amountMinor, reference });
     return res.json({ url: session.url });
   } catch (err: any) {
     logger.error("PAY LINK error", { message: err.message, type: err.type, code: err.code });
