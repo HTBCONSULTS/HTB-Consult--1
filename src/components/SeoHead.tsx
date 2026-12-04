@@ -17,6 +17,13 @@ export default function SeoHead() {
         { name: page.h1, url: `${SITE_ORIGIN}${pathname}` },
       ])];
       setSeoMetadata({ ...page, pathname, schemas });
+    } else if (pathname === "/pay" || pathname === "/pay/thanks") {
+      setSeoMetadata({
+        pathname,
+        title: "Make a Payment | HTB Consult Academy",
+        description: "Pay HTB Consult Academy securely by card through Stripe.",
+        noindex: true,
+      });
     } else if (!isCourse && !isArticle) {
       const isPrivate = PRIVATE_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
       setSeoMetadata({
