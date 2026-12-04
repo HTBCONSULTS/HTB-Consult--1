@@ -4,16 +4,31 @@ import { CheckCircle2, Loader2, Lock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+
+// Same list and limits as server/lib/payLink.ts.
+const CURRENCIES = [
+  { code: "GBP", label: "British pound (GBP)", symbol: "£" },
+  { code: "USD", label: "US dollar (USD)", symbol: "$" },
+  { code: "EUR", label: "Euro (EUR)", symbol: "€" },
+  { code: "NGN", label: "Nigerian naira (NGN)", symbol: "₦" },
+  { code: "CAD", label: "Canadian dollar (CAD)", symbol: "CA$" },
+  { code: "AUD", label: "Australian dollar (AUD)", symbol: "A$" },
+] as const;
+const findCurrency = (code: string | null) => CURRENCIES.find(c => c.code === (code ?? "").toUpperCase());
 import Layout from "@/components/Layout";
 
 /**
  * Public payment page: /pay
- * Optional link settings: ?amount=150 fixes the amount, &for=Workshop%20fee sets what the payment is for.
+ * Optional link settings: ?amount=150 fixes the amount, &currency=USD fixes the currency,
+ * &for=Workshop%20fee sets what the payment is for.
  */
 export const Pay = () => {
   const [params] = useSearchParams();
   const fixedAmount = params.get("amount");
   const presetFor = params.get("for") ?? "";
+  const fixedCurrency = findCurrency(params.get("currency"));
+  const [currency, setCurrency] = useState<string>(fixedCurrency?.code ?? "GBP");
+  const symbol = findCurrency(currency)?.symbol ?? "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [amount, setAmount] = useState(fixedAmount ?? "");
@@ -26,7 +41,7 @@ export const Pay = () => {
     setBusy(true);
     setError("");
     try {
-      const { url } = await api.post<{ url: string }>("/api/payments/pay-link", { name, email, amount, description });
+      const { url } = await api.post<{ url: string }>("/api/payments/pay-link", { name, email, amount, currency, description });
       window.location.href = url;
     } catch (err: any) {
       setError(err.message || "We couldn't start the payment. Please try again.");
@@ -52,11 +67,22 @@ export const Pay = () => {
             <Input id="pay-email" className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div>
-            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-amount">Amount (GBP)</label>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-currency">Currency</label>
+            <select
+              id="pay-currency" value={currency} disabled={!!fixedCurrency}
+              onChange={e => setCurrency(e.target.value)}
+              className="w-full rounded-md bg-white/5 border border-white/10 h-10 px-3 text-sm text-white focus:border-primary/50 focus:outline-none disabled:opacity-80"
+            >
+              {CURRENCIES.map(c => <option key={c.code} value={c.code} className="bg-card text-white">{c.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-amount">Amount ({currency})</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">£</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">{symbol}</span>
               <Input
-                id="pay-amount" inputMode="decimal" required className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50 pl-7 read-only:opacity-80"
+                id="pay-amount" inputMode="decimal" required className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50 read-only:opacity-80"
+                style={{ paddingLeft: `${0.75 + symbol.length * 0.55}rem` }}
                 value={amount} readOnly={!!fixedAmount}
                 onChange={e => setAmount(e.target.value)}
                 aria-describedby={fixedAmount ? "pay-amount-fixed" : undefined}
@@ -86,12 +112,12 @@ export const Pay = () => {
 export const PayThanks = () => {
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
-  const [state, setState] = useState<{ status: "loading" | "paid" | "pending" | "error"; amount?: number; reference?: string | null }>({ status: "loading" });
+  const [state, setState] = useState<{ status: "loading" | "paid" | "pending" | "error"; amount?: number; currency?: string; reference?: string | null }>({ status: "loading" });
 
   useEffect(() => {
     if (!sessionId) { setState({ status: "error" }); return; }
-    api.get<{ paid: boolean; amount: number; reference: string | null }>(`/api/payments/pay-link/${encodeURIComponent(sessionId)}`)
-      .then(d => setState({ status: d.paid ? "paid" : "pending", amount: d.amount, reference: d.reference }))
+    api.get<{ paid: boolean; amount: number; currency: string; reference: string | null }>(`/api/payments/pay-link/${encodeURIComponent(sessionId)}`)
+      .then(d => setState({ status: d.paid ? "paid" : "pending", amount: d.amount, currency: d.currency, reference: d.reference }))
       .catch(() => setState({ status: "error" }));
   }, [sessionId]);
 
@@ -105,7 +131,7 @@ export const PayThanks = () => {
               <CheckCircle2 size={40} className="text-emerald-400 mx-auto" />
               <p className="font-bold text-xl text-white">Payment received. Thank you!</p>
               <p className="text-sm text-white/60">
-                We received £{state.amount?.toLocaleString("en-GB", { minimumFractionDigits: 2 })}. Stripe has emailed your receipt.
+                We received {(state.amount ?? 0).toLocaleString("en-GB", { style: "currency", currency: state.currency || "GBP" })}. Stripe has emailed your receipt.
                 {state.reference && <> Your reference is <b className="text-white">{state.reference}</b>.</>}
               </p>
             </>
