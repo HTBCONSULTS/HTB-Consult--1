@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Loader2, Lock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import Layout from "@/components/Layout";
 
@@ -38,36 +37,36 @@ export const Pay = () => {
   return (
     <Layout>
       <div className="min-h-[70vh] flex items-center justify-center p-4 py-12">
-        <form onSubmit={submit} className="bg-card border border-border rounded-2xl shadow-lg w-full max-w-md p-8 space-y-5">
+        <form onSubmit={submit} className="bg-card border border-white/10 rounded-2xl shadow-xl w-full max-w-md p-8 space-y-5">
           <div className="text-center space-y-1">
-            <h1 className="font-bold text-foreground text-2xl">Make a payment</h1>
-            <p className="text-sm text-muted-foreground">HTB Consult Academy · secure card payment by Stripe</p>
+            <h1 className="text-2xl font-serif font-bold text-white">Make a payment</h1>
+            <p className="text-sm text-white/50">HTB Consult Academy · secure card payment by Stripe</p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="pay-name">Full name</Label>
-            <Input id="pay-name" autoComplete="name" required maxLength={120} value={name} onChange={e => setName(e.target.value)} />
+          <div>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-name">Full name</label>
+            <Input id="pay-name" className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50" autoComplete="name" required maxLength={120} value={name} onChange={e => setName(e.target.value)} />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="pay-email">Email (for your receipt)</Label>
-            <Input id="pay-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+          <div>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-email">Email (for your receipt)</label>
+            <Input id="pay-email" className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="pay-amount">Amount (GBP)</Label>
+          <div>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-amount">Amount (GBP)</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">£</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">£</span>
               <Input
-                id="pay-amount" inputMode="decimal" required className="pl-7"
+                id="pay-amount" inputMode="decimal" required className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50 pl-7 read-only:opacity-80"
                 value={amount} readOnly={!!fixedAmount}
                 onChange={e => setAmount(e.target.value)}
                 aria-describedby={fixedAmount ? "pay-amount-fixed" : undefined}
               />
             </div>
-            {fixedAmount && <p id="pay-amount-fixed" className="text-xs text-muted-foreground">This amount is set by HTB Consult Academy.</p>}
+            {fixedAmount && <p id="pay-amount-fixed" className="text-xs text-white/50 mt-1.5">This amount is set by HTB Consult Academy.</p>}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="pay-for">What is this payment for? <span className="text-muted-foreground font-normal">(optional)</span></Label>
-            <Input id="pay-for" maxLength={200} value={description} readOnly={!!presetFor} onChange={e => setDescription(e.target.value)} placeholder="e.g. Programme fee, invoice number" />
+          <div>
+            <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-for">What is this payment for? <span className="text-white/40 font-normal">(optional)</span></label>
+            <Input id="pay-for" className="bg-white/5 border-white/10 h-10 text-sm text-white placeholder:text-white/30 focus:border-primary/50" maxLength={200} value={description} readOnly={!!presetFor} onChange={e => setDescription(e.target.value)} placeholder="e.g. Programme fee, invoice number" />
           </div>
 
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -75,7 +74,7 @@ export const Pay = () => {
           <Button type="submit" disabled={busy} className="w-full bg-gradient-gold hover:opacity-90 font-semibold">
             {busy ? <><Loader2 size={16} className="animate-spin mr-2" /> Opening secure checkout…</> : <><Lock size={16} className="mr-2" /> Continue to payment</>}
           </Button>
-          <p className="text-xs text-center text-muted-foreground">
+          <p className="text-xs text-center text-white/50">
             You'll pay on Stripe's secure page. We never see your card details. Questions? <Link to="/contact" className="text-primary underline">Contact us</Link>.
           </p>
         </form>
@@ -100,22 +99,22 @@ export const PayThanks = () => {
     <Layout>
       <div className="min-h-[70vh] flex items-center justify-center p-4">
         <div className="bg-card border border-border rounded-2xl shadow-lg w-full max-w-md p-8 text-center space-y-4">
-          {state.status === "loading" && <><Loader2 size={28} className="text-primary animate-spin mx-auto" /><p className="font-semibold">Confirming your payment…</p></>}
+          {state.status === "loading" && <><Loader2 size={28} className="text-primary animate-spin mx-auto" /><p className="font-semibold text-white">Confirming your payment…</p></>}
           {state.status === "paid" && (
             <>
               <CheckCircle2 size={40} className="text-emerald-400 mx-auto" />
-              <p className="font-bold text-xl">Payment received. Thank you!</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-bold text-xl text-white">Payment received. Thank you!</p>
+              <p className="text-sm text-white/60">
                 We received £{state.amount?.toLocaleString("en-GB", { minimumFractionDigits: 2 })}. Stripe has emailed your receipt.
-                {state.reference && <> Your reference is <b className="text-foreground">{state.reference}</b>.</>}
+                {state.reference && <> Your reference is <b className="text-white">{state.reference}</b>.</>}
               </p>
             </>
           )}
           {(state.status === "pending" || state.status === "error") && (
             <>
               <XCircle size={40} className="text-muted-foreground mx-auto" />
-              <p className="font-bold text-xl">{state.status === "pending" ? "Payment not completed yet" : "We couldn't confirm this payment"}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-bold text-xl text-white">{state.status === "pending" ? "Payment not completed yet" : "We couldn't confirm this payment"}</p>
+              <p className="text-sm text-white/60">
                 If you were charged, your Stripe receipt is your proof of payment. <Link to="/contact" className="text-primary underline">Contact us</Link> if you need help.
               </p>
             </>
