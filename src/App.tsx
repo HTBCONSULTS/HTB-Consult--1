@@ -57,6 +57,8 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const Pay = lazy(() => import("./pages/Pay").then(m => ({ default: m.Pay })));
 const PayThanks = lazy(() => import("./pages/Pay").then(m => ({ default: m.PayThanks })));
 const Cybersecurity = lazy(() => import("./pages/Cybersecurity"));
+const CyberCourse = lazy(() => import("./pages/CyberCourse"));
+const AdminCyberCourse = lazy(() => import("./pages/admin/AdminCyberCourse"));
 const ProgrammeRegister = lazy(() => import("./pages/ProgrammeRegister"));
 
 const queryClient = new QueryClient();
@@ -100,6 +102,7 @@ function AppRoutes() {
           <Route path="/admin/certificates" element={<AdminCertificates />} />
           <Route path="/admin/payments" element={<AdminPayments />} />
           <Route path="/admin/cybersecurity-interests" element={<AdminCybersecurityInterests />} />
+          <Route path="/admin/cybersecurity-course" element={<AdminCyberCourse />} />
           <Route path="/admin/courses/:courseId/resources" element={<AdminCourseResources />} />
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/mentors" element={<AdminMentors />} />
@@ -117,6 +120,7 @@ function AppRoutes() {
           <Route path="/pay" element={<Pay />} />
           <Route path="/pay/thanks" element={<PayThanks />} />
           <Route path="/cybersecurity" element={<Cybersecurity />} />
+          <Route path="/cybersecurity/course" element={<CyberCourse />} />
           <Route path="/programmes/:slug/register" element={<ProgrammeRegister />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

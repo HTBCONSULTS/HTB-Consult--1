@@ -56,6 +56,7 @@ const Cybersecurity = () => {
             <div className="programme"><div className="shield">⌁</div><div><small>CYBERSECURITY BOOTCAMP</small><strong>A practical foundation.<br />A clearer way forward.</strong><p>Five learning days · 30 hours</p></div></div>
             <p className="cohort">First cohort planned for December 2026.<br />Exact dates, delivery arrangements and fees will be confirmed.</p>
             <a className="explore" href="#learning">Explore what you’ll learn ↓</a>
+            <a className="explore" href="/cybersecurity/course" style={{ marginLeft: "1.5rem" }}>Enrolled? Open your course materials →</a>
           </div>
           <div className="formcard" id="register">
             {submitted ? <div className="success" role="status"><span>✓</span><p>Thanks for sharing your details. We’ll be in touch with programme information and next steps.</p><button className="secondary" type="button" onClick={() => setSubmitted(false)}>Submit another response</button></div> : <>

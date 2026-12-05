@@ -30,6 +30,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import uploadRoutes from "./routes/upload.js";
 import paymentsRoutes from "./routes/payments.js";
 import cybersecurityRoutes from "./routes/cybersecurity.js";
+import cyberCourseRoutes from "./routes/cyberCourse.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -191,6 +192,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/cybersecurity", cybersecurityRoutes);
+app.use("/api/cyber-course", cyberCourseRoutes);
 
 // ── Static files (production) ─────────────────────────────────────────────────
 if (process.env.NODE_ENV === "production") {
