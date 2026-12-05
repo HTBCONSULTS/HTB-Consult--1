@@ -103,5 +103,5 @@ export const PRIVATE_ROUTE_PREFIXES = [
   "/admin", "/dashboard", "/profile", "/notifications", "/emails", "/messages",
   "/chat", "/saved", "/settings", "/mentor-dashboard", "/my-learning", "/onboarding",
   "/mentor/articles", "/auth", "/reset-password", "/verify-email", "/payment",
-  "/explore", "/sessions",
+  "/explore", "/sessions", "/cybersecurity/course",
 ];
