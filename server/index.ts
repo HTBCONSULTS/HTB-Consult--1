@@ -30,7 +30,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import uploadRoutes from "./routes/upload.js";
 import paymentsRoutes from "./routes/payments.js";
 import cybersecurityRoutes from "./routes/cybersecurity.js";
-import cyberCourseRoutes from "./routes/cyberCourse.js";
+import cyberCourseRoutes, { ensureTables as ensureCyberTables } from "./routes/cyberCourse.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -220,4 +220,6 @@ app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
 const HOST = "0.0.0.0";
 app.listen(Number(PORT), HOST, () => {
   logger.info(`Server listening on http://${HOST}:${PORT}`);
+  // Creates the bootcamp day courses up front so they show in the catalogue straight away.
+  ensureCyberTables().catch(err => logger.error("CYBER COURSE setup failed", { message: err?.message }));
 });

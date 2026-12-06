@@ -1,11 +1,19 @@
 // Cybersecurity Foundations Bootcamp: the five days and how uploaded files are sorted into them.
 
+export const CYBER_CATEGORY = "Cybersecurity Bootcamp";
+
+// Each day is also a locked course in the catalogue; image is an Unsplash photo id.
 export const CYBER_DAYS = [
-  { day: 1, weekday: "Monday", title: "Digital Foundations and Core Cybersecurity Concepts" },
-  { day: 2, weekday: "Tuesday", title: "Operating System, Endpoint and Network Defence" },
-  { day: 3, weekday: "Wednesday", title: "Cyber Threats, Identity and Data Protection" },
-  { day: 4, weekday: "Thursday", title: "Vulnerability Management, Security Monitoring and Incident Handling" },
-  { day: 5, weekday: "Friday", title: "Governance, Risk, Integration and Career Progression" },
+  { day: 1, weekday: "Monday", title: "Digital Foundations and Core Cybersecurity Concepts", image: "photo-1607799279861-4dd421887fb3",
+    description: "Start with how computers, data and the internet work, then build the core ideas of cybersecurity: confidentiality, integrity and availability, assets, threats, vulnerabilities and risk. By the end of the day you can explain why security matters and how attacks and defences fit together." },
+  { day: 2, weekday: "Tuesday", title: "Operating System, Endpoint and Network Defence", image: "photo-1558494949-ef010cbdcc31",
+    description: "Learn how to protect the devices and networks people use every day. Cover operating-system hardening, user accounts and permissions, patching, endpoint protection, network basics, firewalls and secure configuration through guided practical exercises." },
+  { day: 3, weekday: "Wednesday", title: "Cyber Threats, Identity and Data Protection", image: "photo-1614064641938-3bbee52942c7",
+    description: "Recognise the threats organisations face, from phishing and malware to social engineering and insider risk. Explore identity and access management, authentication and multi-factor authentication, and how to classify, protect and handle data responsibly." },
+  { day: 4, weekday: "Thursday", title: "Vulnerability Management, Security Monitoring and Incident Handling", image: "photo-1708807472445-d33589e6b090",
+    description: "Find and prioritise weaknesses before attackers do, then watch for signs of trouble. Work through vulnerability scanning, logs and security alerts, first-line triage and a structured incident-handling process using realistic scenarios." },
+  { day: 5, weekday: "Friday", title: "Governance, Risk, Integration and Career Progression", image: "photo-1542744173-8e7e53415bb0",
+    description: "Bring the week together. Understand security governance, policies, risk management and compliance, complete the capstone that applies everything you have learned, and map out your next steps into a cybersecurity career." },
 ] as const;
 
 export type Audience = "learner" | "instructor";
@@ -14,7 +22,8 @@ export type Classified = { day: number; audience: Audience; kind: string; title:
 // Order inside a day; instructor files come after learner files.
 const KINDS: { match: RegExp; kind: string; audience: Audience; sort: number; day?: number }[] = [
   { match: /lecture[_\s-]*notes/i, kind: "Lecture notes", audience: "learner", sort: 1 },
-  { match: /presentation|slides/i, kind: "Slides", audience: "learner", sort: 2 },
+  // Slides are kept for instructors only; learners get notes, guides and assessments.
+  { match: /presentation|slides/i, kind: "Slides", audience: "instructor", sort: 10 },
   { match: /student[_\s-]*practical/i, kind: "Practical guide", audience: "learner", sort: 3 },
   { match: /assessment[_\s-]*document/i, kind: "Assessment", audience: "learner", sort: 4 },
   { match: /capstone[_\s-]*learner/i, kind: "Capstone evidence pack", audience: "learner", sort: 5, day: 5 },

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
+import { cyberResourcesForCourse } from "./cyberCourse.js";
 
 const router = Router();
 
@@ -26,7 +27,8 @@ router.get("/course/:courseId", requireAuth, async (req: AuthRequest, res) => {
        ORDER BY r.created_at DESC`,
       [req.params.courseId]
     );
-    return res.json(rows);
+    const cyber = await cyberResourcesForCourse(String(req.params.courseId),req.user?.role === "admin");
+    return res.json([...cyber, ...rows]);
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
