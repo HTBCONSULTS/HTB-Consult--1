@@ -238,6 +238,45 @@ export function buildInviteEmailHtml(name: string, email: string, password: stri
 </div></div></div></body></html>`;
 }
 
+/**
+ * Gives the account a fresh random password and emails it. The password is saved only if the
+ * email goes out, so a failed send never locks anyone out of a password they already know.
+ */
+async function issueLogin(userId: string, email: string, name: string): Promise<boolean> {
+  const password = randomBytes(9).toString("base64url"); // 12 random characters
+  const loginUrl = `${(process.env.FRONTEND_URL || "https://academy.htbconsults.com").replace(/\/$/, "")}/auth`;
+  try {
+    const sent = await sendEmail({
+      to: email,
+      subject: "Your HTB Academy login for the Cybersecurity Bootcamp",
+      html: buildInviteEmailHtml(name, email, password, loginUrl),
+      text: `Your HTB Academy account is ready.\nEmail: ${email}\nPassword: ${password}\nSign in: ${loginUrl}\nPlease change your password under Settings after signing in.`,
+    });
+    if (sent) await pool.query("UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2", [await bcrypt.hash(password, 12), userId]);
+    return sent;
+  } catch (err: any) {
+    logger.error("CYBER COURSE login email failed", { message: err?.message });
+    return false;
+  }
+}
+
+// Emails a learner a new password (resets their current one).
+router.post("/admin/learners/:userId/resend-login", requireAdmin, async (req, res) => {
+  if (!isId(req.params.userId)) return res.status(404).json({ error: "Not found" });
+  try {
+    await ensureTables();
+    const { rows: [u] } = await pool.query(
+      "SELECT u.id, u.email, u.full_name, u.role FROM cyber_learners l JOIN users u ON u.id = l.user_id WHERE l.user_id = $1", [req.params.userId]
+    );
+    if (!u) return res.status(404).json({ error: "Not a learner on this course." });
+    if (u.role === "admin") return res.status(400).json({ error: "Admin passwords are not reset from here." });
+    if (!(await issueLogin(u.id, u.email, u.full_name ?? ""))) {
+      return res.status(502).json({ error: "The email could not be sent, so the password was not changed. Check the email settings." });
+    }
+    return res.json({ success: true });
+  } catch (err) { return fail(res, err, "resend the login"); }
+});
+
 // Adds a learner by email. With no Academy account yet, one is created and the login details are emailed.
 router.post("/admin/learners", requireAdmin, async (req: AuthRequest, res) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
@@ -250,25 +289,13 @@ router.post("/admin/learners", requireAdmin, async (req: AuthRequest, res) => {
       const { rows: [reg] } = await pool.query(
         "SELECT full_name FROM cybersecurity_interest_submissions WHERE lower(email) = $1 ORDER BY created_at DESC LIMIT 1", [email]
       ).catch(() => ({ rows: [] as any[] }));
-      const name = reg?.full_name ?? null;
-      const password = randomBytes(9).toString("base64url"); // 12 random characters
       ({ rows: [user] } = await pool.query(
+        // Unknown random password until issueLogin emails a real one.
         "INSERT INTO users (email, password_hash, full_name, email_verified) VALUES ($1, $2, $3, true) RETURNING id",
-        [email, await bcrypt.hash(password, 12), name]
+        [email, await bcrypt.hash(randomBytes(24).toString("hex"), 12), reg?.full_name ?? null]
       ));
       created = true;
-      const loginUrl = `${(process.env.FRONTEND_URL || "https://academy.htbconsults.com").replace(/\/$/, "")}/auth`;
-      try {
-        await sendEmail({
-          to: email,
-          subject: "Your HTB Academy login for the Cybersecurity Bootcamp",
-          html: buildInviteEmailHtml(name ?? "", email, password, loginUrl),
-          text: `Your HTB Academy account is ready.\nEmail: ${email}\nPassword: ${password}\nSign in: ${loginUrl}\nPlease change your password under Settings after signing in.`,
-        });
-        emailed = !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-      } catch (err: any) {
-        logger.error("CYBER COURSE invite email failed", { message: err?.message });
-      }
+      emailed = await issueLogin(user.id, email, reg?.full_name ?? "");
     }
     await pool.query("INSERT INTO cyber_learners (user_id, added_by) VALUES ($1, $2) ON CONFLICT DO NOTHING", [user.id, req.user!.id]);
     return res.status(201).json({ success: true, created, emailed });
