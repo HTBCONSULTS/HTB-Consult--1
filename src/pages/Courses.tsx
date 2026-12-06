@@ -21,6 +21,12 @@ import { useCourses } from "@/hooks/use-courses";
 import { useEnrollments } from "@/hooks/use-enrollments";
 import { useAuth } from "@/contexts/AuthContext";
 import { breadcrumbSchema, courseListSchema, SEO_PAGES, SITE_ORIGIN, setSeoMetadata } from "@/lib/seo";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { CourseResponse } from "./CyberCourse";
+
+// The bootcamp's five days come from the cyber-course API, not the courses table.
+const CYBER_KEY = "Cybersecurity Bootcamp";
 
 /* ── Category folder metadata (6 official pathways) ── */
 export const FOLDERS = [
@@ -531,6 +537,11 @@ const Courses = () => {
     if (search) setSearchQuery(search);
   }, [searchParams]);
 
+  const { data: cyber } = useQuery({
+    queryKey: ["cyber-course-catalogue", user?.id ?? null],
+    queryFn: () => api.get<CourseResponse>("/api/cyber-course/me"),
+  });
+
   const enrolledIds = useMemo(
     () => new Set((enrollmentsData || []).map((e: any) => e.course_id)),
     [enrollmentsData]
@@ -543,8 +554,9 @@ const Courses = () => {
     FOLDERS.forEach((f) => {
       counts[f.key] = courses.filter((course) => course.category === f.key || f.aliases?.includes(course.category)).length;
     });
+    counts[CYBER_KEY] = (counts[CYBER_KEY] ?? 0) + (cyber?.days.length ?? 0);
     return counts;
-  }, [courses]);
+  }, [courses, cyber]);
 
   // Courses to show in the open folder (or global search)
   const filteredCourses = useMemo(() => {
@@ -594,6 +606,7 @@ const Courses = () => {
   // When user is searching from folder view, show results across all
   const isSearching = searchQuery.trim().length > 0;
   const showCourseGrid = selectedFolder !== null || isSearching;
+  const cyberDays = selectedFolder === CYBER_KEY && !isSearching ? cyber?.days ?? [] : [];
 
   const openFolder = (key: string) => {
     setSelectedFolder(key);
@@ -858,7 +871,37 @@ const Courses = () => {
                 )}
 
                 {/* Empty state */}
-                {!isLoading && filteredCourses.length === 0 && (
+                {cyberDays.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                    {cyberDays.map((d) => (
+                      <div key={d.day} className={`bg-card rounded-xl border p-5 flex flex-col transition-all duration-300 ${d.unlocked ? "border-border hover:border-primary/40" : "border-border/40 opacity-75"}`}>
+                        <div className="flex items-center gap-2 mb-3 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/15 text-primary border border-primary/20">Day {d.day} · {d.weekday}</span>
+                          {!d.unlocked && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1"><Lock size={9} /> Locked</span>
+                          )}
+                        </div>
+                        <h3 className="font-serif text-lg font-normal text-foreground mb-2 leading-snug flex-1">{d.title}</h3>
+                        <p className="text-xs text-foreground/40 mb-4">Lecture notes, slides, practical guide and assessment</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-gray-500">{CYBER_KEY}</span>
+                          {d.unlocked ? (
+                            <Button size="sm" asChild className="bg-gradient-gold hover:opacity-90 text-xs gap-1 btn-shimmer">
+                              <Link to={`/cybersecurity/course#day-${d.day}`}>Open Day {d.day} <ArrowRight size={13} /></Link>
+                            </Button>
+                          ) : (
+                            <Button size="sm" variant="outline" className="text-xs gap-1.5 border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+                              onClick={() => setLockedCourse({ title: `Day ${d.day}: ${d.title}`, category: CYBER_KEY })}>
+                              <Lock size={12} /> Locked
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {!isLoading && filteredCourses.length === 0 && cyberDays.length === 0 && (
                   <div className="text-center py-16">
                     <div className="w-16 h-16 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center mx-auto mb-4">
                       <BookOpen size={28} className="text-gray-300" />
