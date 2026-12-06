@@ -1,5 +1,8 @@
 import { Router } from "express";
 import multer from "multer";
+import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import { sendEmail } from "../lib/email.js";
 import { pool } from "../db.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
 import { ALLOWED_EXTENSIONS, CYBER_CATEGORY, CYBER_DAYS, MIME_BY_EXT, classifyMaterial } from "../lib/cyberCourse.js";
@@ -218,15 +221,57 @@ router.delete("/admin/materials/:id", requireAdmin, async (req, res) => {
   } catch (err) { return fail(res, err, "delete this file"); }
 });
 
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+export function buildInviteEmailHtml(name: string, email: string, password: string, loginUrl: string) {
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:6px 0;color:rgba(255,255,255,0.55);font-size:13px">${label}</td><td style="padding:6px 0 6px 16px;color:#fff;font-size:14px;font-family:monospace">${escapeHtml(value)}</td></tr>`;
+  return `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#0e2a23;font-family:'Segoe UI',Arial,sans-serif">
+<div style="padding:40px 20px"><div style="max-width:520px;margin:0 auto;background:#162f28;border-radius:12px;overflow:hidden">
+<div style="background:linear-gradient(135deg,#e67000,#c85a00);padding:28px 40px;text-align:center"><h1 style="color:#fff;font-size:22px;margin:0">HTB Consult Academy</h1><p style="color:rgba(255,255,255,0.85);font-size:13px;margin:6px 0 0">Cybersecurity Bootcamp</p></div>
+<div style="padding:32px 40px;color:rgba(255,255,255,0.78);font-size:14px;line-height:1.7">
+<p>Hi ${escapeHtml(name || "there")},</p>
+<p>We've created your HTB Academy account for the Cybersecurity Bootcamp. Sign in with these details:</p>
+<table style="margin:0 0 20px">${row("Email", email)}${row("Password", password)}</table>
+<p style="text-align:center"><a href="${loginUrl}" style="display:inline-block;background:linear-gradient(135deg,#e67000,#c85a00);color:#fff;text-decoration:none;padding:13px 30px;border-radius:8px;font-weight:600">Sign in</a></p>
+<p>After signing in, open <strong>Courses → Cybersecurity Bootcamp</strong>. Each day opens when your instructor unlocks it. Please change your password under <strong>Settings</strong> after your first sign-in.</p>
+</div></div></div></body></html>`;
+}
+
+// Adds a learner by email. With no Academy account yet, one is created and the login details are emailed.
 router.post("/admin/learners", requireAdmin, async (req: AuthRequest, res) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
-  if (!email) return res.status(400).json({ error: "Enter the learner's email." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
   try {
     await ensureTables();
-    const { rows } = await pool.query("SELECT id FROM users WHERE lower(email) = $1", [email]);
-    if (!rows[0]) return res.status(404).json({ error: "No Academy account uses that email. Ask the learner to sign up first." });
-    await pool.query("INSERT INTO cyber_learners (user_id, added_by) VALUES ($1, $2) ON CONFLICT DO NOTHING", [rows[0].id, req.user!.id]);
-    return res.status(201).json({ success: true });
+    let { rows: [user] } = await pool.query("SELECT id FROM users WHERE lower(email) = $1", [email]);
+    let created = false, emailed = false;
+    if (!user) {
+      const { rows: [reg] } = await pool.query(
+        "SELECT full_name FROM cybersecurity_interest_submissions WHERE lower(email) = $1 ORDER BY created_at DESC LIMIT 1", [email]
+      ).catch(() => ({ rows: [] as any[] }));
+      const name = reg?.full_name ?? null;
+      const password = randomBytes(9).toString("base64url"); // 12 random characters
+      ({ rows: [user] } = await pool.query(
+        "INSERT INTO users (email, password_hash, full_name, email_verified) VALUES ($1, $2, $3, true) RETURNING id",
+        [email, await bcrypt.hash(password, 12), name]
+      ));
+      created = true;
+      const loginUrl = `${(process.env.FRONTEND_URL || "https://academy.htbconsults.com").replace(/\/$/, "")}/auth`;
+      try {
+        await sendEmail({
+          to: email,
+          subject: "Your HTB Academy login for the Cybersecurity Bootcamp",
+          html: buildInviteEmailHtml(name ?? "", email, password, loginUrl),
+          text: `Your HTB Academy account is ready.\nEmail: ${email}\nPassword: ${password}\nSign in: ${loginUrl}\nPlease change your password under Settings after signing in.`,
+        });
+        emailed = !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+      } catch (err: any) {
+        logger.error("CYBER COURSE invite email failed", { message: err?.message });
+      }
+    }
+    await pool.query("INSERT INTO cyber_learners (user_id, added_by) VALUES ($1, $2) ON CONFLICT DO NOTHING", [user.id, req.user!.id]);
+    return res.status(201).json({ success: true, created, emailed });
   } catch (err) { return fail(res, err, "add this learner"); }
 });
 
