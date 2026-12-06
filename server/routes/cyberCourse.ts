@@ -266,10 +266,12 @@ router.post("/admin/learners/:userId/resend-login", requireAdmin, async (req, re
   try {
     await ensureTables();
     const { rows: [u] } = await pool.query(
-      "SELECT u.id, u.email, u.full_name, u.role FROM cyber_learners l JOIN users u ON u.id = l.user_id WHERE l.user_id = $1", [req.params.userId]
+      `SELECT u.id, u.email, u.full_name,
+              EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id AND r.role = 'admin') AS is_admin
+         FROM cyber_learners l JOIN users u ON u.id = l.user_id WHERE l.user_id = $1`, [req.params.userId]
     );
     if (!u) return res.status(404).json({ error: "Not a learner on this course." });
-    if (u.role === "admin") return res.status(400).json({ error: "Admin passwords are not reset from here." });
+    if (u.is_admin) return res.status(400).json({ error: "Admin passwords are not reset from here." });
     if (!(await issueLogin(u.id, u.email, u.full_name ?? ""))) {
       return res.status(502).json({ error: "The email could not be sent, so the password was not changed. Check the email settings." });
     }
