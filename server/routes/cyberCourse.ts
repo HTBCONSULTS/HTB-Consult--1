@@ -1,13 +1,13 @@
 import { Router } from "express";
 import multer from "multer";
 import { pool } from "../db.js";
-import { requireAuth, requireAdmin, optionalAuth, type AuthRequest } from "../middleware/auth.js";
-import { ALLOWED_EXTENSIONS, CYBER_DAYS, MIME_BY_EXT, classifyMaterial } from "../lib/cyberCourse.js";
+import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
+import { ALLOWED_EXTENSIONS, CYBER_CATEGORY, CYBER_DAYS, MIME_BY_EXT, classifyMaterial } from "../lib/cyberCourse.js";
 import { logger } from "../lib/logger.js";
 
-// Cybersecurity bootcamp: day-by-day materials that an admin unlocks per learner.
-// Files live in the database (the code repository is public) and are only ever sent
-// through the download route below, after the unlock check.
+// Cybersecurity bootcamp. Each day is a locked course in the normal catalogue; unlocking a day
+// for a learner enrolls them in that day's course. Files live in the database (the code
+// repository is public) and are only ever sent through the download route, after that check.
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024, files: 60 } });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,36 +15,59 @@ const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(
 
 // Startup migrations are not reliable here, so the route creates its own tables once per process.
 let tablesReady: Promise<void> | null = null;
-function ensureTables() {
-  tablesReady ??= pool.query(`
-    CREATE TABLE IF NOT EXISTS cyber_materials (
-      id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      day         INT  NOT NULL CHECK (day BETWEEN 0 AND 5),
-      audience    TEXT NOT NULL CHECK (audience IN ('learner','instructor')),
-      kind        TEXT NOT NULL,
-      title       TEXT NOT NULL,
-      filename    TEXT NOT NULL,
-      mime_type   TEXT NOT NULL,
-      size_bytes  INT  NOT NULL,
-      sort        INT  NOT NULL DEFAULT 0,
-      data        BYTEA NOT NULL,
-      uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL,
-      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-    CREATE UNIQUE INDEX IF NOT EXISTS cyber_materials_filename_idx ON cyber_materials (filename);
-    CREATE TABLE IF NOT EXISTS cyber_learners (
-      user_id  UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      added_by UUID REFERENCES users(id) ON DELETE SET NULL,
-      added_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS cyber_unlocks (
-      user_id     UUID NOT NULL REFERENCES cyber_learners(user_id) ON DELETE CASCADE,
-      day         INT  NOT NULL CHECK (day BETWEEN 1 AND 5),
-      unlocked_by UUID REFERENCES users(id) ON DELETE SET NULL,
-      unlocked_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-      PRIMARY KEY (user_id, day)
-    );
-  `).then(() => undefined, err => { tablesReady = null; throw err; });
+export function ensureTables() {
+  tablesReady ??= (async () => {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS cyber_materials (
+        id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        day         INT  NOT NULL CHECK (day BETWEEN 0 AND 5),
+        audience    TEXT NOT NULL CHECK (audience IN ('learner','instructor')),
+        kind        TEXT NOT NULL,
+        title       TEXT NOT NULL,
+        filename    TEXT NOT NULL,
+        mime_type   TEXT NOT NULL,
+        size_bytes  INT  NOT NULL,
+        sort        INT  NOT NULL DEFAULT 0,
+        data        BYTEA NOT NULL,
+        uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS cyber_materials_filename_idx ON cyber_materials (filename);
+      CREATE TABLE IF NOT EXISTS cyber_learners (
+        user_id  UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        added_by UUID REFERENCES users(id) ON DELETE SET NULL,
+        added_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS cyber_day_courses (
+        day       INT  PRIMARY KEY CHECK (day BETWEEN 1 AND 5),
+        course_id UUID NOT NULL UNIQUE REFERENCES courses(id) ON DELETE CASCADE
+      );
+    `);
+    // One locked catalogue course per day, created once; admins can edit them under Courses afterwards.
+    // The advisory lock stops two servers starting together from creating the days twice.
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(7302611)");
+      const { rows } = await client.query("SELECT day FROM cyber_day_courses");
+      const have = new Set(rows.map(r => r.day));
+      for (const d of CYBER_DAYS.filter(d => !have.has(d.day))) {
+        const { rows: [course] } = await client.query(
+          `INSERT INTO courses (title, description, category, skill_level, course_type, price, total_duration, tags, thumbnail_url, published, is_locked)
+           VALUES ($1, $2, $3, 'Beginner', 'live', 0, '1 day', $4, $5, true, true) RETURNING id`,
+          [`Day ${d.day}: ${d.title}`, d.description, CYBER_CATEGORY, ["Cybersecurity", d.weekday],
+           `https://images.unsplash.com/${d.image}?w=1280&q=72&auto=format&fit=crop`]
+        );
+        await client.query("INSERT INTO cyber_day_courses (day, course_id) VALUES ($1, $2)", [d.day, course.id]);
+      }
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+  })().catch(err => { tablesReady = null; throw err; });
   return tablesReady;
 }
 
@@ -54,33 +77,30 @@ const fail = (res: any, err: any, what: string) => {
   return res.status(500).json({ error: `Could not ${what}. Please try again.` });
 };
 
-// ── Learner view ──────────────────────────────────────────────────────────────
-// Signed-out visitors (the public course catalogue) get the day list with everything locked.
-router.get("/me", optionalAuth, async (req: AuthRequest, res) => {
-  if (!req.user) {
-    return res.json({ enrolled: false, preview: false, days: CYBER_DAYS.map(d => ({ ...d, unlocked: false, material_count: 0, materials: [] })) });
-  }
-  try {
-    await ensureTables();
-    const isAdmin = req.user!.role === "admin";
-    const [{ rows: learner }, { rows: unlocks }, { rows: materials }] = await Promise.all([
-      pool.query("SELECT 1 FROM cyber_learners WHERE user_id = $1", [req.user!.id]),
-      pool.query("SELECT day FROM cyber_unlocks WHERE user_id = $1", [req.user!.id]),
-      pool.query(`SELECT ${META} FROM cyber_materials WHERE audience = 'learner' AND day BETWEEN 1 AND 5 ORDER BY day, sort, title`),
-    ]);
-    const open = new Set<number>(isAdmin ? [1, 2, 3, 4, 5] : unlocks.map(u => u.day));
-    return res.json({
-      enrolled: isAdmin || learner.length > 0,
-      preview: isAdmin,
-      days: CYBER_DAYS.map(d => ({
-        ...d,
-        unlocked: open.has(d.day),
-        material_count: materials.filter(m => m.day === d.day).length,
-        materials: open.has(d.day) ? materials.filter(m => m.day === d.day) : [],
-      })),
-    });
-  } catch (err) { return fail(res, err, "load the course"); }
-});
+/**
+ * Bootcamp files for a day course, shaped like course_resources rows so the course page's
+ * Resources tab lists them. Callers have already checked enrollment (or admin).
+ */
+export async function cyberResourcesForCourse(courseId: string, isAdmin: boolean) {
+  await ensureTables();
+  const { rows } = await pool.query(
+    `SELECT m.id, m.title, m.filename, m.size_bytes, m.audience, m.created_at
+     FROM cyber_materials m JOIN cyber_day_courses d ON d.day = m.day
+     WHERE d.course_id = $1 AND ($2::boolean OR m.audience = 'learner')
+     ORDER BY m.sort, m.title`,
+    [courseId, isAdmin]
+  );
+  return rows.map(m => ({
+    id: m.id,
+    title: m.audience === "instructor" ? `${m.title} (instructors only)` : m.title,
+    file_url: `/api/cyber-course/materials/${m.id}/download`,
+    file_type: String(m.filename).split(".").pop()?.toLowerCase(),
+    file_size: m.size_bytes < 1024 * 1024 ? `${Math.round(m.size_bytes / 1024)} KB` : `${(m.size_bytes / 1024 / 1024).toFixed(1)} MB`,
+    filename: m.filename,
+    protected: true,
+    created_at: m.created_at,
+  }));
+}
 
 router.get("/materials/:id/download", requireAuth, async (req: AuthRequest, res) => {
   if (!isId(req.params.id)) return res.status(404).json({ error: "Not found" });
@@ -90,8 +110,9 @@ router.get("/materials/:id/download", requireAuth, async (req: AuthRequest, res)
     const m = rows[0];
     if (!m) return res.status(404).json({ error: "Not found" });
     if (req.user!.role !== "admin") {
-      const allowed = m.audience === "learner" && m.day >= 1 &&
-        (await pool.query("SELECT 1 FROM cyber_unlocks WHERE user_id = $1 AND day = $2", [req.user!.id, m.day])).rows.length > 0;
+      const allowed = m.audience === "learner" && m.day >= 1 && (await pool.query(
+        `SELECT 1 FROM enrollments e JOIN cyber_day_courses d ON d.course_id = e.course_id
+         WHERE e.user_id = $1 AND d.day = $2`, [req.user!.id, m.day])).rows.length > 0;
       // Same answer as a missing file, so locked material cannot be probed.
       if (!allowed) return res.status(404).json({ error: "Not found" });
     }
@@ -106,19 +127,41 @@ router.get("/materials/:id/download", requireAuth, async (req: AuthRequest, res)
 router.get("/admin/overview", requireAdmin, async (_req, res) => {
   try {
     await ensureTables();
-    const [{ rows: materials }, { rows: learners }] = await Promise.all([
+    const [{ rows: materials }, { rows: learners }, { rows: dayCourses }] = await Promise.all([
       pool.query(`SELECT ${META} FROM cyber_materials ORDER BY day, sort, title`),
       pool.query(`
         SELECT u.id, u.full_name, u.email, l.added_at,
-               COALESCE(array_agg(c.day ORDER BY c.day) FILTER (WHERE c.day IS NOT NULL), '{}') AS unlocked_days
+               COALESCE(array_agg(d.day ORDER BY d.day) FILTER (WHERE d.day IS NOT NULL), '{}') AS unlocked_days
         FROM cyber_learners l
         JOIN users u ON u.id = l.user_id
-        LEFT JOIN cyber_unlocks c ON c.user_id = l.user_id
+        LEFT JOIN enrollments e ON e.user_id = l.user_id
+        LEFT JOIN cyber_day_courses d ON d.course_id = e.course_id
         GROUP BY u.id, u.full_name, u.email, l.added_at
         ORDER BY u.full_name NULLS LAST, u.email`),
+      pool.query(`SELECT d.day, d.course_id, c.live_class_url FROM cyber_day_courses d JOIN courses c ON c.id = d.course_id ORDER BY d.day`),
     ]);
-    return res.json({ days: CYBER_DAYS, materials, learners });
+    return res.json({
+      days: CYBER_DAYS.map(d => ({ ...d, course_id: dayCourses.find(c => c.day === d.day)?.course_id ?? null })),
+      zoom_url: dayCourses.find(c => c.live_class_url)?.live_class_url ?? "",
+      materials,
+      learners,
+    });
   } catch (err) { return fail(res, err, "load the course overview"); }
+});
+
+// One live-class (Zoom) link shared by all five day courses; blank removes it.
+router.put("/admin/zoom", requireAdmin, async (req, res) => {
+  const url = String(req.body?.url ?? "").trim();
+  if (url && !/^https:\/\/\S+$/i.test(url)) return res.status(400).json({ error: "Enter a full link starting with https://" });
+  if (url.length > 500) return res.status(400).json({ error: "That link is too long." });
+  try {
+    await ensureTables();
+    await pool.query(
+      "UPDATE courses SET live_class_url = $1, updated_at = now() WHERE id IN (SELECT course_id FROM cyber_day_courses)",
+      [url || null]
+    );
+    return res.json({ success: true });
+  } catch (err) { return fail(res, err, "save the Zoom link"); }
 });
 
 // Accepts one or many files; each is sorted into its day by file name. Re-uploading a file replaces it.
@@ -191,6 +234,7 @@ router.delete("/admin/learners/:userId", requireAdmin, async (req, res) => {
   if (!isId(req.params.userId)) return res.status(404).json({ error: "Not found" });
   try {
     await ensureTables();
+    await pool.query("DELETE FROM enrollments WHERE user_id = $1 AND course_id IN (SELECT course_id FROM cyber_day_courses)", [req.params.userId]);
     await pool.query("DELETE FROM cyber_learners WHERE user_id = $1", [req.params.userId]);
     return res.json({ success: true });
   } catch (err) { return fail(res, err, "remove this learner"); }
@@ -205,13 +249,19 @@ router.put("/admin/unlocks", requireAdmin, async (req: AuthRequest, res) => {
     await ensureTables();
     if (unlocked) {
       await pool.query(
-        `INSERT INTO cyber_unlocks (user_id, day, unlocked_by)
-         SELECT user_id, $1, $2 FROM cyber_learners WHERE ($3::uuid IS NULL OR user_id = $3::uuid)
-         ON CONFLICT DO NOTHING`,
-        [day, req.user!.id, user_id ?? null]
+        `INSERT INTO enrollments (user_id, course_id)
+         SELECT l.user_id, d.course_id FROM cyber_learners l, cyber_day_courses d
+         WHERE d.day = $1 AND ($2::uuid IS NULL OR l.user_id = $2::uuid)
+         ON CONFLICT (user_id, course_id) DO NOTHING`,
+        [day, user_id ?? null]
       );
     } else {
-      await pool.query("DELETE FROM cyber_unlocks WHERE day = $1 AND ($2::uuid IS NULL OR user_id = $2::uuid)", [day, user_id ?? null]);
+      await pool.query(
+        `DELETE FROM enrollments WHERE course_id = (SELECT course_id FROM cyber_day_courses WHERE day = $1)
+           AND ($2::uuid IS NULL OR user_id = $2::uuid)
+           AND user_id IN (SELECT user_id FROM cyber_learners)`,
+        [day, user_id ?? null]
+      );
     }
     return res.json({ success: true });
   } catch (err) { return fail(res, err, "change access"); }

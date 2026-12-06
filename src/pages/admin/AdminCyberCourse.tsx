@@ -1,8 +1,8 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Eye, Loader2, Lock, ShieldCheck, Trash2, Unlock, Upload, UserPlus } from "lucide-react";
+import { Download, Eye, Loader2, Lock, ShieldCheck, Trash2, Unlock, Upload, UserPlus, Video } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,11 +11,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { fadeUp } from "@/lib/animations";
 import { api } from "@/lib/api";
-import { fileLabel, formatSize, type CyberMaterial } from "@/pages/CyberCourse";
 
-type Day = { day: number; weekday: string; title: string };
+type CyberMaterial = { id: string; day: number; audience: "learner" | "instructor"; kind: string; title: string; filename: string; size_bytes: number };
+type Day = { day: number; weekday: string; title: string; course_id: string | null };
 type Learner = { id: string; full_name: string | null; email: string; unlocked_days: number[] };
-type Overview = { days: Day[]; materials: CyberMaterial[]; learners: Learner[] };
+type Overview = { days: Day[]; zoom_url: string; materials: CyberMaterial[]; learners: Learner[] };
+
+const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const fileLabel = (name: string) => name.split(".").pop()?.toUpperCase() ?? "";
+const PATHWAY = "/courses?category=Cybersecurity%20Bootcamp";
 
 const KEY = ["admin-cyber-course"];
 
@@ -24,7 +28,9 @@ const AdminCyberCourse = () => {
   const { toast } = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
+  const [zoom, setZoom] = useState("");
   const { data, isLoading, isError } = useQuery({ queryKey: KEY, queryFn: () => api.get<Overview>("/api/cyber-course/admin/overview") });
+  useEffect(() => { if (data) setZoom(data.zoom_url); }, [data?.zoom_url]);
 
   const onError = (e: Error) => toast({ title: "Something went wrong", description: e.message, variant: "destructive" });
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
@@ -36,6 +42,10 @@ const AdminCyberCourse = () => {
   const addLearner = useMutation({
     mutationFn: (e: string) => api.post("/api/cyber-course/admin/learners", { email: e }),
     onSuccess: () => { setEmail(""); refresh(); toast({ title: "Learner added", description: "All days start locked." }); }, onError,
+  });
+  const saveZoom = useMutation({
+    mutationFn: (url: string) => api.put("/api/cyber-course/admin/zoom", { url }),
+    onSuccess: () => { refresh(); toast({ title: "Zoom link saved", description: "Learners see it on every day they have unlocked." }); }, onError,
   });
   const removeLearner = useMutation({ mutationFn: (id: string) => api.delete(`/api/cyber-course/admin/learners/${id}`), onSuccess: refresh, onError });
   const updateMaterial = useMutation({
@@ -55,7 +65,7 @@ const AdminCyberCourse = () => {
 
   const days = data?.days ?? [];
   const learners = data?.learners ?? [];
-  const sections = [...days.map(d => ({ day: d.day, label: `Day ${d.day} · ${d.weekday}: ${d.title}` })), { day: 0, label: "Course-wide instructor pack" }];
+  const sections = [...days.map(d => ({ day: d.day, label: `Day ${d.day} · ${d.weekday}: ${d.title}`, courseId: d.course_id })), { day: 0, label: "Course-wide instructor pack", courseId: null }];
   const submitLearner = (e: FormEvent) => { e.preventDefault(); if (email.trim()) addLearner.mutate(email.trim()); };
   const confirmBulk = (day: number, unlocked: boolean) => {
     if (window.confirm(`${unlocked ? "Unlock" : "Lock"} Day ${day} for all ${learners.length} learners?`)) access.mutate({ day, unlocked });
@@ -67,13 +77,23 @@ const AdminCyberCourse = () => {
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2"><ShieldCheck size={22} className="text-primary" /><h1 className="text-2xl font-serif font-bold text-foreground">Cybersecurity Bootcamp</h1></div>
-            <p className="text-sm text-muted-foreground mt-1">Five days of materials. Add learners, then unlock each day for the people who should see it.</p>
+            <p className="text-sm text-muted-foreground mt-1">Each day is a locked course under Courses → Cybersecurity Bootcamp. Add learners, then unlock each day for the people who should see it.</p>
           </div>
-          <Button asChild variant="outline" size="sm" className="gap-2"><Link to="/cybersecurity/course"><Eye size={14} /> Preview learner page</Link></Button>
+          <Button asChild variant="outline" size="sm" className="gap-2"><Link to={PATHWAY}><Eye size={14} /> View on Courses</Link></Button>
         </motion.div>
 
         {isLoading ? <Skeleton className="h-64 w-full rounded-lg" /> : isError ? <Card><CardContent className="p-8 text-center text-destructive">Could not load the course.</CardContent></Card> : (
           <>
+            {/* ── Zoom ───────────────────────────────────────────── */}
+            <section className="space-y-3">
+              <h2 className="text-lg font-semibold text-foreground">Zoom link</h2>
+              <form onSubmit={e => { e.preventDefault(); saveZoom.mutate(zoom.trim()); }} className="flex flex-col sm:flex-row gap-2 max-w-2xl">
+                <Input type="url" value={zoom} onChange={e => setZoom(e.target.value)} placeholder="https://zoom.us/j/..." className="bg-card border-border" aria-label="Zoom link" />
+                <Button type="submit" disabled={saveZoom.isPending} className="gap-2 shrink-0">{saveZoom.isPending ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />} Save link</Button>
+              </form>
+              <p className="text-xs text-muted-foreground">Shown as "Join Live Class" on each day's course page, only to learners who have that day unlocked. Leave it blank and save to remove it.</p>
+            </section>
+
             {/* ── Access ─────────────────────────────────────────── */}
             <section className="space-y-3">
               <h2 className="text-lg font-semibold text-foreground">Learners and access</h2>
@@ -81,7 +101,7 @@ const AdminCyberCourse = () => {
                 <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Learner's account email" className="bg-card border-border" aria-label="Learner's account email" />
                 <Button type="submit" disabled={addLearner.isPending} className="gap-2 shrink-0">{addLearner.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />} Add learner</Button>
               </form>
-              <p className="text-xs text-muted-foreground">The learner needs an Academy account first. They open their materials at <span className="text-foreground">academy.htbconsults.com/cybersecurity/course</span>.</p>
+              <p className="text-xs text-muted-foreground">The learner needs an Academy account first. Unlocked days appear for them under Courses → Cybersecurity Bootcamp and in My Learning.</p>
 
               <Card className="border-border bg-card overflow-x-auto">
                 <table className="w-full text-sm">
@@ -155,7 +175,10 @@ const AdminCyberCourse = () => {
                 return (
                   <Card key={s.day} className="border-border bg-card">
                     <CardContent className="p-4 md:p-5">
-                      <h3 className="font-semibold text-foreground">{s.label}</h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-semibold text-foreground">{s.label}</h3>
+                        {s.courseId && <Link to={`/course/${s.courseId}`} className="text-xs text-primary hover:underline">Open course page →</Link>}
+                      </div>
                       {items.length === 0 ? <p className="text-sm text-muted-foreground mt-2">No files yet.</p> : (
                         <ul className="mt-3 divide-y divide-border">
                           {items.map(m => (

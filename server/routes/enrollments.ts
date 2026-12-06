@@ -24,6 +24,9 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
   const { course_id } = req.body;
   if (!course_id) return res.status(400).json({ error: "course_id required" });
   try {
+    // Locked courses (e.g. bootcamp days) are opened by an admin, never by self-enrolment.
+    const { rows: locked } = await pool.query("SELECT 1 FROM courses WHERE id::text = $1 AND is_locked = true", [String(course_id)]);
+    if (locked.length) return res.status(403).json({ error: "This course is locked. An admin will give you access." });
     const { rows } = await pool.query(
       `INSERT INTO enrollments (user_id, course_id) VALUES ($1, $2)
        ON CONFLICT (user_id, course_id) DO NOTHING RETURNING *`,
