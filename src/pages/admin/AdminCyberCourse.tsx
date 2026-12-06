@@ -44,9 +44,9 @@ const AdminCyberCourse = () => {
   });
   const deleteMaterial = useMutation({ mutationFn: (id: string) => api.delete(`/api/cyber-course/admin/materials/${id}`), onSuccess: refresh, onError });
   const uploadFiles = useMutation({
-    mutationFn: (files: FileList) => {
+    mutationFn: (files: File[]) => {
       const form = new FormData();
-      Array.from(files).forEach(f => form.append("files", f));
+      files.forEach(f => form.append("files", f));
       return api.upload<{ saved: CyberMaterial[] }>("/api/cyber-course/admin/materials", form);
     },
     onSuccess: r => { refresh(); toast({ title: `${r.saved.length} file${r.saved.length === 1 ? "" : "s"} uploaded`, description: "Sorted into days by file name. Check the list below." }); },
@@ -143,7 +143,7 @@ const AdminCyberCourse = () => {
                   <p className="text-xs text-muted-foreground">Upload many files at once: names like "Day_2_Lecture_Notes.pdf" are sorted automatically. Instructor files are never shown to learners.</p>
                 </div>
                 <input ref={fileInput} type="file" multiple accept=".pdf,.docx,.pptx,.xlsx" className="hidden"
-                  onChange={e => { if (e.target.files?.length) uploadFiles.mutate(e.target.files); e.target.value = ""; }} />
+                  onChange={e => { if (e.target.files?.length) uploadFiles.mutate(Array.from(e.target.files)); e.target.value = ""; /* copy first: clearing the input empties its live FileList */ }} />
                 <Button onClick={() => fileInput.current?.click()} disabled={uploadFiles.isPending} className="gap-2 shrink-0">
                   {uploadFiles.isPending ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Upload files
                 </Button>
