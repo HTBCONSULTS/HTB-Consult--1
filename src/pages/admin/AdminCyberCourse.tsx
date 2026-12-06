@@ -40,8 +40,15 @@ const AdminCyberCourse = () => {
     onSuccess: refresh, onError,
   });
   const addLearner = useMutation({
-    mutationFn: (e: string) => api.post("/api/cyber-course/admin/learners", { email: e }),
-    onSuccess: () => { setEmail(""); refresh(); toast({ title: "Learner added", description: "All days start locked." }); }, onError,
+    mutationFn: (e: string) => api.post<{ created: boolean; emailed: boolean }>("/api/cyber-course/admin/learners", { email: e }),
+    onSuccess: (r) => {
+      setEmail(""); refresh();
+      toast(r.created
+        ? r.emailed
+          ? { title: "Account created and login emailed", description: "All days start locked." }
+          : { title: "Account created, but the email was not sent", description: "Ask them to use “Forgot password” on the sign-in page.", variant: "destructive" }
+        : { title: "Learner added", description: "All days start locked." });
+    }, onError,
   });
   const saveZoom = useMutation({
     mutationFn: (url: string) => api.put("/api/cyber-course/admin/zoom", { url }),
@@ -101,7 +108,7 @@ const AdminCyberCourse = () => {
                 <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Learner's account email" className="bg-card border-border text-foreground placeholder:text-muted-foreground" aria-label="Learner's account email" />
                 <Button type="submit" disabled={addLearner.isPending} className="gap-2 shrink-0">{addLearner.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />} Add learner</Button>
               </form>
-              <p className="text-xs text-muted-foreground">The learner needs an Academy account first. Unlocked days appear for them under Courses → Cybersecurity Bootcamp and in My Learning.</p>
+              <p className="text-xs text-muted-foreground">If they have no Academy account yet, one is created and their login details are emailed to them. Unlocked days appear for them under Courses → Cybersecurity Bootcamp and in My Learning.</p>
 
               <Card className="border-border bg-card overflow-x-auto">
                 <table className="w-full text-sm">
