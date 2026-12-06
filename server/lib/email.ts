@@ -25,18 +25,21 @@ interface SendEmailOptions {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }
 
-export async function sendEmail({ to, subject, html, text }: SendEmailOptions) {
+/** Sends through the SMTP mailbox in the SMTP_* secrets. Returns false when SMTP is not configured (the email is only logged). */
+export async function sendEmail({ to, subject, html, text, replyTo }: SendEmailOptions): Promise<boolean> {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@htbconsults.com";
   const transport = createTransport();
 
   if (!transport) {
     console.log(`\n[EMAIL — not sent, SMTP not configured]\nTo: ${to}\nSubject: ${subject}\n---\n${text || html}\n---\n`);
-    return;
+    return false;
   }
 
-  await transport.sendMail({ from, to, subject, html, text });
+  await transport.sendMail({ from, to, subject, html, text, replyTo });
+  return true;
 }
 
 export function buildVerificationEmailHtml(verifyUrl: string, userName: string) {

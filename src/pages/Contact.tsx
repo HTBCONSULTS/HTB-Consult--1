@@ -15,6 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { fadeUp } from "@/lib/animations";
+import { api } from "@/lib/api";
 
 const faqs = [
   { q: "How are the training sessions delivered?", a: "Our training is delivered through a blend of live virtual sessions, in-person workshops, and self-paced online content. We adapt to your preferred learning style." },
@@ -74,20 +75,24 @@ const Contact = () => {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       toast({ title: "Please fill in all required fields", variant: "destructive" });
       return;
     }
     setSending(true);
-    setTimeout(() => {
+    try {
+      await api.post("/api/contact", formData);
       toast({ title: "Message sent!", description: "We'll get back to you within 24 hours." });
       setFormData({ name: "", email: "", subject: "", message: "" });
-      setSending(false);
       setSent(true);
       setTimeout(() => setSent(false), 4000);
-    }, 1200);
+    } catch (err: any) {
+      toast({ title: "Message not sent", description: err.message, variant: "destructive" });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
