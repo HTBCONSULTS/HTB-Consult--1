@@ -294,6 +294,15 @@ svg, svg * {
     font-family: 'Inter', system-ui, sans-serif;
   }
 
+  /* Browsers default form text to black; use the theme colour so typed text is readable on every background. */
+  input, select, textarea {
+    color: hsl(var(--foreground));
+  }
+  input::placeholder, textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+  }
+
   blockquote {
     font-family: 'Inter', system-ui, sans-serif;
     font-size: 1.1rem;
