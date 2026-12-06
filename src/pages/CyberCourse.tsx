@@ -11,7 +11,7 @@ import { rememberNextPath } from "@/lib/next-path";
 
 export type CyberMaterial = { id: string; day: number; audience: "learner" | "instructor"; kind: string; title: string; filename: string; size_bytes: number };
 type CourseDay = { day: number; weekday: string; title: string; unlocked: boolean; material_count: number; materials: CyberMaterial[] };
-type CourseResponse = { enrolled: boolean; preview: boolean; days: CourseDay[] };
+export type CourseResponse ={ enrolled: boolean; preview: boolean; days: CourseDay[] };
 
 export const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 export const fileLabel = (name: string) => name.split(".").pop()?.toUpperCase() ?? "";
@@ -64,7 +64,7 @@ const CyberCourse = () => {
         {data?.enrolled && (
           <ol className="space-y-5">
             {data.days.map(d => (
-              <li key={d.day} className={`rounded-2xl border bg-card p-6 md:p-7 shadow-xl ${d.unlocked ? "border-primary/30" : "border-white/10"}`}>
+              <li key={d.day} id={`day-${d.day}`} className={`rounded-2xl border bg-card p-6 md:p-7 shadow-xl ${d.unlocked ? "border-primary/30" : "border-white/10"}`}>
                 <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
                   <div className={`shrink-0 w-16 h-16 rounded-xl flex flex-col items-center justify-center ${d.unlocked ? "bg-primary/15 text-primary" : "bg-white/5 text-white/40"}`}>
                     <span className="text-[10px] font-semibold uppercase tracking-wider">Day</span>

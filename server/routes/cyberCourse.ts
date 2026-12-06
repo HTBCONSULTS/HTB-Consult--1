@@ -1,7 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import { pool } from "../db.js";
-import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
+import { requireAuth, requireAdmin, optionalAuth, type AuthRequest } from "../middleware/auth.js";
 import { ALLOWED_EXTENSIONS, CYBER_DAYS, MIME_BY_EXT, classifyMaterial } from "../lib/cyberCourse.js";
 import { logger } from "../lib/logger.js";
 
@@ -55,7 +55,11 @@ const fail = (res: any, err: any, what: string) => {
 };
 
 // ── Learner view ──────────────────────────────────────────────────────────────
-router.get("/me", requireAuth, async (req: AuthRequest, res) => {
+// Signed-out visitors (the public course catalogue) get the day list with everything locked.
+router.get("/me", optionalAuth, async (req: AuthRequest, res) => {
+  if (!req.user) {
+    return res.json({ enrolled: false, preview: false, days: CYBER_DAYS.map(d => ({ ...d, unlocked: false, material_count: 0, materials: [] })) });
+  }
   try {
     await ensureTables();
     const isAdmin = req.user!.role === "admin";
