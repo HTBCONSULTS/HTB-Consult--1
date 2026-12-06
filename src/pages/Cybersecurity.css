@@ -2,9 +2,9 @@
 
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 
-:root { --lightningcss-light: initial; --lightningcss-dark: ; color-scheme: light; --navy: #101c30; --gold: #d8b66f; --ink: #172235; }
+.cyber-page { --lightningcss-light: initial; --lightningcss-dark: ; color-scheme: light; --navy: #101c30; --gold: #d8b66f; --ink: #172235; }
 
-* { box-sizing: border-box; }
+.cyber-page * { box-sizing: border-box; }
 
 /* The Academy shell adds a centered max-width/padding to #root. The supplied
    standalone page is full-bleed, so remove that shell constraint here. */
@@ -12,180 +12,180 @@
 
 .cyber-page .hero { background-color: var(--navy); }
 
-html { scroll-behavior: smooth; }
+html:has(.cyber-page) { scroll-behavior: smooth; }
 
-body { color: var(--ink); background: rgb(246, 245, 241); margin: 0px; font-family: "DM Sans", Arial, sans-serif; }
+.cyber-page { color: var(--ink); background: rgb(246, 245, 241); font-family: "DM Sans", Arial, sans-serif; }
 
-a { color: inherit; }
+.cyber-page a { color: inherit; }
 
-header { background: var(--navy); color: rgb(255, 255, 255); border-bottom: 1px solid rgba(255, 255, 255, 0.082); justify-content: space-between; align-items: center; height: 104px; padding: 0px 6.5%; display: flex; }
+.cyber-page header { background: var(--navy); color: rgb(255, 255, 255); border-bottom: 1px solid rgba(255, 255, 255, 0.082); justify-content: space-between; align-items: center; height: 104px; padding: 0px 6.5%; display: flex; }
 
-.brand { letter-spacing: 3px; align-items: center; gap: 15px; font-size: 19px; font-weight: 700; text-decoration: none; display: flex; }
+.cyber-page .brand { letter-spacing: 3px; align-items: center; gap: 15px; font-size: 19px; font-weight: 700; text-decoration: none; display: flex; }
 
-.academy-logo { display: block; width: auto; height: 64px; object-fit: contain; }
+.cyber-page .academy-logo { display: block; width: auto; height: 64px; object-fit: contain; }
 
-.brandmark { color: var(--gold); letter-spacing: -2px; border-right: 1px solid rgb(104, 112, 130); padding-right: 19px; font-family: Georgia, serif; font-size: 31px; }
+.cyber-page .brandmark { color: var(--gold); letter-spacing: -2px; border-right: 1px solid rgb(104, 112, 130); padding-right: 19px; font-family: Georgia, serif; font-size: 31px; }
 
-.brand small { letter-spacing: 1.8px; color: rgb(195, 201, 212); margin-top: 7px; font-size: 8px; display: block; }
+.cyber-page .brand small { letter-spacing: 1.8px; color: rgb(195, 201, 212); margin-top: 7px; font-size: 8px; display: block; }
 
-.back { color: rgb(217, 222, 231); font-size: 13px; text-decoration: none; }
+.cyber-page .back { color: rgb(217, 222, 231); font-size: 13px; text-decoration: none; }
 
-.hero { background-position-x: ; background-position-y: ; background-size: ; background-repeat: ; background-attachment: ; background-origin: ; background-clip: ; background-color: ; color: rgb(255, 255, 255); background-image: radial-gradient(at 10% 100%, rgb(41, 57, 77) 0px, rgba(0, 0, 0, 0) 55%); grid-template-columns: 1fr 1fr; gap: 9%; padding: 63px 6.5% 74px; display: grid; }
+.cyber-page .hero { background-position-x: ; background-position-y: ; background-size: ; background-repeat: ; background-attachment: ; background-origin: ; background-clip: ; background-color: ; color: rgb(255, 255, 255); background-image: radial-gradient(at 10% 100%, rgb(41, 57, 77) 0px, rgba(0, 0, 0, 0) 55%); grid-template-columns: 1fr 1fr; gap: 9%; padding: 63px 6.5% 74px; display: grid; }
 
-.eyebrow { letter-spacing: 1.8px; color: rgb(169, 135, 72); font-size: 10px; font-weight: 700; }
+.cyber-page .eyebrow { letter-spacing: 1.8px; color: rgb(169, 135, 72); font-size: 10px; font-weight: 700; }
 
-.intro > .eyebrow { color: rgb(224, 191, 124); align-items: center; gap: 10px; display: flex; }
+.cyber-page .intro > .eyebrow { color: rgb(224, 191, 124); align-items: center; gap: 10px; display: flex; }
 
-.eyebrow > span { background: var(--gold); border-radius: 100%; width: 6px; height: 6px; }
+.cyber-page .eyebrow > span { background: var(--gold); border-radius: 100%; width: 6px; height: 6px; }
 
-h1 { letter-spacing: -2.8px; margin: 25px 0px; font-family: Manrope, Arial, sans-serif; font-size: clamp(44px, 4.6vw, 70px); font-weight: 500; line-height: 1.1; }
+.cyber-page h1 { letter-spacing: -2.8px; margin: 25px 0px; font-family: Manrope, Arial, sans-serif; font-size: clamp(44px, 4.6vw, 70px); font-weight: 500; line-height: 1.1; }
 
-h1 em { color: rgb(226, 196, 135); font-style: normal; }
+.cyber-page h1 em { color: rgb(226, 196, 135); font-style: normal; }
 
-.lede { color: rgb(192, 200, 213); max-width: 470px; font-size: 16px; line-height: 1.75; }
+.cyber-page .lede { color: rgb(192, 200, 213); max-width: 470px; font-size: 16px; line-height: 1.75; }
 
-.tags { flex-wrap: wrap; gap: 7px; margin: 24px 0px 33px; display: flex; }
+.cyber-page .tags { flex-wrap: wrap; gap: 7px; margin: 24px 0px 33px; display: flex; }
 
-.tags span { color: rgb(215, 221, 229); border: 1px solid rgba(255, 255, 255, 0.157); border-radius: 30px; padding: 7px 11px; font-size: 10px; }
+.cyber-page .tags span { color: rgb(215, 221, 229); border: 1px solid rgba(255, 255, 255, 0.157); border-radius: 30px; padding: 7px 11px; font-size: 10px; }
 
-.programme { border-top: 1px solid rgba(255, 255, 255, 0.145); align-items: center; gap: 18px; padding-top: 27px; display: flex; }
+.cyber-page .programme { border-top: 1px solid rgba(255, 255, 255, 0.145); align-items: center; gap: 18px; padding-top: 27px; display: flex; }
 
-.shield { color: var(--gold); text-align: center; border: 1px solid rgba(191, 163, 111, 0.4); border-radius: 16px; width: 70px; height: 80px; padding-top: 4px; font-size: 48px; }
+.cyber-page .shield { color: var(--gold); text-align: center; border: 1px solid rgba(191, 163, 111, 0.4); border-radius: 16px; width: 70px; height: 80px; padding-top: 4px; font-size: 48px; }
 
-.programme small { letter-spacing: 1.8px; color: var(--gold); font-size: 9px; }
+.cyber-page .programme small { letter-spacing: 1.8px; color: var(--gold); font-size: 9px; }
 
-.programme strong { margin-top: 8px; font-size: 20px; font-weight: 500; line-height: 1.4; display: block; }
+.cyber-page .programme strong { margin-top: 8px; font-size: 20px; font-weight: 500; line-height: 1.4; display: block; }
 
-.programme p { color: rgb(189, 200, 216); margin: 10px 0px; font-size: 12px; }
+.cyber-page .programme p { color: rgb(189, 200, 216); margin: 10px 0px; font-size: 12px; }
 
-.cohort { color: rgb(174, 185, 202); margin-top: 24px; font-size: 11px; line-height: 1.7; }
+.cyber-page .cohort { color: rgb(174, 185, 202); margin-top: 24px; font-size: 11px; line-height: 1.7; }
 
-.explore { color: rgb(232, 205, 152); margin-top: 18px; font-size: 12px; text-decoration: none; display: inline-block; }
+.cyber-page .explore { color: rgb(232, 205, 152); margin-top: 18px; font-size: 12px; text-decoration: none; display: inline-block; }
 
-.formcard { color: var(--ink); background: rgb(255, 255, 255); border-radius: 12px; align-self: start; padding: 33px; box-shadow: rgba(0, 0, 0, 0.133) 0px 20px 50px; }
+.cyber-page .formcard { color: var(--ink); background: rgb(255, 255, 255); border-radius: 12px; align-self: start; padding: 33px; box-shadow: rgba(0, 0, 0, 0.133) 0px 20px 50px; }
 
-.form-top { justify-content: space-between; gap: 12px; display: flex; }
+.cyber-page .form-top { justify-content: space-between; gap: 12px; display: flex; }
 
-.step { letter-spacing: 1px; color: rgb(123, 132, 144); font-size: 8px; }
+.cyber-page .step { letter-spacing: 1px; color: rgb(123, 132, 144); font-size: 8px; }
 
-h2 { letter-spacing: -1px; margin: 19px 0px 12px; font-family: Manrope, Arial, sans-serif; font-size: 29px; font-weight: 600; line-height: 1.25; }
+.cyber-page h2 { letter-spacing: -1px; margin: 19px 0px 12px; font-family: Manrope, Arial, sans-serif; font-size: 29px; font-weight: 600; line-height: 1.25; }
 
-.formcard > p { color: rgb(102, 112, 125); margin-bottom: 25px; font-size: 13px; line-height: 1.6; }
+.cyber-page .formcard > p { color: rgb(102, 112, 125); margin-bottom: 25px; font-size: 13px; line-height: 1.6; }
 
-label { margin-bottom: 17px; font-size: 11px; font-weight: 600; display: block; }
+.cyber-page label { margin-bottom: 17px; font-size: 11px; font-weight: 600; display: block; }
 
-b { color: rgb(164, 123, 55); }
+.cyber-page b { color: rgb(164, 123, 55); }
 
-input, select, textarea { font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; color: rgb(38, 49, 67); background: rgb(255, 255, 255); border: 1px solid rgb(217, 220, 224); border-radius: 5px; width: 100%; min-height: 43px; margin-top: 8px; padding: 13px; font-weight: 400; }
+.cyber-page input, .cyber-page select, .cyber-page textarea { font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; color: rgb(38, 49, 67); background: rgb(255, 255, 255); border: 1px solid rgb(217, 220, 224); border-radius: 5px; width: 100%; min-height: 43px; margin-top: 8px; padding: 13px; font-weight: 400; }
 
-input::placeholder, textarea::placeholder { color: rgb(139, 146, 158); }
+.cyber-page input::placeholder, .cyber-page textarea::placeholder { color: rgb(139, 146, 158); }
 
-textarea { resize: vertical; }
+.cyber-page textarea { resize: vertical; }
 
-input:focus, select:focus, textarea:focus { outline-offset: 2px; outline: rgb(186, 148, 77) solid 2px; }
+.cyber-page input:focus, .cyber-page select:focus, .cyber-page textarea:focus { outline-offset: 2px; outline: rgb(186, 148, 77) solid 2px; }
 
-.row { grid-template-columns: 1fr 1fr; gap: 14px; display: grid; }
+.cyber-page .row { grid-template-columns: 1fr 1fr; gap: 14px; display: grid; }
 
-.optional { float: right; color: rgb(125, 133, 144); font-size: 10px; font-weight: 400; }
+.cyber-page .optional { float: right; color: rgb(125, 133, 144); font-size: 10px; font-weight: 400; }
 
-.consent { color: rgb(103, 113, 125); align-items: flex-start; gap: 10px; font-size: 10px; font-weight: 400; line-height: 1.6; display: flex; }
+.cyber-page .consent { color: rgb(103, 113, 125); align-items: flex-start; gap: 10px; font-size: 10px; font-weight: 400; line-height: 1.6; display: flex; }
 
-.consent input { accent-color: rgb(23, 34, 53); flex-shrink: 0; width: 15px; min-height: 15px; margin: 2px 0px; }
+.cyber-page .consent input { accent-color: rgb(23, 34, 53); flex-shrink: 0; width: 15px; min-height: 15px; margin: 2px 0px; }
 
-.consent a { text-decoration: underline; }
+.cyber-page .consent a { text-decoration: underline; }
 
-button { cursor: pointer; font: inherit; }
+.cyber-page button { cursor: pointer; font: inherit; }
 
-.submit { color: rgb(24, 33, 50); background: rgb(221, 189, 125); border: 0px; border-radius: 5px; justify-content: space-between; align-items: center; width: 100%; padding: 16px 19px; font-size: 13px; font-weight: 700; display: flex; }
+.cyber-page .submit { color: rgb(24, 33, 50); background: rgb(221, 189, 125); border: 0px; border-radius: 5px; justify-content: space-between; align-items: center; width: 100%; padding: 16px 19px; font-size: 13px; font-weight: 700; display: flex; }
 
-.submit:hover { background: rgb(207, 172, 101); }
+.cyber-page .submit:hover { background: rgb(207, 172, 101); }
 
-.submit:disabled { opacity: 0.6; cursor: wait; }
+.cyber-page .submit:disabled { opacity: 0.6; cursor: wait; }
 
-.submit span { font-size: 19px; }
+.cyber-page .submit span { font-size: 19px; }
 
-.no-payment { text-align: center; color: rgb(120, 129, 140); margin: 13px 0px 0px; font-size: 10px; }
+.cyber-page .no-payment { text-align: center; color: rgb(120, 129, 140); margin: 13px 0px 0px; font-size: 10px; }
 
-.trap { display: none; }
+.cyber-page .trap { display: none; }
 
-.success { padding: 30px 0px; line-height: 1.6; }
+.cyber-page .success { padding: 30px 0px; line-height: 1.6; }
 
-.success > span { color: rgb(156, 121, 56); font-size: 35px; }
+.cyber-page .success > span { color: rgb(156, 121, 56); font-size: 35px; }
 
-.success p { color: rgb(96, 106, 119); font-size: 14px; }
+.cyber-page .success p { color: rgb(96, 106, 119); font-size: 14px; }
 
-.secondary { background: var(--navy); color: rgb(255, 255, 255); border: 0px; border-radius: 5px; padding: 12px; }
+.cyber-page .secondary { background: var(--navy); color: rgb(255, 255, 255); border: 0px; border-radius: 5px; padding: 12px; }
 
-.error { color: rgb(173, 41, 41); font-size: 12px; }
+.cyber-page .error { color: rgb(173, 41, 41); font-size: 12px; }
 
-.learning { grid-template-columns: 1fr 1.1fr; gap: 12%; padding: 75px 6.5%; display: grid; }
+.cyber-page .learning { grid-template-columns: 1fr 1.1fr; gap: 12%; padding: 75px 6.5%; display: grid; }
 
-.learning h2 { font-size: 37px; }
+.cyber-page .learning h2 { font-size: 37px; }
 
-.learning p { color: rgb(103, 113, 126); max-width: 330px; font-size: 14px; line-height: 1.7; }
+.cyber-page .learning p { color: rgb(103, 113, 126); max-width: 330px; font-size: 14px; line-height: 1.7; }
 
-.textlink { text-underline-offset: 6px; margin-top: 15px; font-size: 12px; display: inline-block; }
+.cyber-page .textlink { text-underline-offset: 6px; margin-top: 15px; font-size: 12px; display: inline-block; }
 
-.learning ol { margin: 0px; padding: 0px; list-style: none; }
+.cyber-page .learning ol { margin: 0px; padding: 0px; list-style: none; }
 
-.learning li { border-bottom: 1px solid rgb(220, 222, 220); gap: 23px; padding: 20px 0px; font-size: 14px; line-height: 1.6; display: flex; }
+.cyber-page .learning li { border-bottom: 1px solid rgb(220, 222, 220); gap: 23px; padding: 20px 0px; font-size: 14px; line-height: 1.6; display: flex; }
 
-.learning li:first-child { padding-top: 0px; }
+.cyber-page .learning li:first-child { padding-top: 0px; }
 
-.learning li span { color: rgb(160, 125, 60); padding-top: 4px; font-size: 11px; }
+.cyber-page .learning li span { color: rgb(160, 125, 60); padding-top: 4px; font-size: 11px; }
 
-.next { border-top: 1px solid rgb(216, 220, 217); margin: 0px 6.5%; padding: 36px 0px 50px; }
+.cyber-page .next { border-top: 1px solid rgb(216, 220, 217); margin: 0px 6.5%; padding: 36px 0px 50px; }
 
-.nextgrid { grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 25px; display: grid; }
+.cyber-page .nextgrid { grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 25px; display: grid; }
 
-.nextgrid article > span { color: rgb(167, 134, 77); font-size: 11px; }
+.cyber-page .nextgrid article > span { color: rgb(167, 134, 77); font-size: 11px; }
 
-.nextgrid h3 { font-size: 17px; font-weight: 500; }
+.cyber-page .nextgrid h3 { font-size: 17px; font-weight: 500; }
 
-.nextgrid p { color: rgb(109, 118, 130); font-size: 13px; line-height: 1.7; }
+.cyber-page .nextgrid p { color: rgb(109, 118, 130); font-size: 13px; line-height: 1.7; }
 
-.privacy { background: rgb(238, 237, 231); padding: 25px 6.5% 40px; }
+.cyber-page .privacy { background: rgb(238, 237, 231); padding: 25px 6.5% 40px; }
 
-.privacy h3 { font-size: 13px; }
+.cyber-page .privacy h3 { font-size: 13px; }
 
-.privacy p { color: rgb(102, 112, 124); max-width: 950px; font-size: 11px; line-height: 1.8; }
+.cyber-page .privacy p { color: rgb(102, 112, 124); max-width: 950px; font-size: 11px; line-height: 1.8; }
 
-footer { background: var(--navy); color: rgb(220, 225, 234); justify-content: space-between; gap: 25px; padding: 30px 6.5%; font-size: 11px; display: flex; }
+.cyber-page footer { background: var(--navy); color: rgb(220, 225, 234); justify-content: space-between; gap: 25px; padding: 30px 6.5%; font-size: 11px; display: flex; }
 
-footer small { color: rgb(156, 169, 188); margin-top: 6px; font-size: 9px; display: block; }
+.cyber-page footer small { color: rgb(156, 169, 188); margin-top: 6px; font-size: 9px; display: block; }
 
-footer a { color: rgb(226, 196, 135); text-decoration: none; }
+.cyber-page footer a { color: rgb(226, 196, 135); text-decoration: none; }
 
 @media (min-width: 1550px) {
-  header, .hero, .learning { padding-left: max(6.5%, -675px + 50vw); padding-right: max(6.5%, -675px + 50vw); }
+  .cyber-page header, .cyber-page .hero, .cyber-page .learning { padding-left: max(6.5%, -675px + 50vw); padding-right: max(6.5%, -675px + 50vw); }
 }
 
 @media (max-width: 800px) {
-  header { height: 85px; }
-  .hero { grid-template-columns: 1fr; gap: 35px; padding-top: 40px; }
-  .intro h1 { font-size: 52px; }
-  .lede { max-width: 550px; }
-  .formcard { padding: 26px; }
-  .learning { grid-template-columns: 1fr; gap: 30px; padding-top: 50px; padding-bottom: 45px; }
-  .learning h2 { font-size: 32px; }
-  .nextgrid { gap: 24px; }
-  .brand { font-size: 14px; }
-  .academy-logo { height: 52px; }
-  .brandmark { font-size: 27px; }
-  .back { font-size: 11px; }
-  footer { flex-wrap: wrap; }
+  .cyber-page header { height: 85px; }
+  .cyber-page .hero { grid-template-columns: 1fr; gap: 35px; padding-top: 40px; }
+  .cyber-page .intro h1 { font-size: 52px; }
+  .cyber-page .lede { max-width: 550px; }
+  .cyber-page .formcard { padding: 26px; }
+  .cyber-page .learning { grid-template-columns: 1fr; gap: 30px; padding-top: 50px; padding-bottom: 45px; }
+  .cyber-page .learning h2 { font-size: 32px; }
+  .cyber-page .nextgrid { gap: 24px; }
+  .cyber-page .brand { font-size: 14px; }
+  .cyber-page .academy-logo { height: 52px; }
+  .cyber-page .brandmark { font-size: 27px; }
+  .cyber-page .back { font-size: 11px; }
+  .cyber-page footer { flex-wrap: wrap; }
 }
 
 @media (max-width: 480px) {
-  .row, .nextgrid { grid-template-columns: 1fr; }
-  .row { gap: 0px; }
-  .formcard { padding: 24px 19px; }
-  .form-top { gap: 5px; }
-  .step { display: none; }
-  .hero { padding-left: 5%; padding-right: 5%; }
-  .intro h1 { font-size: 47px; }
-  .brand small { font-size: 6px; }
-  .back { text-align: right; max-width: 90px; }
-  .nextgrid { gap: 12px; }
-  h2 { font-size: 26px; }
+  .cyber-page .row, .cyber-page .nextgrid { grid-template-columns: 1fr; }
+  .cyber-page .row { gap: 0px; }
+  .cyber-page .formcard { padding: 24px 19px; }
+  .cyber-page .form-top { gap: 5px; }
+  .cyber-page .step { display: none; }
+  .cyber-page .hero { padding-left: 5%; padding-right: 5%; }
+  .cyber-page .intro h1 { font-size: 47px; }
+  .cyber-page .brand small { font-size: 6px; }
+  .cyber-page .back { text-align: right; max-width: 90px; }
+  .cyber-page .nextgrid { gap: 12px; }
+  .cyber-page h2 { font-size: 26px; }
 }
