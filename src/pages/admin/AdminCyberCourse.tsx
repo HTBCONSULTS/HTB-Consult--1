@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Eye, Loader2, Lock, ShieldCheck, Trash2, Unlock, Upload, UserPlus, Video } from "lucide-react";
+import { Download, Eye, Loader2, Lock, Mail, ShieldCheck, Trash2, Unlock, Upload, UserPlus, Video } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,6 +53,10 @@ const AdminCyberCourse = () => {
   const saveZoom = useMutation({
     mutationFn: (url: string) => api.put("/api/cyber-course/admin/zoom", { url }),
     onSuccess: () => { refresh(); toast({ title: "Zoom link saved", description: "Learners see it on every day they have unlocked." }); }, onError,
+  });
+  const resendLogin = useMutation({
+    mutationFn: (id: string) => api.post(`/api/cyber-course/admin/learners/${id}/resend-login`, {}),
+    onSuccess: () => toast({ title: "Login emailed", description: "They have a new password." }), onError,
   });
   const removeLearner = useMutation({ mutationFn: (id: string) => api.delete(`/api/cyber-course/admin/learners/${id}`), onSuccess: refresh, onError });
   const updateMaterial = useMutation({
@@ -150,7 +154,10 @@ const AdminCyberCourse = () => {
                             </td>
                           );
                         })}
-                        <td className="p-3 text-right">
+                        <td className="p-3 text-right whitespace-nowrap">
+                          <Button variant="ghost" size="sm" disabled={resendLogin.isPending} title="Email a new password"
+                            onClick={() => { if (window.confirm(`Email ${l.full_name || l.email} a new password? Their current password stops working.`)) resendLogin.mutate(l.id); }}
+                            aria-label={`Resend login to ${l.full_name || l.email}`}><Mail size={14} /></Button>
                           <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10"
                             onClick={() => { if (window.confirm(`Remove ${l.full_name || l.email} from the course? Their unlocks are removed too.`)) removeLearner.mutate(l.id); }}
                             aria-label={`Remove ${l.full_name || l.email}`}><Trash2 size={14} /></Button>

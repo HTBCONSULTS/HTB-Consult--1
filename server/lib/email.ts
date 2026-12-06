@@ -27,16 +27,39 @@ interface SendEmailOptions {
   text?: string;
 }
 
-export async function sendEmail({ to, subject, html, text }: SendEmailOptions) {
+// EmailJS (the same account the MBS site uses) is the fallback when SMTP is not set.
+// Server-side sends need the private key and "Allow API requests from non-browser" in EmailJS.
+async function sendWithEmailJs(to: string, subject: string, html: string): Promise<boolean> {
+  const privateKey = process.env.EMAILJS_PRIVATE_KEY;
+  if (!privateKey) return false;
+  const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: process.env.EMAILJS_SERVICE_ID || "service_wkrjxkm",
+      template_id: process.env.EMAILJS_TEMPLATE_ID || "template_gwvclv8",
+      user_id: process.env.EMAILJS_PUBLIC_KEY || "4vtpi89mVXCMesncv",
+      accessToken: privateKey,
+      template_params: { to_email: to, subject, message: html, from_name: "HTB Academy" },
+    }),
+  });
+  if (!res.ok) throw new Error(`EmailJS ${res.status} ${await res.text()}`);
+  return true;
+}
+
+/** Sends through SMTP, else EmailJS. Returns false when neither is configured (the email is only logged). */
+export async function sendEmail({ to, subject, html, text }: SendEmailOptions): Promise<boolean> {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@htbconsults.com";
   const transport = createTransport();
 
+  if (!transport && await sendWithEmailJs(to, subject, html)) return true;
   if (!transport) {
     console.log(`\n[EMAIL — not sent, SMTP not configured]\nTo: ${to}\nSubject: ${subject}\n---\n${text || html}\n---\n`);
-    return;
+    return false;
   }
 
   await transport.sendMail({ from, to, subject, html, text });
+  return true;
 }
 
 export function buildVerificationEmailHtml(verifyUrl: string, userName: string) {
