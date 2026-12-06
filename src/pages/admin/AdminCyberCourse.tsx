@@ -88,7 +88,7 @@ const AdminCyberCourse = () => {
             <section className="space-y-3">
               <h2 className="text-lg font-semibold text-foreground">Zoom link</h2>
               <form onSubmit={e => { e.preventDefault(); saveZoom.mutate(zoom.trim()); }} className="flex flex-col sm:flex-row gap-2 max-w-2xl">
-                <Input type="url" value={zoom} onChange={e => setZoom(e.target.value)} placeholder="https://zoom.us/j/..." className="bg-card border-border" aria-label="Zoom link" />
+                <Input type="url" value={zoom} onChange={e => setZoom(e.target.value)} placeholder="https://zoom.us/j/..." className="bg-card border-border text-foreground placeholder:text-muted-foreground" aria-label="Zoom link" />
                 <Button type="submit" disabled={saveZoom.isPending} className="gap-2 shrink-0">{saveZoom.isPending ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />} Save link</Button>
               </form>
               <p className="text-xs text-muted-foreground">Shown as "Join Live Class" on each day's course page, only to learners who have that day unlocked. Leave it blank and save to remove it.</p>
@@ -98,7 +98,7 @@ const AdminCyberCourse = () => {
             <section className="space-y-3">
               <h2 className="text-lg font-semibold text-foreground">Learners and access</h2>
               <form onSubmit={submitLearner} className="flex flex-col sm:flex-row gap-2 max-w-xl">
-                <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Learner's account email" className="bg-card border-border" aria-label="Learner's account email" />
+                <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Learner's account email" className="bg-card border-border text-foreground placeholder:text-muted-foreground" aria-label="Learner's account email" />
                 <Button type="submit" disabled={addLearner.isPending} className="gap-2 shrink-0">{addLearner.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />} Add learner</Button>
               </form>
               <p className="text-xs text-muted-foreground">The learner needs an Academy account first. Unlocked days appear for them under Courses → Cybersecurity Bootcamp and in My Learning.</p>
