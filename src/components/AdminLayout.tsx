@@ -2,24 +2,33 @@ import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, FolderOpen,
-  ChevronLeft, Shield, UserCog, CalendarDays, Menu, X, Newspaper, FileText, Award, CreditCard, ClipboardList
+  ChevronLeft, Shield, UserCog, CalendarDays, Menu, X, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/use-admin";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const adminLinks = [
-  { icon: LayoutDashboard, label: "Overview", path: "/admin" },
-  { icon: FolderOpen, label: "Categories", path: "/admin/categories" },
-  { icon: BookOpen, label: "Courses", path: "/admin/courses" },
-  { icon: FileText, label: "Resources", path: "/admin/resources" },
-  { icon: Users, label: "Mentors", path: "/admin/mentors" },
-  { icon: UserCog, label: "Users", path: "/admin/users" },
-  { icon: CalendarDays, label: "Enrollments", path: "/admin/enrollments" },
-  { icon: Award, label: "Certificates", path: "/admin/certificates" },
-  { icon: CreditCard, label: "Payments", path: "/admin/payments" },
-  { icon: ClipboardList, label: "Programme Registrations", path: "/admin/cybersecurity-interests" },
-  { icon: Newspaper, label: "Articles", path: "/admin/articles" },
+const adminGroups = [
+  { title: null, links: [{ icon: LayoutDashboard, label: "Overview", path: "/admin" }] },
+  { title: "Learning", links: [
+    { icon: FolderOpen, label: "Categories", path: "/admin/categories" },
+    { icon: BookOpen, label: "Courses", path: "/admin/courses" },
+    { icon: FileText, label: "Resources", path: "/admin/resources" },
+    { icon: Award, label: "Certificates", path: "/admin/certificates" },
+  ] },
+  { title: "Cybersecurity", links: [
+    { icon: ShieldCheck, label: "Bootcamp Course", path: "/admin/cybersecurity-course" },
+    { icon: ClipboardList, label: "Registrations", path: "/admin/cybersecurity-interests" },
+  ] },
+  { title: "People", links: [
+    { icon: UserCog, label: "Users", path: "/admin/users" },
+    { icon: Users, label: "Mentors", path: "/admin/mentors" },
+    { icon: CalendarDays, label: "Enrollments", path: "/admin/enrollments" },
+  ] },
+  { title: "Business", links: [
+    { icon: CreditCard, label: "Payments", path: "/admin/payments" },
+    { icon: Newspaper, label: "Articles", path: "/admin/articles" },
+  ] },
 ];
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
@@ -76,26 +85,36 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </div>
 
-      <nav className="flex-1 p-2 space-y-0.5">
-        {adminLinks.map((link) => {
-          const isActive = location.pathname === link.path ||
-            (link.path !== "/admin" && location.pathname.startsWith(link.path));
-          return (
-            <Link
-              key={link.path}
-              to={link.path}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              <link.icon size={18} strokeWidth={isActive ? 2 : 1.5} />
-              {link.label}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 overflow-y-auto p-2 space-y-4" aria-label="Admin">
+        {adminGroups.map((group) => (
+          <div key={group.title ?? "main"}>
+            {group.title && (
+              <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{group.title}</p>
+            )}
+            <div className="space-y-0.5">
+              {group.links.map((link) => {
+                const isActive = location.pathname === link.path ||
+                  (link.path !== "/admin" && location.pathname.startsWith(link.path));
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={() => setSidebarOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      isActive
+                        ? "bg-primary/10 text-primary font-medium before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <link.icon size={17} strokeWidth={isActive ? 2 : 1.5} />
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       <div className="p-4 border-t border-border">

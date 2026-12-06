@@ -22,6 +22,7 @@ import SidebarLayout from "@/components/SidebarLayout";
 import { useCourseDetail } from "@/hooks/use-courses";
 import { useToggleBookmark, useBookmarks } from "@/hooks/use-bookmarks";
 import { useEnroll, useEnrollments } from "@/hooks/use-enrollments";
+import { useIsAdmin } from "@/hooks/use-admin";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
@@ -48,6 +49,7 @@ const CourseDetail = () => {
   const enroll = useEnroll();
   const { data: bookmarksData } = useBookmarks();
   const { data: enrollmentsData } = useEnrollments();
+  const { data: isAdmin } = useIsAdmin();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [openModules, setOpenModules] = useState<Set<string>>(new Set());
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
@@ -105,8 +107,14 @@ const CourseDetail = () => {
   const { data: resources } = useQuery({
     queryKey: ["course-resources", id],
     queryFn: () => api.get<any[]>(`/api/resources/course/${id}`),
-    enabled: !!id && isEnrolled,
+    enabled: !!id && (isEnrolled || !!isAdmin),
   });
+
+  // Bootcamp files are served by a signed-in route, so they are fetched with the token rather than opened as links.
+  const downloadProtected = async (resource: any) => {
+    try { await api.download(resource.file_url, resource.filename); }
+    catch (e: any) { toast({ title: "Download failed", description: e.message, variant: "destructive" }); }
+  };
 
   const handleEnroll = useCallback(async () => {
     if (!user) { rememberNextPath(`/course/${id}`); navigate("/auth?tab=signup"); return; }
@@ -199,7 +207,7 @@ const CourseDetail = () => {
   const courseType = (course as any).course_type || "video";
 
   /* ── Locked state ── */
-  if ((course as any).is_locked && !isEnrolled) {
+  if ((course as any).is_locked && !isEnrolled && !isAdmin) {
     const isPaid = Number(course.price) > 0;
     return (
       <SidebarLayout>
@@ -694,11 +702,12 @@ const CourseDetail = () => {
                 transition={{ duration: 0.25 }}
               >
                 <div className="max-w-2xl space-y-3">
-                  <p className="text-sm text-muted-foreground mb-5">Download course materials, slides, and supporting documents.</p>
+                  <p className="text-sm text-muted-foreground mb-5">Download course materials and supporting documents.</p>
                   {(resources || []).map((resource: any) => {
                     const IconComp = getFileIconComp(resource.file_type);
                     return (
-                      <a key={resource.id} href={resource.file_url} target="_blank" rel="noopener noreferrer" className="block">
+                      <a key={resource.id} href={resource.file_url} target="_blank" rel="noopener noreferrer" className="block"
+                        onClick={resource.protected ? (e) => { e.preventDefault(); downloadProtected(resource); } : undefined}>
                         <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/30 hover:bg-primary/5 transition-all group cursor-pointer">
                           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                             <IconComp size={20} className="text-primary" />
