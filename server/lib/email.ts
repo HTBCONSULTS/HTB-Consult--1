@@ -95,7 +95,7 @@ export function buildVerificationEmailHtml(verifyUrl: string, userName: string) 
 </html>`.trim();
 }
 
-export function buildResetEmailHtml(resetUrl: string, userName: string, includeCyberWelcome = false, whatsappGroupUrl = "") {
+export function buildResetEmailHtml(resetUrl: string, userName: string, includeCyberWelcome = false, whatsappGroupUrl = "", zoomUrl = "") {
   const cyberWelcome = includeCyberWelcome ? `
         <div style="background:#203f34;border:1px solid rgba(230,112,0,0.45);border-radius:8px;padding:18px 20px;margin:0 0 24px">
           <p style="color:#fff;margin:0 0 10px;font-size:15px;font-weight:600">Welcome to the HTB Consult Cybersecurity Programme</p>
@@ -107,6 +107,12 @@ export function buildResetEmailHtml(resetUrl: string, userName: string, includeC
           <p style="color:#fff;margin:0 0 10px;font-size:15px;font-weight:600">Join the Cybersecurity Bootcamp WhatsApp Group</p>
           <p style="color:rgba(255,255,255,0.78);margin:0 0 12px;font-size:14px;line-height:1.6">Use the link below to join the programme group:</p>
           <p style="margin:0"><a href="${whatsappGroupUrl}" style="color:#7dffad;word-break:break-all">${whatsappGroupUrl}</a></p>
+        </div>` : "";
+  const zoomReminder = zoomUrl ? `
+        <div style="background:#202d4a;border:1px solid rgba(120,170,255,0.5);border-radius:8px;padding:18px 20px;margin:0 0 24px">
+          <p style="color:#fff;margin:0 0 10px;font-size:15px;font-weight:600">Reminder: Cybersecurity Bootcamp Meeting</p>
+          <p style="color:rgba(255,255,255,0.8);margin:0 0 12px;font-size:14px;line-height:1.6">This is a reminder to join the cybersecurity bootcamp meeting. Please use the Zoom link below:</p>
+          <p style="margin:0"><a href="${zoomUrl}" style="color:#a9caff;word-break:break-all">${zoomUrl}</a></p>
         </div>` : "";
   return `
 <!DOCTYPE html>
@@ -145,6 +151,7 @@ export function buildResetEmailHtml(resetUrl: string, userName: string, includeC
         <p>Hi ${userName || "there"},</p>
         ${cyberWelcome}
         ${whatsappInvite}
+        ${zoomReminder}
         <p>We received a request to reset the password for your HTB Consult Academy account. Click the button below to set a new password. This link expires in <strong style="color:#e67000">1 hour</strong>.</p>
         <p style="text-align:center">
           <a href="${resetUrl}" class="btn">Reset My Password</a>
