@@ -308,12 +308,24 @@ router.post("/forgot-password", async (req, res) => {
       (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : "")
     ).replace(/\/$/, "");
     const resetUrl = `${frontendUrl}/reset-password?token=${rawToken}`;
+    const cyberWelcomeEmails = new Set(
+      (process.env.CYBER_WELCOME_EMAILS || "")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const includeCyberWelcome = cyberWelcomeEmails.has(user.email.toLowerCase());
+    const welcomeText = includeCyberWelcome
+      ? `Welcome to the HTB Consult Cybersecurity Programme. You have been selected to take part in our five-day cybersecurity programme, starting today at 9:00 AM. It is safe to reset your password using the link below to gain access.\n\n`
+      : "";
 
     await sendEmail({
       to: user.email,
-      subject: "Reset your HTB Consult Academy password",
-      html: buildResetEmailHtml(resetUrl, user.full_name || ""),
-      text: `Hi ${user.full_name || ""},\n\nClick this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore this email.\n\nHTB Consult Academy`,
+      subject: includeCyberWelcome
+        ? "Welcome to HTB Consult Cybersecurity Programme — Set Your Password"
+        : "Reset your HTB Consult Academy password",
+      html: buildResetEmailHtml(resetUrl, user.full_name || "", includeCyberWelcome),
+      text: `Hi ${user.full_name || ""},\n\n${welcomeText}Click this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore the email.\n\nHTB Consult Academy`,
     });
 
     return res.json({ message: "If that email is registered, a reset link has been sent." });

@@ -95,7 +95,13 @@ export function buildVerificationEmailHtml(verifyUrl: string, userName: string) 
 </html>`.trim();
 }
 
-export function buildResetEmailHtml(resetUrl: string, userName: string) {
+export function buildResetEmailHtml(resetUrl: string, userName: string, includeCyberWelcome = false) {
+  const cyberWelcome = includeCyberWelcome ? `
+        <div style="background:#203f34;border:1px solid rgba(230,112,0,0.45);border-radius:8px;padding:18px 20px;margin:0 0 24px">
+          <p style="color:#fff;margin:0 0 10px;font-size:15px;font-weight:600">Welcome to the HTB Consult Cybersecurity Programme</p>
+          <p style="color:rgba(255,255,255,0.78);margin:0;font-size:14px;line-height:1.6">You have been selected to take part in our five-day cybersecurity programme, starting today at 9:00 AM. Please use the password-reset button below to set your password and gain access to the programme.</p>
+          <p style="color:rgba(255,255,255,0.78);margin:10px 0 0;font-size:14px;line-height:1.6">It is safe to reset your password using this link. If you did not expect this invitation, please contact the HTB Consult team.</p>
+        </div>` : "";
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -131,6 +137,7 @@ export function buildResetEmailHtml(resetUrl: string, userName: string) {
       </div>
       <div class="body">
         <p>Hi ${userName || "there"},</p>
+        ${cyberWelcome}
         <p>We received a request to reset the password for your HTB Consult Academy account. Click the button below to set a new password. This link expires in <strong style="color:#e67000">1 hour</strong>.</p>
         <p style="text-align:center">
           <a href="${resetUrl}" class="btn">Reset My Password</a>
