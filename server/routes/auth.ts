@@ -315,17 +315,29 @@ router.post("/forgot-password", async (req, res) => {
         .filter(Boolean)
     );
     const includeCyberWelcome = cyberWelcomeEmails.has(user.email.toLowerCase());
+    const cyberWhatsAppEmails = new Set(
+      (process.env.CYBER_WHATSAPP_EMAILS || "")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const whatsappGroupUrl = cyberWhatsAppEmails.has(user.email.toLowerCase())
+      ? (process.env.CYBER_WHATSAPP_GROUP_URL || "").trim()
+      : "";
     const welcomeText = includeCyberWelcome
       ? `Welcome to the HTB Consult Cybersecurity Programme. You have been selected to take part in our five-day cybersecurity programme, starting today at 9:00 AM. It is safe to reset your password using the link below to gain access.\n\n`
+      : "";
+    const whatsappText = whatsappGroupUrl
+      ? `Join the Cybersecurity Bootcamp WhatsApp Group: ${whatsappGroupUrl}\n\n`
       : "";
 
     await sendEmail({
       to: user.email,
-      subject: includeCyberWelcome
+      subject: includeCyberWelcome || whatsappGroupUrl
         ? "Welcome to HTB Consult Cybersecurity Programme — Set Your Password"
         : "Reset your HTB Consult Academy password",
-      html: buildResetEmailHtml(resetUrl, user.full_name || "", includeCyberWelcome),
-      text: `Hi ${user.full_name || ""},\n\n${welcomeText}Click this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore the email.\n\nHTB Consult Academy`,
+      html: buildResetEmailHtml(resetUrl, user.full_name || "", includeCyberWelcome, whatsappGroupUrl),
+      text: `Hi ${user.full_name || ""},\n\n${welcomeText}${whatsappText}Click this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore the email.\n\nHTB Consult Academy`,
     });
 
     return res.json({ message: "If that email is registered, a reset link has been sent." });
