@@ -32,7 +32,8 @@
 
 ## Current handoff
 
-- Latest audit: `2026-12-19-phase1-reattach.md`
-- Current state: authoritative repository reattached at `4c2bf472c165d619138fd2fa2266838e7af9a193`; no HTB 2.0 feature changes were made in this checkpoint.
-- Repository state: `/home/ubuntu/HTB-Consult-Academy` is the authoritative working tree on `main`; the restored pre-reset copy is retained separately for comparison only.
-- Immediate next step: approve the category map and first Phase 1 cohort/session slice before schema or route implementation.
+- Latest audit: `2026-12-19-phase1-public-ui.md`
+- Current state: HTB 2.0 Phase 1 public homepage UI is implemented locally from the supplied design reference. `src/pages/Index.tsx` uses `src/pages/IndexV2.css`; the existing `Layout` shell and backend behavior remain in place.
+- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; the restored pre-reset copy is comparison-only. The UI changes are not yet committed or pushed at the time of this record.
+- Validation: production build passed; 15 existing tests passed; repository lint remains blocked by baseline-wide lint debt; browser verification remains outstanding.
+- Immediate next step: browser-verify public and representative authenticated/admin routes, then commit and push the UI unit with the required Manus co-author trailer. Afterwards obtain category-map approval and design the versioned cohort/session backend slice.

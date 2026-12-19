@@ -1,898 +1,161 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  ArrowRight, BookOpen, Target, CheckCircle, Star, Lightbulb,
-  UserCheck, Briefcase, Brain, BarChart3, Quote, LogIn,
-  LayoutDashboard, Sparkles, ChevronRight,
-  Users, Clock, Shield, Rocket, GraduationCap, Building2, Layers, Laptop, Award,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, BarChart3, Brain, BriefcaseBusiness, Building2, CheckCircle2, Clock3, Layers, Mail, Shield, Target, UserCheck, Users } from "lucide-react";
 import Layout from "@/components/Layout";
-import { useAuth } from "@/contexts/AuthContext";
 import { useCourses } from "@/hooks/use-courses";
+import "./IndexV2.css";
 
-/* ── Animation helpers ── */
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i = 0) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.12, duration: 0.55, ease: [0.25, 0.1, 0.25, 1] },
-  }),
-};
-const fadeIn = {
-  hidden: { opacity: 0 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    transition: { delay: i * 0.1, duration: 0.5 },
-  }),
-};
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.93 },
-  visible: (i = 0) => ({
-    opacity: 1, scale: 1,
-    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
-  }),
-};
-
-/* ── Data ── */
-const learningSteps = [
-  {
-    num: "01",
-    title: "Foundation Bootcamp",
-    desc: "Build strong foundations in Business Analysis principles, techniques and best practices.",
-    tag: "Foundation",
-    tagColor: "bg-blue-500/15 text-blue-400 border-blue-500/20",
-    icon: BookOpen,
-    iconBg: "bg-blue-500/15 text-blue-400",
-  },
-  {
-    num: "02",
-    title: "Practical BA Application & Simulation",
-    desc: "Apply your knowledge through hands-on exercises, case studies and real-world simulations.",
-    tag: "Application",
-    tagColor: "bg-purple-500/15 text-purple-400 border-purple-500/20",
-    icon: Target,
-    iconBg: "bg-purple-500/15 text-purple-400",
-  },
-  {
-    num: "03",
-    title: "Domain Specialisation",
-    desc: "Specialise in your industry of choice and deepen your domain knowledge.",
-    tag: "Specialisation",
-    tagColor: "bg-amber-500/15 text-amber-400 border-amber-500/20",
-    icon: Brain,
-    iconBg: "bg-amber-500/15 text-amber-400",
-  },
-  {
-    num: "04",
-    title: "Industry Project Experience & Mentorship",
-    desc: "Work on real projects with expert mentors and build your professional portfolio.",
-    tag: "Impact",
-    tagColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
-    icon: Users,
-    iconBg: "bg-emerald-500/15 text-emerald-400",
-  },
-];
-
-const programmes = [
-  {
-    icon: BarChart3,
-    iconBg: "bg-orange-500/15 text-orange-500",
-    title: "Business Analysis & Digital Transformation",
-    badge: "Flagship",
-    badgeColor: "bg-orange-500/10 text-orange-700",
-    desc: "Build capability in requirements engineering, stakeholder management, BPMN, Agile, business systems and practical digital transformation delivery.",
-  },
-  {
-    icon: Target,
-    iconBg: "bg-emerald-500/15 text-emerald-600",
-    title: "Business Process Improvement & Operational Excellence",
-    badge: "Process Excellence",
-    badgeColor: "bg-emerald-500/10 text-emerald-700",
-    desc: "Learn process discovery, AS-IS/TO-BE mapping, BPMN, root cause analysis, customer journeys, KPI design and continuous improvement.",
-  },
-  {
-    icon: Users,
-    iconBg: "bg-purple-500/15 text-purple-600",
-    title: "Change Management & Business Transformation",
-    badge: "Transformation",
-    badgeColor: "bg-purple-500/10 text-purple-700",
-    desc: "Develop practical skills in change impact assessment, stakeholder engagement, communication, adoption and benefits realisation.",
-  },
-  {
-    icon: Layers,
-    iconBg: "bg-blue-500/15 text-blue-600",
-    title: "Agile, Product & Project Delivery Management",
-    badge: "Agile Delivery",
-    badgeColor: "bg-blue-500/10 text-blue-700",
-    desc: "Build capability in Scrum, Kanban, Product Ownership, backlog management, user stories, Jira and project execution.",
-  },
-];
-
-const whyReasons = [
-  {
-    icon: Briefcase,
-    title: "Industry-Led Training",
-    desc: "Learning informed by real business and consulting experience.",
-    color: "bg-orange-500/10 text-orange-600",
-  },
-  {
-    icon: BookOpen,
-    title: "Practical Project Experience",
-    desc: "Apply your knowledge through case studies, exercises and simulations.",
-    color: "bg-blue-500/10 text-blue-600",
-  },
-  {
-    icon: Target,
-    title: "Structured Learning Pathways",
-    desc: "Progress from essential concepts to practical application.",
-    color: "bg-amber-500/10 text-amber-600",
-  },
-  {
-    icon: UserCheck,
-    title: "Professional Mentorship",
-    desc: "Learn from experienced practitioners and receive practical guidance.",
-    color: "bg-purple-500/10 text-purple-600",
-  },
-];
-
-const testimonials = [
-  {
-    quote: "The Foundation Bootcamp gave me the clarity and confidence to start my BA career. The practical approach is outstanding!",
-    name: "Aisha M.",
-    role: "Junior Business Analyst",
-    initial: "A",
-    color: "bg-primary/20 text-primary",
-  },
-  {
-    quote: "The simulations and real-world projects helped me transition from theory to practice seamlessly. Highly recommended!",
-    name: "Kevin L.",
-    role: "Business Analyst",
-    initial: "K",
-    color: "bg-blue-500/20 text-blue-400",
-  },
-  {
-    quote: "The mentorship and domain specialisation helped me stand out and land my dream role in the banking sector.",
-    name: "Sarah T.",
-    role: "BA Associate",
-    initial: "S",
-    color: "bg-purple-500/20 text-purple-400",
-  },
-];
-
-const trustBadges = [
-  { icon: BarChart3, label: "Business Analysis & Digital Transformation", sub: "Requirements, stakeholders, BPMN, Agile and practical delivery.", iconBg: "bg-orange-500/20", iconColor: "text-orange-400" },
-  { icon: Target, label: "Business Process Improvement", sub: "Process discovery, mapping, root causes, KPIs and improvement.", iconBg: "bg-emerald-500/20", iconColor: "text-emerald-400" },
-  { icon: Users, label: "Change Management & Transformation", sub: "Engagement, adoption strategies and benefits realisation.", iconBg: "bg-purple-500/20", iconColor: "text-purple-400" },
-  { icon: Layers, label: "Agile, Product & Project Delivery", sub: "Scrum, Kanban, product ownership and delivery governance.", iconBg: "bg-blue-500/20", iconColor: "text-blue-400" },
-];
-
-/* ═══════════════════════════════════════════════════════════ */
-
-/* Short names and one-liners for the programme row under the hero. */
-const PROGRAMME_CARDS: Record<string, { title: string; blurb: string }> = {
-  "Business Analysis & Digital Transformation": { title: "Business Analysis", blurb: "Turn business needs into clear, practical solutions that deliver value." },
-  "Business Process Improvement & Operational Excellence": { title: "Process Improvement", blurb: "Find, fix and remove the everyday blockers that slow work down." },
-  "Change Management & Business Transformation": { title: "Change Management", blurb: "Plan and lead change with people, clarity and confidence." },
-  "Agile, Product & Project Delivery Management": { title: "Agile Delivery", blurb: "Deliver value faster using Agile ways of working." },
-  "Cybersecurity Bootcamp": { title: "Cybersecurity", blurb: "Build a solid foundation to recognise, reduce and manage digital risks." },
-  "AI, Large Language Models & Prompt Engineering": { title: "AI & LLM", blurb: "Understand, use and apply AI and Large Language Models to boost productivity and innovation." },
-};
-
-const FEATURES = [
-  { icon: GraduationCap, title: "Practical Learning", sub: "Real scenarios, real skills" },
-  { icon: Laptop, title: "Hands-On Experience", sub: "Simulations and guided practice" },
-  { icon: Target, title: "Career Focused", sub: "Build skills employers value" },
-  { icon: Users, title: "Expert Guidance", sub: "Learn from industry practitioners" },
-  { icon: Award, title: "Flexible & Accessible", sub: "Learn online, at your pace or in a cohort" },
-];
-
-/* ── Home page pathway folders (mirrors /courses FOLDERS) ── */
-const HOME_FOLDERS = [
+const pathways = [
   {
     key: "Business Analysis & Digital Transformation",
-    label: "Business Analysis & Digital Transformation",
-    description: "Requirements engineering, stakeholder management, BPMN, Agile, business systems, digital transformation and practical project delivery.",
+    title: "Business Analysis & Digital Transformation",
+    badge: "Flagship",
+    description: "Build capability in requirements engineering, stakeholder management, BPMN, Agile, business systems and practical digital transformation delivery.",
     audience: "Aspiring BAs, career changers and working professionals.",
-    aliases: [],
     icon: BarChart3,
-    iconBg: "bg-orange-500/15",
-    iconColor: "text-orange-700",
-    accent: "border-orange-500/25 hover:border-orange-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(234,119,0,0.18)]",
-    tag: "Flagship",
-    tagCls: "bg-orange-500/10 text-orange-700 border-orange-500/25",
+    tone: "orange",
   },
   {
     key: "Business Process Improvement & Operational Excellence",
-    label: "Business Process Improvement & Operational Excellence",
-    description: "Process discovery, AS-IS/TO-BE mapping, BPMN, root cause analysis, customer journeys, bottlenecks, KPIs and continuous improvement.",
+    title: "Business Process Improvement & Operational Excellence",
+    badge: "Process Excellence",
+    description: "Learn process discovery, AS-IS/TO-BE mapping, BPMN, root cause analysis, customer journeys, KPI design and continuous improvement.",
     audience: "Business Analysts, operations professionals, managers and business owners.",
-    aliases: [],
     icon: Target,
-    iconBg: "bg-emerald-500/15",
-    iconColor: "text-emerald-600",
-    accent: "border-emerald-500/25 hover:border-emerald-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(16,185,129,0.15)]",
-    tag: "Process Excellence",
-    tagCls: "bg-emerald-500/15 text-emerald-700 border-emerald-500/25",
+    tone: "green",
   },
   {
     key: "Change Management & Business Transformation",
-    label: "Change Management & Business Transformation",
-    description: "Change impact assessment, stakeholder engagement, communication planning, resistance management, adoption strategies and benefits realisation.",
+    title: "Change Management & Business Transformation",
+    badge: "Transformation",
+    description: "Develop practical skills in change impact assessment, stakeholder engagement, communication, adoption and benefits realisation.",
     audience: "Project professionals, team leaders, managers and change practitioners.",
-    aliases: [],
     icon: Users,
-    iconBg: "bg-purple-500/15",
-    iconColor: "text-purple-600",
-    accent: "border-purple-500/25 hover:border-purple-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(139,92,246,0.15)]",
-    tag: "Transformation",
-    tagCls: "bg-purple-500/15 text-purple-700 border-purple-500/25",
+    tone: "purple",
   },
   {
     key: "Agile, Product & Project Delivery Management",
-    label: "Agile, Product & Project Delivery Management",
-    description: "Scrum, Kanban, Product Ownership, backlog management, user stories, sprint planning, delivery governance, Jira and project execution.",
+    title: "Agile, Product & Project Delivery Management",
+    badge: "Agile Delivery",
+    description: "Build capability in Scrum, Kanban, Product Ownership, backlog management, user stories, Jira and project execution.",
     audience: "Aspiring Product Owners, Scrum Masters, delivery leads and project professionals.",
-    aliases: ["Agile, Product & Delivery Management"],
     icon: Layers,
-    iconBg: "bg-blue-500/15",
-    iconColor: "text-blue-700",
-    accent: "border-blue-500/25 hover:border-blue-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(59,130,246,0.15)]",
-    tag: "Agile Delivery",
-    tagCls: "bg-blue-500/10 text-blue-700 border-blue-500/25",
+    tone: "blue",
   },
   {
     key: "Cybersecurity Bootcamp",
-    label: "Cybersecurity Bootcamp",
-    description: "Protect devices and networks, spot cyber threats, investigate security alerts and respond to incidents through five practical days of guided learning.",
+    title: "Cybersecurity Bootcamp",
+    badge: "Five-Day Bootcamp",
+    description: "Learn to protect devices and networks, spot cyber threats, investigate security alerts and respond to incidents through practical guided learning.",
     audience: "Beginners and career changers exploring their first role in cybersecurity.",
-    aliases: [],
     icon: Shield,
-    iconBg: "bg-teal-500/15",
-    iconColor: "text-teal-700",
-    accent: "border-teal-500/25 hover:border-teal-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(20,184,166,0.15)]",
-    tag: "Five-Day Bootcamp",
-    tagCls: "bg-teal-500/15 text-teal-700 border-teal-500/25",
+    tone: "teal",
   },
   {
     key: "AI, Large Language Models & Prompt Engineering",
-    label: "AI, Large Language Models & Prompt Engineering",
+    title: "AI, Large Language Models & Prompt Engineering",
+    badge: "AI Skills",
     description: "Understand generative AI, write effective prompts and build practical workflows for research, communication and productivity.",
     audience: "Students, professionals and business owners. No coding experience required.",
-    aliases: [],
     icon: Brain,
-    iconBg: "bg-indigo-500/15",
-    iconColor: "text-indigo-700",
-    accent: "border-indigo-500/25 hover:border-indigo-500/50",
-    glow: "hover:shadow-[0_12px_40px_-10px_rgba(79,70,229,0.15)]",
-    tag: "AI Skills",
-    tagCls: "bg-indigo-500/15 text-indigo-700 border-indigo-500/25",
+    tone: "indigo",
   },
 ];
 
-const Index = () => {
-  const { user } = useAuth();
-  const { data: courses } = useCourses();
+const pathwaySteps = [
+  { number: "01", title: "Foundation Bootcamp", description: "Understand essential concepts and build a confident starting point." },
+  { number: "02", title: "Practical Application & Simulation", description: "Apply learning to exercises, realistic scenarios and case studies." },
+  { number: "03", title: "Domain Specialisation", description: "Develop knowledge relevant to your chosen industry or discipline." },
+  { number: "04", title: "Industry Projects & Mentorship", description: "Explore project experience and receive guidance from practitioners." },
+];
 
-  // Count courses per pathway
-  const folderCounts = courses
-      ? HOME_FOLDERS.reduce<Record<string, number>>((acc, f) => {
-        acc[f.key] = courses.filter((c) => c.category === f.key || f.aliases?.includes(c.category)).length;
-        return acc;
-      }, {})
-    : {};
+const faqs = [
+  ["Do I need previous experience?", "Foundation programmes are intended for beginners. Advanced courses may have their own entry requirements, which will be shown on the course page."],
+  ["Can I study while working?", "Our planned flexible format combines live sessions with guided independent learning. Check the published cohort timetable before enrolling."],
+  ["How do I register?", "Choose a training area and review its course page. When a cohort is confirmed, the Academy will show the registration and payment journey."],
+  ["Will I receive a certificate?", "Certificate criteria depend on the programme and cohort. The applicable requirements will be published with the course details."],
+];
+
+const Index = () => {
+  const { data: courses } = useCourses();
+  const courseCount = courses?.length;
 
   return (
     <Layout>
-
-      {/* ─────────────────────── HERO ─────────────────────── */}
-      <section className="relative overflow-hidden min-h-[78vh] flex items-center -mt-[72px] pt-[72px]">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <img
-            src="/hero-bg.webp"
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover object-center brightness-110 contrast-105"
-          />
-          {/* Cinematic loop made from the same still; the image above is the first paint and the reduced-motion fallback. */}
-          <video
-            src="/media/academy-hero.mp4"
-            poster="/hero-bg.webp"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-            tabIndex={-1}
-            className="absolute inset-0 w-full h-full object-cover object-center brightness-110 contrast-105 motion-reduce:hidden"
-          />
-        </div>
-
-        {/* Overlays — left text area covered, trainer on right kept clear */}
-        <div className="absolute inset-0"
-          style={{ background: "linear-gradient(to right, hsl(var(--hero-overlay) / 0.96) 30%, hsl(var(--hero-overlay) / 0.55) 50%, hsl(var(--hero-overlay) / 0.08) 68%, transparent 78%)" }} />
-        <div className="absolute inset-0"
-          style={{ background: "linear-gradient(to top, hsl(var(--background)) 0%, transparent 22%)" }} />
-        <div className="absolute inset-0 grid-pattern opacity-20" />
-
-        {/* Glow blobs */}
-        <div className="absolute top-1/4 left-1/5 w-[500px] h-[500px] rounded-full blur-[120px] animate-[pulse-glow_8s_ease-in-out_infinite]"
-          style={{ background: "hsl(var(--primary) / 0.07)" }} />
-
-        <div className="container mx-auto px-6 lg:px-12 relative z-10 flex flex-col min-h-[calc(78vh-72px)] justify-center py-14 lg:py-20">
-
-          {/* Top badge */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="inline-flex self-start items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest glass border border-primary/25 mb-10"
-            style={{ color: "hsl(var(--primary))" }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(var(--primary))" }} />
-            Build Skills. Grow Mindset. Create Impact.
-          </motion.div>
-
-          {/* Main row */}
-          <div className="flex-1 flex items-center">
-            <div className="w-full lg:max-w-[55%]">
-
-              {/* Headline */}
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="text-5xl md:text-6xl xl:text-7xl font-serif font-normal text-white leading-[1.05] mb-6 tracking-display text-shadow-lg"
-              >
-                Build Capability for the Future{" "}
-                <em className="not-italic text-gradient-gold">of Work</em>
-              </motion.h1>
-
-              {/* Subtitle */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.55 }}
-                className="relative mb-9 max-w-xl pl-6"
-              >
-                <span aria-hidden="true" className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-gradient-to-b from-primary via-primary/70 to-amber-400" />
-                <p className="text-xl lg:text-2xl text-white font-semibold mb-3 leading-snug tracking-tight [text-shadow:0_2px_12px_rgba(0,20,41,0.6)]">
-                  Practical, Career-Focused Training for Today's Workplace
-                </p>
-                <p className="text-base lg:text-[17px] text-white/80 leading-[1.75] [text-shadow:0_1px_8px_rgba(0,20,41,0.6)]">
-                  Gain in-demand skills in Business Analysis, Process Improvement, Change Management, Agile Delivery, Cybersecurity and AI &amp; LLM. Learn by doing, solve real challenges and grow your career.
-                </p>
-              </motion.div>
-
-              {/* CTA Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45, duration: 0.5 }}
-                className="flex flex-wrap gap-3 mb-10"
-              >
-                <Button size="lg" asChild
-                  className="bg-gradient-gold hover:opacity-90 font-semibold px-8 h-12 shadow-orange btn-shimmer text-sm"
-                >
-                  <Link to="/services">Explore Programmes <ArrowRight className="ml-2" size={16} /></Link>
-                </Button>
-                <Button size="lg" variant="outline" asChild
-                  className="font-semibold px-8 h-12 glass border-white/20 hover:bg-white/10 text-white text-sm"
-                >
-                  <Link to="/courses">View Courses</Link>
-                </Button>
-              </motion.div>
-
-            </div>
-          </div>
-
-
-        </div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-28"
-          style={{ background: "linear-gradient(to top, hsl(var(--background)), transparent)" }} />
-      </section>
-
-      {/* ─────────────────── TRAINING PROGRAMMES (navy) ─────────────────── */}
-      <section className="relative py-14 lg:py-16" style={{ background: "hsl(var(--background))" }}>
-        <div className="container mx-auto px-6 lg:px-12">
-          <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400 mb-3">Our Training Programmes</p>
-            <h2 className="text-3xl md:text-4xl font-serif text-white mb-3">In-Demand Skills for Real-World Impact</h2>
-            <p className="text-white/70 max-w-2xl mx-auto">Practical, hands-on courses designed to help you work smarter, lead change and stay ahead in a digital world.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {HOME_FOLDERS.map((folder) => {
-              const card = PROGRAMME_CARDS[folder.key];
-              const href = folder.key === "Cybersecurity Bootcamp" ? "/cybersecurity" : `/courses?category=${encodeURIComponent(folder.key)}`;
-              return (
-                <Link key={folder.key} to={href}
-                  className="group flex flex-col rounded-2xl border border-primary/40 bg-white/[0.03] p-5 transition-colors hover:border-primary hover:bg-primary/10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <folder.icon size={26} className="text-amber-400 shrink-0" />
-                    <h3 className="font-semibold text-white leading-tight">{card?.title ?? folder.label}</h3>
-                  </div>
-                  <p className="text-sm text-white/75 leading-relaxed flex-1">{card?.blurb ?? folder.description}</p>
-                  <span className="mt-4 self-end w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white group-hover:bg-primary group-hover:border-primary transition-colors">
-                    <ArrowRight size={15} />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 border-t border-white/10 pt-8">
-            {FEATURES.map((item) => (
-              <div key={item.title} className="flex items-start gap-3">
-                <item.icon size={28} className="text-amber-400 shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-white">{item.title}</p>
-                  <p className="text-xs text-white/60">{item.sub}</p>
+      <div className="htb20-home">
+        <main id="main">
+          <section className="htb20-hero" id="home">
+            <div className="htb20-wrap htb20-hero-grid">
+              <div>
+                <span className="htb20-eyebrow">Welcome to HTB Academy</span>
+                <h1>Build capability for the future of work.</h1>
+                <p className="htb20-lead">Make room for your next chapter. Develop practical skills, grow your confidence and advance your career with learning designed around your existing commitments.</p>
+                <div className="htb20-actions">
+                  <Link className="htb20-button htb20-gold" to="/courses">Explore courses <ArrowRight size={16} /></Link>
+                  <a className="htb20-button htb20-outline" href="#calendar">View training calendar</a>
                 </div>
+                <p className="htb20-note">For students, graduates, working professionals and career changers.</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────── LEARNING PATHWAY (white) ─────────────────── */}
-      <section className="pt-24 lg:pt-32 pb-0 relative overflow-hidden bg-white">
-        {/* Top divider from dark hero */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-slate-200" />
-
-        {/* Very subtle grid */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.025) 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          {/* Section header */}
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="text-center mb-14"
-          >
-            <motion.p variants={fadeUp} custom={0}
-              className="text-xs font-bold uppercase tracking-[0.25em] mb-4"
-              style={{ color: "hsl(var(--primary))" }}
-            >
-              Our Learning Pathway
-            </motion.p>
-            <motion.h2 variants={fadeUp} custom={1}
-              className="text-3xl md:text-4xl lg:text-5xl font-serif text-slate-900 leading-tight"
-            >
-              A structured journey from{" "}
-              <em className="not-italic text-gradient-gold">foundation to industry impact</em>
-            </motion.h2>
-          </motion.div>
-
-          {/* ── Desktop/tablet: flex row with inline connectors (md+) ── */}
-          <div className="hidden md:flex items-start">
-            {learningSteps.map((step, i) => (
-              <div key={step.num} className="flex items-start flex-1 min-w-0">
-                {/* Step column */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.12, duration: 0.45 }}
-                  className="flex-1 min-w-0"
-                >
-                  {/* Numbered circle — centered */}
-                  <div className="flex justify-center mb-5">
-                    <div
-                      className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-base shadow-md"
-                      style={{ background: "hsl(var(--primary))" }}
-                    >
-                      {i + 1}
-                    </div>
-                  </div>
-
-                  {/* Card body */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/8 transition-all duration-300 card-lift mx-1 h-full text-center">
-                    <div className={`w-11 h-11 rounded-xl ${step.iconBg} flex items-center justify-center mb-4 mx-auto`}>
-                      <step.icon size={19} />
-                    </div>
-                    <h3 className="font-serif text-base font-normal text-slate-900 mb-2 leading-snug">
-                      {step.title}
-                    </h3>
-                    <p className="text-sm text-slate-500 leading-relaxed mb-4">{step.desc}</p>
-                    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border ${step.tagColor}`}>
-                      {step.tag}
-                    </span>
-                  </div>
-                </motion.div>
-
-                {/* Connector between steps — mt aligns with circle centre (circle=3rem → centre=1.5rem, arrow=1.75rem → half=0.875rem → mt=0.625rem) */}
-                {i < learningSteps.length - 1 && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.12 + 0.25, duration: 0.4 }}
-                    className="flex items-center shrink-0 mt-[0.625rem]"
-                  >
-                    {/* Left dashed segment */}
-                    <div
-                      className="w-4 xl:w-6"
-                      style={{ borderTop: "2px dashed hsl(var(--primary) / 0.35)", height: 0 }}
-                    />
-                    {/* Arrow circle */}
-                    <div
-                      className="w-7 h-7 rounded-full border-2 bg-white flex items-center justify-center shrink-0"
-                      style={{
-                        borderColor: "hsl(var(--primary) / 0.4)",
-                        color: "hsl(var(--primary))",
-                      }}
-                    >
-                      <ChevronRight size={13} />
-                    </div>
-                    {/* Right dashed segment */}
-                    <div
-                      className="w-4 xl:w-6"
-                      style={{ borderTop: "2px dashed hsl(var(--primary) / 0.35)", height: 0 }}
-                    />
-                  </motion.div>
-                )}
+              <div className="htb20-hero-art" aria-label="HTB Academy learning pathway">
+                <span className="htb20-eyebrow">Your next chapter starts here</span>
+                <strong>Build skills.<br />Grow mindset.<br />Create impact.</strong>
+                <p>Your ambition. Your pace. Your next step.</p>
+                <div className="htb20-steps" aria-hidden="true"><span /><span /><span /><span /></div>
               </div>
-            ))}
-          </div>
-
-          {/* ── Mobile: vertical list ── */}
-          <div className="flex flex-col gap-4 md:hidden">
-            {learningSteps.map((step, i) => (
-              <motion.div
-                key={step.num}
-                initial={{ opacity: 0, x: -16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1, duration: 0.4 }}
-                className="flex gap-4"
-              >
-                {/* Left column: number + vertical line */}
-                <div className="flex flex-col items-center shrink-0">
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow"
-                    style={{ background: "hsl(var(--primary))" }}
-                  >
-                    {i + 1}
-                  </div>
-                  {i < learningSteps.length - 1 && (
-                    <div
-                      className="flex-1 w-px mt-2"
-                      style={{ background: "hsl(var(--primary) / 0.2)" }}
-                    />
-                  )}
-                </div>
-                {/* Card content */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 flex-1 mb-2">
-                  <div className={`w-10 h-10 rounded-xl ${step.iconBg} flex items-center justify-center mb-3`}>
-                    <step.icon size={17} />
-                  </div>
-                  <h3 className="font-serif text-base font-normal text-slate-900 mb-1.5 leading-snug">{step.title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed mb-3">{step.desc}</p>
-                  <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border ${step.tagColor}`}>
-                    {step.tag}
-                  </span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            variants={fadeUp} custom={4}
-            className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50/70 px-5 py-5 sm:px-7"
-          >
-            <div className="text-center sm:text-left">
-              <p className="font-semibold text-slate-900">Ready to take your next step?</p>
-              <p className="text-sm text-slate-600">Join a pathway and start building practical skills for work.</p>
             </div>
-            <Button asChild className="bg-gradient-gold hover:opacity-90 font-semibold px-7 h-11 text-sm btn-shimmer shadow-orange shrink-0">
-              <Link to="/auth?tab=signup">Register <ArrowRight className="ml-2" size={15} /></Link>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
+          </section>
 
-      {/* ─────────────────── BROWSE COURSES (white) ─────────────────── */}
-      <section className="py-16 lg:py-24 relative overflow-hidden bg-white">
-        <div className="absolute top-0 left-6 right-6 lg:left-12 lg:right-12 h-px bg-slate-100" />
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.025) 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
+          <section className="htb20-strip" aria-label="Academy benefits">
+            <div className="htb20-wrap htb20-strip-grid">
+              <div><CheckCircle2 size={18} /><strong>Live online learning</strong><small>Learn with structure and support.</small></div>
+              <div><Clock3 size={18} /><strong>Flexible by design</strong><small>Fit learning around your commitments.</small></div>
+              <div><BriefcaseBusiness size={18} /><strong>Practical capability</strong><small>Build skills you can apply at work.</small></div>
+              <div><UserCheck size={18} /><strong>Professional guidance</strong><small>Learn from experienced practitioners.</small></div>
+            </div>
+          </section>
 
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          {/* Header */}
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <motion.p variants={fadeUp} custom={0}
-              className="text-xs font-bold uppercase tracking-[0.25em] mb-4"
-              style={{ color: "hsl(var(--primary))" }}
-            >
-              Our Flagship Programmes
-            </motion.p>
-            <motion.h2 variants={fadeUp} custom={1}
-              className="text-3xl md:text-4xl lg:text-5xl font-serif text-slate-900 leading-tight"
-            >
-              Build Skills. Create Impact. Grow Your Career.
-            </motion.h2>
-            <motion.p variants={fadeUp} custom={2}
-              className="mt-4 text-slate-500 text-sm max-w-xl mx-auto leading-relaxed"
-            >
-              Focused training designed to build practical capability, business impact and career growth.
-            </motion.p>
-          </motion.div>
+          <section id="courses">
+            <div className="htb20-wrap">
+              <div className="htb20-sectionhead"><span className="htb20-eyebrow">Explore our programmes</span><h2>Find the right course for you.</h2><p>Six training areas, from business and technology to cybersecurity and AI. Choose the direction that fits your ambitions.</p></div>
+              <div className="htb20-filters"><span className="htb20-filter-active">All training areas</span><span>{courseCount === undefined ? "Programme dates, fees and availability are subject to confirmation." : `${courseCount} published course${courseCount === 1 ? "" : "s"} currently available.`}</span></div>
+              <div className="htb20-course-grid">
+                {pathways.map((pathway) => {
+                  const Icon = pathway.icon;
+                  const count = courses?.filter((course) => course.category === pathway.key).length;
+                  return <article className={`htb20-course htb20-${pathway.tone}`} key={pathway.key}>
+                    <div className="htb20-course-top"><Icon aria-hidden="true" /><span>{pathway.badge}</span></div>
+                    <div className="htb20-course-body"><span className="htb20-tag">{count ? `${count} published course${count === 1 ? "" : "s"}` : "Programme pathway"}</span><h3>{pathway.title}</h3><p>{pathway.description}</p><div className="htb20-audience"><Users size={15} /> <span>{pathway.audience}</span></div><Link className="htb20-button htb20-small-button" to={`/courses?category=${encodeURIComponent(pathway.key)}`}>View courses <ArrowRight size={14} /></Link></div>
+                  </article>;
+                })}
+              </div>
+              <p className="htb20-notice">Programme dates, fees and availability are subject to confirmation. This public page does not accept payments.</p>
+            </div>
+          </section>
 
-          {/* Folder cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
-            {HOME_FOLDERS.map((folder, i) => {
-              const Icon = folder.icon;
-              const count = folderCounts[folder.key] ?? 0;
-              return (
-                <motion.div
-                  key={folder.key}
-                  initial="hidden" whileInView="visible" viewport={{ once: true }}
-                  custom={i} variants={scaleIn}
-                >
-                  <Link
-                    to={folder.key === "Cybersecurity Bootcamp" ? "/courses?category=Cybersecurity%20Bootcamp" : `/courses?category=${encodeURIComponent(folder.key)}`}
-                    className={`flex flex-col h-full bg-white border rounded-2xl p-6 transition-all duration-300 group ${folder.accent} ${folder.glow} hover:-translate-y-1`}
-                  >
-                    {/* Icon */}
-                    <div className={`w-12 h-12 rounded-xl ${folder.iconBg} flex items-center justify-center mb-4`}>
-                      <Icon size={22} className={folder.iconColor} />
-                    </div>
+          <section className="htb20-soft" id="pathways">
+            <div className="htb20-wrap">
+              <div className="htb20-sectionhead"><span className="htb20-eyebrow">Our learning pathway</span><h2>From foundation to industry impact.</h2><p>A structured progression, with the depth of training matched to your chosen discipline.</p></div>
+              <div className="htb20-path-grid">{pathwaySteps.map((step) => <article key={step.number}><b>{step.number}</b><h3>{step.title}</h3><p>{step.description}</p></article>)}</div>
+            </div>
+          </section>
 
-                    {/* Tag + count */}
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${folder.tagCls}`}>
-                        {folder.tag}
-                      </span>
-                      {count > 0 && (
-                        <span className="text-[10px] text-slate-400 font-medium">
-                          {count} {count === 1 ? "course" : "courses"}
-                        </span>
-                      )}
-                    </div>
+          <section id="calendar">
+            <div className="htb20-wrap htb20-split">
+              <div><span className="htb20-eyebrow">Plan your professional growth</span><h2>2027 training calendar</h2><p className="htb20-lead">Learn without putting your career on hold. Explore our planned evening learning format, with live sessions and guided independent study.</p><Link className="htb20-button htb20-gold" to="/sessions">View training calendar <ArrowRight size={16} /></Link></div>
+              <div className="htb20-schedule"><span className="htb20-tag">Programme dates to be confirmed</span><h3>Planned programme catalogue</h3><p>Exact cohort dates, times and fees will be published when confirmed by the Academy team.</p><div className="htb20-schedule-row"><strong>Learning format</strong><span>Evening live sessions and guided independent learning</span></div><div className="htb20-schedule-row"><strong>Availability</strong><span>Register your interest to receive programme updates</span></div><Link to="/contact" className="htb20-text-link">Register your interest <ArrowRight size={14} /></Link></div>
+            </div>
+          </section>
 
-                    {/* Title */}
-                    <h3 className="font-serif text-base font-normal text-slate-900 mb-2 leading-snug">
-                      {folder.label}
-                    </h3>
+          <section className="htb20-dark" id="about">
+            <div className="htb20-wrap htb20-split"><div><span className="htb20-eyebrow">Why HTB Academy</span><h2>We don’t just teach. We prepare you for impact.</h2><p>Our approach brings together structured learning, practical application and professional development. Knowledge is most valuable when you can put it to work.</p></div><div className="htb20-reasons"><div><BriefcaseBusiness size={20} /><span><strong>Practical and relevant learning</strong>Develop your skills through exercises and business scenarios.</span></div><div><Clock3 size={20} /><span><strong>Learning that fits your life</strong>Live sessions and independent learning around existing commitments.</span></div><div><Target size={20} /><span><strong>Progress with purpose</strong>Build confidence and capability through structured progression.</span></div></div></div>
+          </section>
 
-                    {/* Description */}
-                    <p className="text-sm text-slate-500 leading-relaxed flex-1 mb-5">
-                      {folder.description}
-                    </p>
+          <section id="corporate" className="htb20-soft"><div className="htb20-wrap htb20-corporate"><div><span className="htb20-eyebrow">For organisations and institutions</span><h2>Develop the capability of your people.</h2></div><div><p>Discuss tailored training for teams, schools, colleges and organisations. Tell us about your training objectives, audience and preferred delivery format.</p><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry">Discuss corporate training <Mail size={16} /></a></div></div></section>
 
-                    <div className="flex items-start gap-2.5 border-t border-slate-100 pt-4 mb-5">
-                      <Users size={16} className="text-primary mt-0.5 shrink-0" />
-                      <p className="text-sm text-slate-600 leading-relaxed">{folder.audience}</p>
-                    </div>
+          <section id="faq" className="htb20-faq"><div className="htb20-wrap htb20-split"><div><span className="htb20-eyebrow">Before you begin</span><h2>Frequently asked questions</h2></div><div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></div></section>
 
-                    {/* CTA */}
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-sm font-semibold group-hover:gap-2.5 transition-all duration-200 ${folder.iconColor}`}
-                    >
-                      {folder.key === "Cybersecurity Bootcamp" ? "View Cybersecurity Course" : folder.key === "AI, Large Language Models & Prompt Engineering" ? "View AI Courses" : "View Courses"} <ArrowRight size={14} />
-                    </span>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Bottom CTA */}
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            variants={fadeUp} custom={4}
-            className="text-center"
-          >
-            <Button asChild className="bg-gradient-gold hover:opacity-90 font-semibold px-8 h-11 text-sm btn-shimmer shadow-orange">
-              <Link to="/courses">View All Courses <ArrowRight className="ml-2" size={15} /></Link>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ─────────────────── WHY HTB (white) ─────────────────── */}
-      <section className="py-16 lg:py-24 relative overflow-hidden bg-white">
-        <div className="absolute top-0 left-6 right-6 lg:left-12 lg:right-12 h-px bg-slate-100" />
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.025) 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="text-center max-w-4xl mx-auto mb-10"
-          >
-            <motion.p variants={fadeUp} custom={0}
-              className="text-xs font-bold uppercase tracking-[0.25em] mb-4"
-              style={{ color: "hsl(var(--primary))" }}
-            >
-              Why HTB Academy
-            </motion.p>
-            <motion.h2 variants={fadeUp} custom={1}
-              className="text-3xl md:text-4xl font-serif text-slate-900 leading-tight"
-            >
-              Built for Learning. Designed for Real-World Impact.
-            </motion.h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-            {whyReasons.map((reason, i) => (
-              <motion.div
-                key={reason.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }}
-                custom={i} variants={scaleIn}
-                className={`p-8 md:p-10 text-center hover:bg-slate-50/70 transition-colors duration-300 ${i < 3 ? "border-b border-slate-200" : ""} ${i < 2 ? "md:border-b" : "md:border-b-0"} ${i % 2 === 1 ? "md:border-l" : ""}`}
-              >
-                <div className={`w-10 h-10 rounded-xl ${reason.color} flex items-center justify-center mx-auto mb-4`}>
-                  <reason.icon size={18} />
-                </div>
-                <h3 className="text-lg md:text-xl font-semibold text-slate-900 mb-2">{reason.title}</h3>
-                <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-md mx-auto">{reason.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────── TESTIMONIALS (white) ─────────────────── */}
-      <section className="py-16 lg:py-24 relative overflow-hidden bg-white">
-        <div className="absolute top-0 left-6 right-6 lg:left-12 lg:right-12 h-px bg-slate-100" />
-        {/* Bottom divider back to dark */}
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-slate-200" />
-
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.025) 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="absolute top-0 right-1/4 w-[400px] h-[300px] rounded-full blur-[120px] opacity-[0.05] pointer-events-none"
-          style={{ background: "hsl(var(--primary))" }} />
-
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <motion.p variants={fadeUp} custom={0}
-              className="text-xs font-bold uppercase tracking-[0.25em] mb-4"
-              style={{ color: "hsl(var(--primary))" }}
-            >
-              What Our Learners Say
-            </motion.p>
-            <motion.h2 variants={fadeUp} custom={1}
-              className="text-3xl md:text-4xl lg:text-5xl font-serif text-slate-900"
-            >
-              Real people.{" "}
-              <em className="not-italic text-gradient-gold">Real growth. Real impact.</em>
-            </motion.h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={t.name}
-                initial="hidden" whileInView="visible" viewport={{ once: true }}
-                custom={i} variants={scaleIn}
-                className="card-lift"
-              >
-                <div className="bg-white border border-slate-200 rounded-2xl p-7 h-full hover:border-primary/40 hover:shadow-lg hover:shadow-primary/8 transition-all duration-300">
-                  {/* Stars */}
-                  <div className="flex gap-0.5 mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <Star key={j} size={14} className="text-amber-400 fill-amber-400" />
-                    ))}
-                  </div>
-                  {/* Quote mark */}
-                  <Quote size={26} className="mb-3" style={{ color: "hsl(var(--primary) / 0.35)" }} />
-                  <p className="font-elegant text-lg italic text-slate-600 leading-relaxed mb-6">
-                    "{t.quote}"
-                  </p>
-                  {/* Divider */}
-                  <div className="h-px bg-slate-100 mb-5" />
-                  {/* Author */}
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full ${t.color} flex items-center justify-center text-sm font-bold`}>
-                      {t.initial}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{t.name}</p>
-                      <p className="text-xs text-slate-400">{t.role}</p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────── CTA BANNER ─────────────────── */}
-      <section className="relative py-20 lg:py-28 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{ background: "var(--gradient-cta-bg)" }}
-        />
-        <div className="absolute inset-0 grid-pattern opacity-20" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full blur-[100px] opacity-15"
-          style={{ background: "hsl(var(--primary))" }} />
-
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <motion.div
-              initial="hidden" whileInView="visible" viewport={{ once: true }}
-              className="max-w-xl"
-            >
-              <motion.div
-                variants={fadeUp} custom={0}
-                className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center mb-6"
-              >
-                <Rocket size={22} className="text-primary" />
-              </motion.div>
-              <motion.h2 variants={fadeUp} custom={1}
-                className="text-3xl md:text-4xl font-serif text-white mb-3 leading-tight"
-              >
-                Ready to start your BA journey?
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={2}
-                className="text-white/50 text-sm leading-relaxed"
-              >
-                Join HTB Academy and take the next step towards a future ready career in Business Analysis.
-              </motion.p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.55 }}
-              className="flex flex-wrap gap-3 shrink-0"
-            >
-              <Button
-                size="lg"
-                asChild
-                className="bg-gradient-gold hover:opacity-90 font-semibold px-8 h-12 text-sm btn-shimmer shadow-orange"
-              >
-                <Link to="/auth?tab=signup">Register <ArrowRight className="ml-2" size={16} /></Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="glass border-white/20 hover:bg-white/10 text-white font-semibold px-8 h-12 text-sm"
-              >
-                <Link to="/services">View Programmes</Link>
-              </Button>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
+          <section id="contact" className="htb20-contact"><div className="htb20-wrap htb20-contact-inner"><div><span className="htb20-eyebrow">Start a conversation</span><h2>Ready for your next step?</h2><p>Need help choosing a programme? Get in touch with the Academy team.</p><a className="htb20-contact-email" href="mailto:training@htbconsults.com"><Mail size={16} /> training@htbconsults.com</a></div><div className="htb20-actions"><Link className="htb20-button htb20-gold" to="/contact">Register your interest <ArrowRight size={16} /></Link><Link className="htb20-button htb20-outline" to="/courses">Explore courses</Link></div></div></section>
+        </main>
+      </div>
     </Layout>
   );
 };

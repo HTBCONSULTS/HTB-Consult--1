@@ -10,6 +10,7 @@ const navLinks = [
   { label: "Home", path: "/" },
   { label: "Programmes", path: "/services" },
   { label: "Courses", path: "/courses" },
+  { label: "Training Calendar", path: "/sessions" },
   { label: "Mentors", path: "/mentors" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
