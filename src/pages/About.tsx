@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { HtbConsultSections } from "./HtbConsultSections";
+import "./LandingV2.css";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -164,6 +165,7 @@ const audiences = [
 const About = () => {
   return (
     <Layout>
+      <div className="htb20-landing-page">
 
       {/* ─────────────────── HERO ─────────────────── */}
       <section className="relative overflow-hidden min-h-[60vh] flex items-center -mt-[72px] pt-[72px]">
@@ -499,6 +501,7 @@ const About = () => {
         </div>
       </section>
 
+      </div>
     </Layout>
   );
 };

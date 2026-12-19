@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fadeUp, scaleIn } from "@/lib/animations";
 import Layout from "@/components/Layout";
+import "./LandingV2.css";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useMentors } from "@/hooks/use-mentors";
 
@@ -43,6 +44,7 @@ const Mentors = () => {
 
   return (
     <Layout>
+      <div className="htb20-landing-page">
       {/* Page banner */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0">
@@ -177,6 +179,7 @@ const Mentors = () => {
             })
           )}
         </motion.div>
+      </div>
       </div>
     </Layout>
   );

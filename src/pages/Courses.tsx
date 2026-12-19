@@ -21,6 +21,7 @@ import { useCourses } from "@/hooks/use-courses";
 import { useEnrollments } from "@/hooks/use-enrollments";
 import { useAuth } from "@/contexts/AuthContext";
 import { breadcrumbSchema, courseListSchema, SEO_PAGES, SITE_ORIGIN, setSeoMetadata } from "@/lib/seo";
+import "./LandingV2.css";
 
 /* ── Category folder metadata (6 official pathways) ── */
 export const FOLDERS = [
@@ -608,6 +609,7 @@ const Courses = () => {
 
   return (
     <Layout>
+      <div className="htb20-landing-page">
 
       {/* ── Hero Header ─────────────────────────────────────── */}
       <section className="relative py-20 lg:py-28 overflow-hidden -mt-[72px] pt-[140px] lg:pt-[160px]">
@@ -1036,6 +1038,8 @@ const Courses = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      </div>
 
     </Layout>
   );

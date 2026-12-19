@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { fadeUp } from "@/lib/animations";
 import { api } from "@/lib/api";
+import "./LandingV2.css";
 
 const faqs = [
   { q: "How are the training sessions delivered?", a: "Our training is delivered through a blend of live virtual sessions, in-person workshops, and self-paced online content. We adapt to your preferred learning style." },
@@ -97,6 +98,7 @@ const Contact = () => {
 
   return (
     <Layout>
+      <div className="htb20-landing-page">
       {/* ── Main two-column section ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden"
         style={{ background: "linear-gradient(180deg, hsl(var(--hero-overlay)) 0%, hsl(var(--background)) 55%, hsl(var(--section-alt)) 100%)" }}>
@@ -379,6 +381,7 @@ const Contact = () => {
           </motion.div>
         </div>
       </section>
+      </div>
     </Layout>
   );
 };

@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { fadeUp } from "@/lib/animations";
+import "./LandingV2.css";
 
 /* ── Stage data ── */
 const stages = [
@@ -144,6 +145,7 @@ const pathOptions = [
 const Services = () => {
   return (
     <Layout>
+      <div className="htb20-landing-page">
       {/* ── HERO ─────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden" style={{ background: "hsl(var(--hero-gradient-from))" }}>
         {/* background texture */}
@@ -428,6 +430,7 @@ const Services = () => {
           </div>
         </div>
       </section>
+      </div>
     </Layout>
   );
 };
