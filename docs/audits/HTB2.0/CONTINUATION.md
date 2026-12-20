@@ -32,8 +32,8 @@
 
 ## Current handoff
 
-- Latest audit: `2026-12-20-navbar-section-navigation.md`
-- Current state: The HTB 2.0 visual language is shared across the public landing pages. The navbar now uses the HTB 2.0 navy/orange-gold treatment and maps to real homepage sections: `#home`, `#courses`, `#pathways`, `#calendar`, `#about`, and `#contact`. The primary CTA is `Discover courses`.
-- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; navbar changes are local and not yet committed or pushed in this checkpoint.
-- Validation: production build passed; focused navbar/homepage ESLint passed; public route smoke checks returned HTTP 200; interactive browser and mobile tap-through verification remains outstanding.
-- Immediate next step: perform desktop/mobile browser visual review, then commit and push the navbar/section-navigation unit with the required Manus co-author trailer. Afterwards continue with category-map approval and the versioned cohort/session backend slice.
+- Latest audit: `2026-12-20-frontend-merge-verification.md`
+- Current state: The HTB 2.0 visual language is shared across the public landing pages. The navbar uses the HTB 2.0 navy/orange-gold treatment and maps to real homepage sections: `#home`, `#courses`, `#pathways`, `#calendar`, `#about`, and `#contact`. The primary CTA is `Discover courses`.
+- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; the latest design commit is `e0698fae36fb3d10fe511bc1a94adb73aa9abaf1` and contains no backend, database, API, authentication, payment, or registration changes.
+- Validation: production build passed; full test suite passed with 15 tests; public, auth, learner, admin, sessions, and cybersecurity route smoke checks returned HTTP 200. Interactive browser and mobile tap-through verification remains outstanding.
+- Immediate next step: continue with browser visual verification if needed, then proceed to the approved versioned cohort/session backend slice.
