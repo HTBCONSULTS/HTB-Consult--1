@@ -70,7 +70,7 @@ const Index = () => {
                 {FOLDERS.map((pathway) => {
                   const Icon = pathway.icon;
                   const count = courses?.filter((course) => course.category === pathway.key || pathway.aliases.includes(course.category)).length;
-                  return <article className="htb20-course" key={pathway.key}>
+                  return <article className={`htb20-course htb20-${pathway.tone}`} key={pathway.key}>
                     <div className="htb20-course-top"><Icon aria-hidden="true" /><span>{pathway.tag}</span></div>
                     <div className="htb20-course-body">
                       <span className="htb20-tag">{count ? `${count} published course${count === 1 ? "" : "s"}` : "Programme pathway"}</span>

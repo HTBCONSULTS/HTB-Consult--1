@@ -57,17 +57,16 @@ const DELIVERY_ICONS: Record<string, React.ElementType> = {
   "Certificate of Completion": Award,
 };
 
-function ProgrammePanel({ programme, accentColor, registrationHref }: { programme: Programme; accentColor: string; registrationHref: string }) {
-  const accentBorder = accentColor.replace("text-", "border-").replace("-400", "-500/30");
-  const accentBg = accentColor.replace("text-", "bg-").replace("-400", "-500/8");
-  const accentText = accentColor;
+function ProgrammePanel({ programme, accent, accentText, registrationHref }: { programme: Programme; accent: string; accentText: string; registrationHref: string }) {
+  const accentSurface = { backgroundColor: `color-mix(in srgb, ${accent} 10%, white)`, borderColor: accent };
+  const accentBadge = { backgroundColor: `color-mix(in srgb, ${accent} 12%, white)`, borderColor: accent, color: accent };
 
   if (programme.type === "foundation") {
     return (
-      <div className="mb-8 rounded-2xl border border-gray-100 bg-gray-50/60 overflow-hidden">
+      <div className="htb20-programme-panel mb-8 rounded-2xl border border-gray-100 bg-gray-50/60 overflow-hidden">
         {/* Header */}
         <div className={`px-6 pt-6 pb-5 border-b border-gray-100`}>
-          <span className={`inline-block text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full mb-3 ${accentBg} ${accentText} border ${accentBorder}`}>
+          <span className="inline-block text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full mb-3 border" style={accentBadge}>
             {programme.badge}
           </span>
           <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">{programme.subtitle}</p>
@@ -112,17 +111,17 @@ function ProgrammePanel({ programme, accentColor, registrationHref }: { programm
   }
 
   return (
-    <div className="mb-8 rounded-2xl border border-gray-100 bg-gray-50/60 overflow-hidden">
+    <div className="htb20-programme-panel mb-8 rounded-2xl border border-gray-100 bg-gray-50/60 overflow-hidden">
       {/* Header */}
       <div className="px-6 pt-6 pb-5 border-b border-gray-100">
-        <span className={`inline-block text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full mb-3 ${accentBg} ${accentText} border ${accentBorder}`}>
+        <span className="inline-block text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full mb-3 border" style={accentBadge}>
           {programme.badge}
         </span>
         <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">{programme.subtitle}</p>
       </div>
 
       {/* Three-column grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-100">
+      <div className="htb20-programme-columns grid grid-cols-1 md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-100">
         {/* What You'll Learn */}
         <div className="p-5">
           <p className="text-[10px] font-semibold tracking-widest uppercase text-gray-400 mb-3">What You'll Learn</p>
@@ -152,12 +151,12 @@ function ProgrammePanel({ programme, accentColor, registrationHref }: { programm
           </ul>
 
           {/* Next Cohort */}
-          <div className={`mt-5 rounded-xl p-3.5 border ${accentBorder} ${accentBg}`}>
+          <div className="mt-5 rounded-xl p-3.5 border htb20-cohort-callout" style={accentSurface}>
             <div className="flex items-center gap-1.5 mb-1">
               <CalendarDays size={12} className={accentText} />
               <p className="text-[10px] font-semibold tracking-widest uppercase text-gray-500">Next Cohort</p>
             </div>
-            <p className={`text-xs font-semibold ${accentText} mb-1`}>Live Cohort Launching Soon</p>
+            <p className="text-xs font-semibold mb-1" style={{ color: accent }}>Live Cohort Launching Soon</p>
             <p className="text-[11px] text-gray-500 leading-relaxed">{programme.cohortSub}</p>
           </div>
         </div>
@@ -416,7 +415,7 @@ const Courses = () => {
                         >
                           <button
                             onClick={() => openFolder(folder.key)}
-                            className={`w-full text-left ${folder.surface} rounded-2xl border ${folder.borderIdle} ${folder.borderHover} ${folder.glow} overflow-hidden h-full flex flex-col transition-all duration-300 group card-lift`}
+                            className={`w-full text-left pathway-card-${folder.tone} ${folder.surface} rounded-2xl border ${folder.borderIdle} ${folder.borderHover} ${folder.glow} overflow-hidden h-full flex flex-col transition-all duration-300 group card-lift`}
                           >
                             {/* Coloured accent strip */}
                             <div className="h-0.5 w-full" style={{ background: folder.accent }} />
@@ -543,7 +542,8 @@ const Courses = () => {
                     {activeFolderMeta.programme && (
                       <ProgrammePanel
                         programme={activeFolderMeta.programme}
-                        accentColor={activeFolderMeta.iconColor}
+                        accent={activeFolderMeta.accent}
+                        accentText={activeFolderMeta.iconColor}
                         registrationHref={programmeRegisterHref(activeFolderMeta.key)}
                       />
                     )}
@@ -588,6 +588,7 @@ const Courses = () => {
                       ))
                     : filteredCourses.map((course, i) => {
                         const isLocked = !!course.is_locked;
+                        const pathwayTone = FOLDERS.find((folder) => folder.key === course.category || folder.aliases.includes(course.category))?.tone;
                         return (
                           <motion.div
                             key={course.id}
@@ -598,7 +599,7 @@ const Courses = () => {
                             variants={fadeUp}
                             className="card-lift"
                           >
-                            <div className={`bg-card rounded-xl border overflow-hidden h-full flex flex-col transition-all duration-300 ${isLocked ? "border-border/40 opacity-75" : "border-border hover:border-primary/40 hover:shadow-[0_20px_60px_-15px_rgba(234,119,0,0.25)]"}`}>
+                            <div className={`pathway-card-${pathwayTone ?? "default"} bg-card rounded-xl border overflow-hidden h-full flex flex-col transition-all duration-300 ${isLocked ? "border-border/40 opacity-75" : "border-border hover:border-primary/40 hover:shadow-[0_20px_60px_-15px_rgba(234,119,0,0.25)]"}`}>
                               {/* Thumbnail */}
                               <div className="h-44 bg-muted overflow-hidden shrink-0 relative">
                                 {(course as any).thumbnail_url ? (

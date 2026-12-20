@@ -16,6 +16,7 @@ export const FOLDERS = [
     borderIdle: "border-orange-500/15",
     borderHover: "hover:border-orange-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(234,119,0,0.22)]",
+    tone: "orange",
     tag: "Flagship",
     tagCls: "bg-orange-500/10 text-orange-700 border-orange-500/25",
     programme: {
@@ -72,6 +73,7 @@ export const FOLDERS = [
     borderIdle: "border-emerald-500/15",
     borderHover: "hover:border-emerald-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(16,185,129,0.18)]",
+    tone: "green",
     tag: "Process Excellence",
     tagCls: "bg-emerald-500/15 text-emerald-700 border-emerald-500/25",
     programme: {
@@ -122,6 +124,7 @@ export const FOLDERS = [
     borderIdle: "border-purple-500/15",
     borderHover: "hover:border-purple-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(139,92,246,0.18)]",
+    tone: "purple",
     tag: "Transformation",
     tagCls: "bg-purple-500/15 text-purple-700 border-purple-500/25",
     programme: {
@@ -172,6 +175,7 @@ export const FOLDERS = [
     borderIdle: "border-blue-500/15",
     borderHover: "hover:border-blue-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(59,130,246,0.18)]",
+    tone: "blue",
     tag: "Agile Delivery",
     tagCls: "bg-blue-500/15 text-blue-700 border-blue-500/25",
     programme: {
@@ -222,6 +226,7 @@ export const FOLDERS = [
     borderIdle: "border-teal-500/15",
     borderHover: "hover:border-teal-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(20,184,166,0.18)]",
+    tone: "teal",
     tag: "Five-Day Bootcamp",
     tagCls: "bg-teal-500/15 text-teal-700 border-teal-500/25",
     programme: {
@@ -270,6 +275,7 @@ export const FOLDERS = [
     borderIdle: "border-indigo-500/15",
     borderHover: "hover:border-indigo-500/50",
     glow: "hover:shadow-[0_20px_60px_-15px_rgba(79,70,229,0.18)]",
+    tone: "indigo",
     tag: "AI Skills",
     tagCls: "bg-indigo-500/15 text-indigo-700 border-indigo-500/25",
     programme: {
