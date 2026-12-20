@@ -1,0 +1,46 @@
+import { ArrowRight, CalendarDays, Clock3, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
+import "./LandingV2.css";
+
+const TrainingCalendar = () => (
+  <Layout>
+    <div className="htb20-landing-page">
+      <main>
+        <section className="relative overflow-hidden py-24 lg:py-32" style={{ background: "#f7f4ed" }}>
+          <div className="container mx-auto px-6 lg:px-12 relative z-10">
+            <div className="max-w-3xl">
+              <span className="htb20-page-label">Plan your professional growth</span>
+              <h1 className="text-5xl md:text-6xl font-normal text-[#142d4e] leading-tight mt-4 mb-6">Training Calendar</h1>
+              <p className="htb20-page-intro">Explore the Academy’s planned learning formats and register your interest while cohort dates are being confirmed.</p>
+              <div className="flex flex-wrap gap-3 mt-8">
+                <Link to="/contact" className="inline-flex items-center gap-2 rounded px-5 py-3 font-semibold" style={{ background: "#c8a65a", color: "#10233c" }}>Register your interest <ArrowRight size={16} /></Link>
+                <Link to="/courses" className="inline-flex items-center gap-2 rounded border px-5 py-3 font-semibold" style={{ borderColor: "#142d4e", color: "#142d4e" }}>Explore courses <ArrowRight size={16} /></Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 lg:py-24">
+          <div className="container mx-auto px-6 lg:px-12">
+            <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 items-start">
+              <div>
+                <span className="htb20-page-label">2027 programme catalogue</span>
+                <h2 className="text-4xl font-normal text-[#142d4e] mt-3 mb-4">Learning that fits around your commitments.</h2>
+                <p className="text-[#596779] leading-relaxed">The Academy is planning flexible evening learning with live sessions and guided independent study. Exact cohort dates, session times, fees and availability will be published when confirmed.</p>
+              </div>
+              <div className="border p-6 lg:p-8" style={{ borderColor: "#dce2e8", background: "#fff" }}>
+                <div className="flex items-center gap-3 pb-5 border-b" style={{ borderColor: "#dce2e8" }}><CalendarDays size={22} style={{ color: "#82642c" }} /><div><span className="htb20-page-label">Dates to be confirmed</span><h3 className="text-2xl font-normal text-[#142d4e] mt-1">Planned programme catalogue</h3></div></div>
+                <div className="py-5 border-b" style={{ borderColor: "#dce2e8" }}><div className="flex gap-3"><Clock3 size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Learning format</strong><span className="text-sm text-[#596779]">Evening live sessions and guided independent learning.</span></div></div></div>
+                <div className="py-5"><div className="flex gap-3"><Mail size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Stay informed</strong><span className="text-sm text-[#596779]">Register your interest to receive programme updates.</span></div></div></div>
+                <Link to="/contact" className="inline-flex items-center gap-2 font-semibold text-[#82642c]">Contact the Academy <ArrowRight size={15} /></Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </Layout>
+);
+
+export default TrainingCalendar;

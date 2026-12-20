@@ -91,7 +91,7 @@ const Index = () => {
                 <p className="htb20-lead">Make room for your next chapter. Develop practical skills, grow your confidence and advance your career with learning designed around your existing commitments.</p>
                 <div className="htb20-actions">
                   <Link className="htb20-button htb20-gold" to="/courses">Explore courses <ArrowRight size={16} /></Link>
-                  <a className="htb20-button htb20-outline" href="#calendar">View training calendar</a>
+                  <Link className="htb20-button htb20-outline" to="/training-calendar">View training calendar</Link>
                 </div>
                 <p className="htb20-note">For students, graduates, working professionals and career changers.</p>
               </div>

@@ -50,6 +50,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const ArticleReader = lazy(() => import("./pages/ArticleReader"));
 const MentorArticles = lazy(() => import("./pages/MentorArticles"));
 const Sessions = lazy(() => import("./pages/Sessions"));
+const TrainingCalendar = lazy(() => import("./pages/TrainingCalendar"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
@@ -115,6 +116,7 @@ function AppRoutes() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<ArticleReader />} />
           <Route path="/sessions" element={<Sessions />} />
+          <Route path="/training-calendar" element={<TrainingCalendar />} />
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/pay" element={<Pay />} />
           <Route path="/pay/thanks" element={<PayThanks />} />

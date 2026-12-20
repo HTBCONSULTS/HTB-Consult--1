@@ -8,12 +8,12 @@ import htbLogo from "@/assets/htb-logo-gold.webp";
 import "./NavbarV2.css";
 
 const navLinks = [
-  { label: "Home", path: "/", hash: "#home" },
-  { label: "Courses", path: "/courses", hash: "#courses" },
-  { label: "Learning Pathways", path: "/services", hash: "#pathways" },
-  { label: "Training Calendar", path: "/sessions", hash: "#calendar" },
-  { label: "Why HTB Academy", path: "/about", hash: "#about" },
-  { label: "Contact", path: "/contact", hash: "#contact" },
+  { label: "Home", path: "/" },
+  { label: "Courses", path: "/courses" },
+  { label: "Learning Pathways", path: "/services" },
+  { label: "Training Calendar", path: "/training-calendar" },
+  { label: "Why HTB Academy", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ];
 
 const Navbar = () => {
@@ -46,14 +46,6 @@ const Navbar = () => {
     if (base === "/") return location.pathname === "/";
     return location.pathname === base || location.pathname.startsWith(base + "/");
   };
-
-  const navPath = (link: (typeof navLinks)[number]) =>
-    link.hash ? (isHome ? link.hash : `/${link.hash}`) : link.path;
-
-  const isNavActive = (link: (typeof navLinks)[number]) =>
-    link.hash
-      ? isHome && (location.hash === link.hash || (!location.hash && link.hash === "#home"))
-      : isActive(link.path);
 
   /*
    * Colour logic:
@@ -90,11 +82,11 @@ const Navbar = () => {
             {navLinks.map((link) => (
               <Link
                 key={link.path + link.label}
-                to={navPath(link)}
-                className={`htb20-nav-link ${linkBase} ${isNavActive(link) ? "htb20-nav-active" : ""}`}
+                to={link.path}
+                className={`htb20-nav-link ${linkBase} ${isActive(link.path) ? "htb20-nav-active" : ""}`}
               >
                 {link.label}
-                {isNavActive(link) && (
+                {isActive(link.path) && (
                   <motion.span
                     layoutId="nav-active"
                     className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-primary"
@@ -132,7 +124,7 @@ const Navbar = () => {
                 <Button asChild size="sm"
                   className="htb20-nav-cta font-semibold px-5 text-sm"
                 >
-                  <Link to={isHome ? "#courses" : "/#courses"}>Discover courses</Link>
+                  <Link to="/courses">Discover courses</Link>
                 </Button>
               </>
             )}
@@ -162,8 +154,8 @@ const Navbar = () => {
                 {navLinks.map((link) => (
                   <Link
                     key={link.path + link.label}
-                    to={navPath(link)}
-                    className={`htb20-mobile-link px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${isNavActive(link) ? "htb20-nav-active" : ""}`}
+                    to={link.path}
+                    className={`htb20-mobile-link px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${isActive(link.path) ? "htb20-nav-active" : ""}`}
                   >
                     {link.label}
                   </Link>

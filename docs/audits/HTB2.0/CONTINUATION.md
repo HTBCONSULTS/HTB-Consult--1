@@ -32,8 +32,8 @@
 
 ## Current handoff
 
-- Latest audit: `2026-12-20-frontend-merge-verification.md`
-- Current state: The HTB 2.0 visual language is shared across the public landing pages. The navbar uses the HTB 2.0 navy/orange-gold treatment and maps to real homepage sections: `#home`, `#courses`, `#pathways`, `#calendar`, `#about`, and `#contact`. The primary CTA is `Discover courses`.
-- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; the latest design commit is `e0698fae36fb3d10fe511bc1a94adb73aa9abaf1` and contains no backend, database, API, authentication, payment, or registration changes.
-- Validation: production build passed; full test suite passed with 15 tests; public, auth, learner, admin, sessions, and cybersecurity route smoke checks returned HTTP 200. Interactive browser and mobile tap-through verification remains outstanding.
-- Immediate next step: continue with browser visual verification if needed, then proceed to the approved versioned cohort/session backend slice.
+- Latest audit: `2026-12-20-page-navigation-fix.md`
+- Current state: The navbar now opens real pages rather than homepage hash anchors: `/`, `/courses`, `/services`, `/training-calendar`, `/about`, and `/contact`. The new public `/training-calendar` page is separate from authenticated `/sessions`. The homepage calendar CTA and Discover courses CTA use page routes.
+- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; this navigation fix is local and ready to commit/push in the current checkpoint.
+- Validation: production build passed; full test suite passed with 15 tests; route smoke checks passed for public, auth, learner, and admin entry points. Local course API verification is blocked because the sandbox has no `DATABASE_URL`; server logs confirm the backend cannot start without it. No backend code was changed.
+- Immediate next step: commit and push this frontend-only fix. Then verify course and dashboard data in an environment with the existing database configuration and credentials.
