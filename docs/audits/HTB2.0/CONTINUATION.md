@@ -32,8 +32,8 @@
 
 ## Current handoff
 
-- Latest audit: `2026-12-19-phase1-landing-pages.md`
-- Current state: The HTB 2.0 visual language is now shared across the public Courses, Programmes, About, Contact, and Mentors landing pages through `src/pages/LandingV2.css`. The homepage remains implemented through `src/pages/Index.tsx` and `src/pages/IndexV2.css`. Existing shell and backend behavior remain in place.
-- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; cross-page styling changes are local and not yet committed or pushed in this checkpoint.
-- Validation: production build passed; 15 existing tests passed; route smoke checks returned HTTP 200 for all intended public landing routes and `/cybersecurity`; repository lint remains affected by baseline-wide lint debt; interactive browser verification remains outstanding.
-- Immediate next step: perform desktop/mobile browser visual review, then commit and push the cross-page styling unit with the required Manus co-author trailer. Afterwards continue with category-map approval and the versioned cohort/session backend slice.
+- Latest audit: `2026-12-20-navbar-section-navigation.md`
+- Current state: The HTB 2.0 visual language is shared across the public landing pages. The navbar now uses the HTB 2.0 navy/orange-gold treatment and maps to real homepage sections: `#home`, `#courses`, `#pathways`, `#calendar`, `#about`, and `#contact`. The primary CTA is `Discover courses`.
+- Repository state: `/home/ubuntu/HTB-Consult-Academy` is authoritative on `main`; navbar changes are local and not yet committed or pushed in this checkpoint.
+- Validation: production build passed; focused navbar/homepage ESLint passed; public route smoke checks returned HTTP 200; interactive browser and mobile tap-through verification remains outstanding.
+- Immediate next step: perform desktop/mobile browser visual review, then commit and push the navbar/section-navigation unit with the required Manus co-author trailer. Afterwards continue with category-map approval and the versioned cohort/session backend slice.
