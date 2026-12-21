@@ -232,7 +232,7 @@ const Services = () => {
           </motion.div>
 
           {/* Cards row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 lg:gap-0 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-0 relative">
             {stages.map((stage, i) => {
               const Icon = stage.icon;
               return (
@@ -240,7 +240,7 @@ const Services = () => {
                   <motion.div
                     initial="hidden" whileInView="visible" viewport={{ once: true }}
                     variants={fadeUp} custom={i * 0.5}
-                    className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 ${i > 0 ? "lg:ml-[-1px]" : ""}`}
+                    className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300`}
                   >
                     {/* Number circle + icon */}
                     <div className="flex items-center gap-3">
@@ -530,7 +530,7 @@ const PathwayDiagram = () => {
                 boxShadow: i === 3
                   ? "0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12)"
                   : "0 8px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
-                borderRadius: 10,
+                borderRadius: 0,
                 padding: "14px 14px 12px",
                 width: 115,
                 textAlign: "center" as const,
@@ -556,7 +556,7 @@ const PathwayDiagram = () => {
               {/* Icon */}
               <div style={{
                 width: 42, height: 42,
-                borderRadius: 8,
+                borderRadius: 0,
                 background: "rgba(255,255,255,0.10)",
                 border: "1px solid rgba(255,255,255,0.12)",
                 display: "flex", alignItems: "center", justifyContent: "center",
