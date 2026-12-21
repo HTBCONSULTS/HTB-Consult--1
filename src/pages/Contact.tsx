@@ -19,11 +19,11 @@ import { api } from "@/lib/api";
 import "./LandingV2.css";
 
 const faqs = [
-  { q: "How are the training sessions delivered?", a: "Our training is delivered through a blend of live virtual sessions, in-person workshops, and self-paced online content. We adapt to your preferred learning style." },
-  { q: "Do I receive a certificate after completing a course?", a: "Yes, upon successful completion of any course, you will receive an HTB Consults certificate of completion. For certification courses like PRINCE2 and PMP, we prepare you for the official exams." },
-  { q: "Can training be customised for my organisation?", a: "Absolutely. We offer bespoke training programmes tailored to your organisation's specific needs, industry, and team skill levels." },
-  { q: "What is the refund policy?", a: "We offer a full refund if you cancel 7 or more days before the course start date. Within 7 days, we offer a credit towards a future course." },
-  { q: "How do I book a mentoring session?", a: "After signing up, you can browse available time slots on our calendar booking system and select a time that works for you." },
+  { q: "Do I need previous experience?", a: "Foundation programmes are intended for beginners; advanced programmes may have entry requirements." },
+  { q: "Can I study while working?", a: "Our planned flexible format is designed around existing commitments. Check the published cohort timetable before enrolling." },
+  { q: "How do I register?", a: "Choose a training area and register your interest. Confirmed cohorts will have their own registration journey; registering interest does not secure a place." },
+  { q: "Will I receive a certificate?", a: "Certificate eligibility and completion requirements will be specified for each confirmed programme." },
+  { q: "Can training be customised for my organisation?", a: "Yes. Tell us about your training objectives, audience and preferred delivery format and we will discuss a tailored programme." },
 ];
 
 const subjects = [

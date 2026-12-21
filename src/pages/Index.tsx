@@ -1,6 +1,10 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Building2,
+  CalendarDays,
+  Search,
   BriefcaseBusiness,
   CheckCircle2,
   Clock3,
@@ -10,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import Layout from "@/components/Layout";
+import RegisterInterestDialog from "@/components/RegisterInterestDialog";
 import { useCourses } from "@/hooks/use-courses";
 import { FOLDERS } from "@/lib/pathways";
 import "./IndexV2.css";
@@ -21,8 +26,31 @@ const pathwaySteps = [
   { number: "04", title: "Industry impact", description: "Turn your learning into meaningful professional progress." },
 ];
 
+const faqs = [
+  { q: "Do I need previous experience?", a: "Foundation programmes are intended for beginners; advanced programmes may have entry requirements." },
+  { q: "Can I study while working?", a: "Our planned flexible format is designed around existing commitments. Check the published cohort timetable before enrolling." },
+  { q: "How do I register?", a: "Choose a training area and register your interest. Confirmed cohorts will have their own registration journey; registering interest does not secure a place." },
+  { q: "Will I receive a certificate?", a: "Certificate eligibility and completion requirements will be specified for each confirmed programme." },
+];
+
 const Index = () => {
   const { data: courses } = useCourses();
+  const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
+  const [interestOpen, setInterestOpen] = useState(false);
+  const [interestArea, setInterestArea] = useState("");
+
+  const openInterest = (label = "") => {
+    setInterestArea(label);
+    setInterestOpen(true);
+  };
+
+  const visiblePathways = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return FOLDERS.filter(
+      (p) => (!area || p.key === area) && (!q || `${p.label} ${p.description} ${p.audience}`.toLowerCase().includes(q)),
+    );
+  }, [query, area]);
 
   return (
     <Layout>
@@ -65,9 +93,17 @@ const Index = () => {
                 <h2>Find the direction that fits you.</h2>
                 <p>Six official training pathways across business, delivery, cybersecurity and AI. Choose a pathway to see its courses and programme detail.</p>
               </div>
-              <div className="htb20-filters"><span className="htb20-filter-active">Six training pathways</span><span>{courses ? `${courses.length} published course${courses.length === 1 ? "" : "s"} currently available.` : "Published courses, dates and availability are shown on the Courses page."}</span></div>
+              <div className="htb20-filters">
+                <div className="htb20-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search training areas" placeholder="Search courses or skills" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+                <select aria-label="Filter by training area" value={area} onChange={(e) => setArea(e.target.value)}>
+                  <option value="">All training areas</option>
+                  {FOLDERS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                </select>
+                <span>{courses ? `${courses.length} published course${courses.length === 1 ? "" : "s"} currently available.` : "Published courses, dates and availability are shown on the Courses page."}</span>
+              </div>
               <div className="htb20-course-grid">
-                {FOLDERS.map((pathway) => {
+                {visiblePathways.length === 0 && <p className="htb20-empty">No matching training areas. Try another search.</p>}
+                {visiblePathways.map((pathway) => {
                   const Icon = pathway.icon;
                   const count = courses?.filter((course) => course.category === pathway.key || pathway.aliases.includes(course.category)).length;
                   return <article className={`htb20-course htb20-${pathway.tone}`} key={pathway.key}>
@@ -77,7 +113,7 @@ const Index = () => {
                       <h3>{pathway.label}</h3>
                       <p>{pathway.description}</p>
                       <div className="htb20-audience"><Users size={15} /><span>{pathway.audience}</span></div>
-                      <Link className="htb20-button htb20-small-button" to={`/courses?category=${encodeURIComponent(pathway.key)}`}>View courses <ArrowRight size={14} /></Link>
+                      <div className="htb20-card-actions"><Link className="htb20-button htb20-small-button" to={`/courses?category=${encodeURIComponent(pathway.key)}`}>View courses <ArrowRight size={14} /></Link><button type="button" className="htb20-link-button" onClick={() => openInterest(pathway.label)}>Register interest</button></div>
                     </div>
                   </article>;
                 })}
@@ -93,13 +129,47 @@ const Index = () => {
             </div>
           </section>
 
+          <section id="calendar">
+            <div className="htb20-wrap htb20-split">
+              <div>
+                <span className="htb20-eyebrow">Plan your professional growth</span>
+                <h2>2027 training calendar</h2>
+                <p className="htb20-lead">Learn without putting your career on hold. Explore our planned evening learning format, with live sessions and guided independent study.</p>
+                <p>Exact cohort dates, times and fees will be published when confirmed.</p>
+                <div className="htb20-actions">
+                  <button type="button" className="htb20-button" onClick={() => openInterest()}>Register your interest</button>
+                  <Link className="htb20-button htb20-outline" to="/training-calendar"><CalendarDays size={16} /> Full training calendar</Link>
+                </div>
+              </div>
+              <div className="htb20-schedule">
+                <span className="htb20-tag">Planned programme catalogue · dates to be confirmed</span>
+                {FOLDERS.map((p) => <div className="htb20-schedule-row" key={p.key}><strong>{p.label}</strong><span>Upcoming cohort · date to be confirmed</span></div>)}
+              </div>
+            </div>
+          </section>
+
           <section className="htb20-dark" id="about">
             <div className="htb20-wrap htb20-split"><div><span className="htb20-eyebrow">Why HTB Academy</span><h2>Learning should lead somewhere.</h2><p>HTB Academy combines structured learning, practical application and professional development so knowledge can be put to work.</p><Link className="htb20-button htb20-gold" to="/about">Why HTB Academy <ArrowRight size={16} /></Link></div><div className="htb20-reasons"><div><BriefcaseBusiness size={20} /><span><strong>Practical and relevant</strong>Develop capability through exercises and business scenarios.</span></div><div><Clock3 size={20} /><span><strong>Designed around real commitments</strong>Use clear routes and dedicated pages to plan your next step.</span></div><div><Target size={20} /><span><strong>Progress with purpose</strong>Build confidence through structured progression.</span></div></div></div>
           </section>
 
-          <section className="htb20-contact"><div className="htb20-wrap htb20-contact-inner"><div><span className="htb20-eyebrow">Start a conversation</span><h2>Ready for your next step?</h2><p>Need help choosing a programme? Get in touch with the Academy team.</p><a className="htb20-contact-email" href="mailto:training@htbconsults.com"><Mail size={16} /> training@htbconsults.com</a></div><div className="htb20-actions"><Link className="htb20-button htb20-gold" to="/contact">Register your interest <ArrowRight size={16} /></Link><Link className="htb20-button htb20-outline" to="/training-calendar">View training calendar</Link></div></div></section>
+          <section className="htb20-soft" id="corporate">
+            <div className="htb20-wrap htb20-corporate">
+              <div><span className="htb20-eyebrow">For organisations and institutions</span><h2>Develop the capability of your people.</h2><p>Discuss tailored training for teams, schools, colleges and organisations. Tell us about your training objectives, audience and preferred delivery format.</p></div>
+              <div><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry"><Building2 size={16} /> Discuss corporate training</a></div>
+            </div>
+          </section>
+
+          <section className="htb20-faq" id="faq">
+            <div className="htb20-wrap">
+              <div className="htb20-sectionhead"><span className="htb20-eyebrow">Before you begin</span><h2>Frequently asked questions</h2></div>
+              {faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+            </div>
+          </section>
+
+          <section className="htb20-contact"><div className="htb20-wrap htb20-contact-inner"><div><span className="htb20-eyebrow">Start a conversation</span><h2>Ready for your next step?</h2><p>Need help choosing a programme? Get in touch with the Academy team.</p><a className="htb20-contact-email" href="mailto:training@htbconsults.com"><Mail size={16} /> training@htbconsults.com</a></div><div className="htb20-actions"><button type="button" className="htb20-button htb20-gold" onClick={() => openInterest()}>Register your interest <ArrowRight size={16} /></button><Link className="htb20-button htb20-outline" to="/training-calendar">View training calendar</Link></div></div></section>
         </main>
       </div>
+      <RegisterInterestDialog open={interestOpen} onOpenChange={setInterestOpen} defaultArea={interestArea} />
     </Layout>
   );
 };

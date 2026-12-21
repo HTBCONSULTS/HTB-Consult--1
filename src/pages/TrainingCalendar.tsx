@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Clock3, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
+import { FOLDERS } from "@/lib/pathways";
 import "./LandingV2.css";
 
 const TrainingCalendar = () => (
@@ -33,6 +34,15 @@ const TrainingCalendar = () => (
                 <div className="flex items-center gap-3 pb-5 border-b" style={{ borderColor: "#dce2e8" }}><CalendarDays size={22} style={{ color: "#82642c" }} /><div><span className="htb20-page-label">Dates to be confirmed</span><h3 className="text-2xl font-normal text-[#142d4e] mt-1">Planned programme catalogue</h3></div></div>
                 <div className="py-5 border-b" style={{ borderColor: "#dce2e8" }}><div className="flex gap-3"><Clock3 size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Learning format</strong><span className="text-sm text-[#596779]">Evening live sessions and guided independent learning.</span></div></div></div>
                 <div className="py-5"><div className="flex gap-3"><Mail size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Stay informed</strong><span className="text-sm text-[#596779]">Register your interest to receive programme updates.</span></div></div></div>
+                <div className="mt-2 mb-5 border-t" style={{ borderColor: "#dce2e8" }}>
+                  <span className="htb20-page-label block mt-5">Planned programme catalogue · dates to be confirmed</span>
+                  {FOLDERS.map((p) => (
+                    <div key={p.key} className="py-4 border-b" style={{ borderColor: "#dce2e8" }}>
+                      <strong className="block text-[#142d4e]">{p.label}</strong>
+                      <span className="text-sm text-[#596779]">Upcoming cohort · date to be confirmed</span>
+                    </div>
+                  ))}
+                </div>
                 <Link to="/contact" className="inline-flex items-center gap-2 font-semibold text-[#82642c]">Contact the Academy <ArrowRight size={15} /></Link>
               </div>
             </div>
