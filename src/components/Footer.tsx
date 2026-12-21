@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 import htbLogo from "@/assets/htb-logo-gold.webp";
+import { FOLDERS } from "@/lib/pathways";
 
 const socialLinks = [
   {
@@ -45,22 +46,18 @@ const socialLinks = [
 
 const quickLinks = [
   { label: "Home", path: "/" },
-  { label: "Programmes", path: "/services" },
   { label: "Courses", path: "/courses" },
-  { label: "Mentors", path: "/mentors" },
-  { label: "Insights", path: "/blog" },
-  { label: "About", path: "/about" },
+  { label: "Learning Pathways", path: "/services" },
+  { label: "Training Calendar", path: "/training-calendar" },
+  { label: "Corporate Training", path: "/#corporate" },
+  { label: "Why HTB Academy", path: "/about" },
+  { label: "FAQs", path: "/#faq" },
   { label: "Contact", path: "/contact" },
+  { label: "Sign in", path: "/auth" },
 ];
 
-const popularPathways = [
-  { label: "Business Analysis & Digital Transformation", category: "Business Analysis & Digital Transformation" },
-  { label: "Process Improvement & Operational Excellence", category: "Business Process Improvement & Operational Excellence" },
-  { label: "Change Management & Business Transformation", category: "Change Management & Business Transformation" },
-  { label: "Agile, Product & Project Delivery", category: "Agile, Product & Project Delivery Management" },
-  { label: "Cybersecurity Bootcamp", category: "Cybersecurity Bootcamp" },
-  { label: "AI, Large Language Models & Prompt Engineering", category: "AI, Large Language Models & Prompt Engineering" },
-];
+// Training areas come from the single shared list so the footer never drifts from the Courses page.
+const popularPathways = FOLDERS.map((p) => ({ label: p.label, category: p.key }));
 
 const Footer = () => {
   return (
@@ -84,9 +81,8 @@ const Footer = () => {
               <img src={htbLogo} alt="HTB Consult Academy" className="h-16 w-auto opacity-90 hover:opacity-100 transition-opacity" />
             </Link>
             <p className="text-white/40 text-sm leading-relaxed mb-6">
-              Practical learning. Real projects.<br />
-              Industry mentorship. Build the BA<br />
-              career you want.
+              Build skills. Grow mindset.<br />
+              Create impact.
             </p>
             <div className="flex items-center gap-2.5">
               {socialLinks.map((s) => (
@@ -106,9 +102,9 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Explore */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white/50 mb-5">Quick Links</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white/50 mb-5">Explore</h4>
             <ul className="space-y-2.5">
               {quickLinks.map((link) => (
                 <li key={link.path + link.label}>
@@ -125,14 +121,14 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Popular Pathways */}
+          {/* Training Areas */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white/50 mb-5">Popular Pathways</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white/50 mb-5">Training Areas</h4>
             <ul className="space-y-2.5">
               {popularPathways.map((pathway) => (
                 <li key={pathway.category}>
                   <Link
-                    to={pathway.category === "Cybersecurity Bootcamp" ? "/courses?category=Cybersecurity%20Bootcamp" : `/courses?category=${encodeURIComponent(pathway.category)}`}
+                    to={`/courses?category=${encodeURIComponent(pathway.category)}`}
                     className="text-sm text-white/50 hover:text-primary transition-colors flex items-center gap-2 group"
                   >
                     <span className="w-0 group-hover:w-2 h-px transition-all duration-300 overflow-hidden"

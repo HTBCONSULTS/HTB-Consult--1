@@ -68,6 +68,8 @@ const Navbar = () => {
   const linkActive   = "text-primary";
 
   return (
+    <>
+    <a href="#main-content" className="htb20-skip">Skip to content</a>
     <nav className={`htb20-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navBg}`}>
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-18 py-3">
@@ -187,6 +189,7 @@ const Navbar = () => {
         </AnimatePresence>
       </div>
     </nav>
+    </>
   );
 };
 
