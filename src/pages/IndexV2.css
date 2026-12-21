@@ -9,3 +9,23 @@
 .htb20-empty{grid-column:1/-1}.htb20-card-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.htb20-link-button{background:none;border:0;padding:0;font-weight:650;color:#82642c;cursor:pointer;text-decoration:underline}
 .htb20-dialog{max-width:650px;background:#fff;color:#142d4e;border-radius:8px;padding:30px}.htb20-dialog-title{font:normal 30px/1.15 Georgia,serif;margin:8px 0}.htb20-dialog-desc{color:#596779;font-size:14px}.htb20-form{margin-top:12px}.htb20-form label{display:block;font-weight:600;margin:12px 0}.htb20-form label input,.htb20-form label select{margin-top:5px}.htb20-form .htb20-button{margin-top:8px}.htb20-form .htb20-button:disabled{opacity:.6;cursor:not-allowed}.htb20-check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:13px}.htb20-check input{width:auto;margin-top:3px}.htb20-check a{color:#82642c;text-decoration:underline}.htb20-form-error{color:#b42318;font-size:14px;margin:12px 0 0}.htb20-honeypot{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}.htb20-dialog-success{margin-top:16px;border-left:3px solid #c8a65a;background:#f7f4ed;padding:16px}.htb20-dialog-success p{color:#596779}
 .htb20-corporate .htb20-button{white-space:nowrap}
+
+
+/* ---- Shared flow (matches About / Contact): curved cards, soft hover lift, no gap under the navbar ---- */
+.htb20-home .htb20-hero{margin-top:-72px;padding-top:137px}
+@media(max-width:560px){.htb20-home .htb20-hero{padding-top:114px}}
+.htb20-home .htb20-course,.htb20-home .htb20-schedule,.htb20-home .htb20-search input,.htb20-home .htb20-filters select{border-radius:14px}
+.htb20-home .htb20-search input,.htb20-home .htb20-filters select{border-radius:10px}
+.htb20-home .htb20-hero-art{border-radius:18px}
+.htb20-home .htb20-notice{border-radius:0 10px 10px 0}
+.htb20-home .htb20-button,.htb20-dialog .htb20-button{border-radius:8px;transition:filter .2s ease,translate .2s ease,box-shadow .2s ease}
+.htb20-home .htb20-button:hover{translate:0 -1px;box-shadow:0 8px 18px rgba(20,45,78,.14)}
+.htb20-home .htb20-course{box-shadow:0 8px 22px rgba(20,45,78,.05);transition:translate .3s ease,box-shadow .3s ease,border-color .3s ease}
+.htb20-home .htb20-course:hover{translate:0 -5px;border-color:rgba(200,166,90,.6);box-shadow:0 18px 38px rgba(20,45,78,.12)}
+.htb20-home .htb20-path-grid article{border-radius:0 0 12px 12px;transition:translate .3s ease}
+.htb20-home .htb20-path-grid article:hover{translate:0 -3px}
+.htb20-home .htb20-faq details{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px;background:#fff;transition:border-color .3s ease,box-shadow .3s ease}
+.htb20-home .htb20-faq details:hover,.htb20-home .htb20-faq details[open]{border-color:rgba(200,166,90,.6);box-shadow:0 10px 26px rgba(20,45,78,.08)}
+.htb20-dialog{border-radius:16px}
+@media(prefers-reduced-motion:reduce){.htb20-home .htb20-course:hover,.htb20-home .htb20-path-grid article:hover,.htb20-home .htb20-button:hover{translate:none}}
+.htb20-filters .htb20-search input{padding-left:38px}

@@ -31,7 +31,7 @@ const TrainingCalendar = () => (
                 <h2 className="text-4xl font-normal text-[#142d4e] mt-3 mb-4">Learning that fits around your commitments.</h2>
                 <p className="text-[#596779] leading-relaxed">The Academy is planning flexible evening learning with live sessions and guided independent study. Exact cohort dates, session times, fees and availability will be published when confirmed.</p>
               </Reveal>
-              <Reveal index={1} className="border p-6 lg:p-8" style={{ borderColor: "#dce2e8", background: "#fff" }}>
+              <Reveal index={1} className="htb20-flow-card p-6 lg:p-8">
                 <div className="flex items-center gap-3 pb-5 border-b" style={{ borderColor: "#dce2e8" }}><CalendarDays size={22} style={{ color: "#82642c" }} /><div><span className="htb20-page-label">Dates to be confirmed</span><h3 className="text-2xl font-normal text-[#142d4e] mt-1">Planned programme catalogue</h3></div></div>
                 <div className="py-5 border-b" style={{ borderColor: "#dce2e8" }}><div className="flex gap-3"><Clock3 size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Learning format</strong><span className="text-sm text-[#596779]">Evening live sessions and guided independent learning.</span></div></div></div>
                 <div className="py-5"><div className="flex gap-3"><Mail size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Stay informed</strong><span className="text-sm text-[#596779]">Register your interest to receive programme updates.</span></div></div></div>
