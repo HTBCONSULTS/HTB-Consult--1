@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import "./Cybersecurity.css";
+import Reveal from "@/components/Reveal";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import htbLogo from "@/assets/htb-logo-gold.webp";
@@ -63,7 +64,7 @@ const ProgrammeRegister = () => {
       </header>
       <main>
         <section className="hero">
-          <div className="intro">
+          <Reveal onLoad className="intro">
             <div className="eyebrow"><span /> {(folder.tag || "PROGRAMME").toUpperCase()} · REGISTRATION</div>
             <h1>{folder.label}.<br /><em>Start here.</em></h1>
             <p className="lede">{folder.description}</p>
@@ -71,8 +72,8 @@ const ProgrammeRegister = () => {
             <div className="programme"><div className="shield">⌁</div><div><small>{(p?.badge || folder.label).toUpperCase()}</small><strong>Practical learning.<br />Real-world application.</strong><p>{folder.audience}</p></div></div>
             <p className="cohort">Cohort dates, delivery arrangements and fees will be confirmed when you register.</p>
             <a className="explore" href="#learning">Explore what you’ll learn ↓</a>
-          </div>
-          <div className="formcard" id="register">
+          </Reveal>
+          <Reveal onLoad index={2} className="formcard" id="register">
             {submitted ? <div className="success" role="status"><span>✓</span><p>Thanks for registering for {folder.label}. We’ll be in touch with programme information and next steps.</p><button className="secondary" type="button" onClick={() => setSubmitted(false)}>Submit another response</button></div> : <>
               <div className="form-top"><span className="eyebrow">LET’S GET TO KNOW YOU</span><span className="step">01 / FIRST STEP</span></div>
               <h2>Register now</h2>
@@ -89,12 +90,12 @@ const ProgrammeRegister = () => {
                 <p className="no-payment">No payment required now. No obligation to enrol.</p>
               </form>
             </>}
-          </div>
+          </Reveal>
         </section>
-        <section className="learning" id="learning"><div><span className="eyebrow">WHAT YOU’LL LEARN</span><h2>Build capability<br />step by step.</h2><p>{p?.subtitle || folder.description}</p><a href="#register" className="textlink">Register now ↗</a></div><ol>{learn.map((item, i) => <li key={item}><span>{String(i + 1).padStart(2, "0")}</span>{item}</li>)}</ol></section>
-        {delivery.length > 0 && <section className="learning"><div><span className="eyebrow">DELIVERY FORMAT</span><h2>How you’ll learn.</h2></div><ol>{delivery.map((item, i) => <li key={item}><span>{String(i + 1).padStart(2, "0")}</span>{item}</li>)}</ol></section>}
-        <section className="next"><span className="eyebrow">WHAT HAPPENS NEXT?</span><div className="nextgrid"><article><span>01</span><h3>Register</h3><p>Complete the short form. You don’t need an account to register.</p></article><article><span>02</span><h3>Get the details</h3><p>Receive information about dates, fees and how the programme will run.</p></article><article><span>03</span><h3>Confirm your place</h3><p>Review the information and confirm your place when you’re ready.</p></article></div></section>
-        <section className="privacy" id="privacy"><h3>Your details, handled with care.</h3><p>HTB Academy, operated by HTB Consult Ltd, will store the details you submit and use them to respond to your registration for this programme. This form does not subscribe you to unrelated marketing. To withdraw or request deletion of your details, email <a href="mailto:training@htbconsults.com">training@htbconsults.com</a>.</p></section>
+        <Reveal as="section" className="learning" id="learning"><div><span className="eyebrow">WHAT YOU’LL LEARN</span><h2>Build capability<br />step by step.</h2><p>{p?.subtitle || folder.description}</p><a href="#register" className="textlink">Register now ↗</a></div><ol>{learn.map((item, i) => <li key={item}><span>{String(i + 1).padStart(2, "0")}</span>{item}</li>)}</ol></Reveal>
+        {delivery.length > 0 && <Reveal as="section" className="learning"><div><span className="eyebrow">DELIVERY FORMAT</span><h2>How you’ll learn.</h2></div><ol>{delivery.map((item, i) => <li key={item}><span>{String(i + 1).padStart(2, "0")}</span>{item}</li>)}</ol></Reveal>}
+        <Reveal as="section" className="next"><span className="eyebrow">WHAT HAPPENS NEXT?</span><div className="nextgrid"><article><span>01</span><h3>Register</h3><p>Complete the short form. You don’t need an account to register.</p></article><article><span>02</span><h3>Get the details</h3><p>Receive information about dates, fees and how the programme will run.</p></article><article><span>03</span><h3>Confirm your place</h3><p>Review the information and confirm your place when you’re ready.</p></article></div></Reveal>
+        <Reveal as="section" className="privacy" id="privacy"><h3>Your details, handled with care.</h3><p>HTB Academy, operated by HTB Consult Ltd, will store the details you submit and use them to respond to your registration for this programme. This form does not subscribe you to unrelated marketing. To withdraw or request deletion of your details, email <a href="mailto:training@htbconsults.com">training@htbconsults.com</a>.</p></Reveal>
       </main>
       <footer><span>HTB ACADEMY <small>by HTB Consult</small></span><a href="mailto:training@htbconsults.com">Questions? Let’s talk ↗</a><span>Think. Analyse. Improve.</span></footer>
       <WhatsAppButton />

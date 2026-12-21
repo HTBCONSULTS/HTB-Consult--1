@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import "./Cybersecurity.css";
+import Reveal from "@/components/Reveal";
 import { api } from "@/lib/api";
 import htbLogo from "@/assets/htb-logo-gold.webp";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -48,7 +49,7 @@ const Cybersecurity = () => {
       </header>
       <main>
         <section className="hero">
-          <div className="intro">
+          <Reveal onLoad className="intro">
             <div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS HERE</div>
             <h1>Curious about<br />cybersecurity?<br /><em>Start here.</em></h1>
             <p className="lede">Build your understanding. Explore a new direction. Take the first step towards learning cybersecurity with HTB Academy.</p>
@@ -57,8 +58,8 @@ const Cybersecurity = () => {
             <p className="cohort">First cohort planned for December 2026.<br />Exact dates, delivery arrangements and fees will be confirmed.</p>
             <a className="explore" href="#learning">Explore what you’ll learn ↓</a>
             <a className="explore" href="/courses?category=Cybersecurity%20Bootcamp" style={{ marginLeft: "1.5rem" }}>Enrolled? Open your course materials →</a>
-          </div>
-          <div className="formcard" id="register">
+          </Reveal>
+          <Reveal onLoad index={2} className="formcard" id="register">
             {submitted ? <div className="success" role="status"><span>✓</span><p>Thanks for sharing your details. We’ll be in touch with programme information and next steps.</p><button className="secondary" type="button" onClick={() => setSubmitted(false)}>Submit another response</button></div> : <>
               <div className="form-top"><span className="eyebrow">LET’S GET TO KNOW YOU</span><span className="step">01 / FIRST STEP</span></div>
               <h2>Register your interest</h2>
@@ -75,11 +76,11 @@ const Cybersecurity = () => {
                 <p className="no-payment">No payment required. No obligation to enrol.</p>
               </form>
             </>}
-          </div>
+          </Reveal>
         </section>
-        <section className="learning" id="learning"><div><span className="eyebrow">YOUR LEARNING STARTS WITH THE FOUNDATIONS</span><h2>Get to grips with<br />what matters.</h2><p>Explore the core areas of cybersecurity through a practical introductory programme.</p><a href="#register" className="textlink">Take the first step ↗</a></div><ol><li><span>01</span>Digital foundations and core cybersecurity concepts</li><li><span>02</span>Operating-system, endpoint and network defence</li><li><span>03</span>Cyber threats, identity and data protection</li><li><span>04</span>Vulnerability management, security monitoring and incident handling</li><li><span>05</span>Governance, risk, integration and career progression</li></ol></section>
-        <section className="next"><span className="eyebrow">WHAT HAPPENS NEXT?</span><div className="nextgrid"><article><span>01</span><h3>Share your interest</h3><p>Complete the short form. You don’t need to create an account.</p></article><article><span>02</span><h3>Get the details</h3><p>Receive information about dates, fees and how the programme will run.</p></article><article><span>03</span><h3>Decide when you’re ready</h3><p>Review the information and choose whether you’d like to enrol.</p></article></div></section>
-        <section className="privacy" id="privacy"><h3>Your details, handled with care.</h3><p>HTB Academy, operated by HTB Consult Ltd, will store the details you submit and use them to respond to your interest in this cybersecurity programme. This form does not subscribe you to unrelated marketing. To withdraw your interest or request deletion of your details, email <a href="mailto:training@htbconsults.com">training@htbconsults.com</a>.</p></section>
+        <Reveal as="section" className="learning" id="learning"><div><span className="eyebrow">YOUR LEARNING STARTS WITH THE FOUNDATIONS</span><h2>Get to grips with<br />what matters.</h2><p>Explore the core areas of cybersecurity through a practical introductory programme.</p><a href="#register" className="textlink">Take the first step ↗</a></div><ol><li><span>01</span>Digital foundations and core cybersecurity concepts</li><li><span>02</span>Operating-system, endpoint and network defence</li><li><span>03</span>Cyber threats, identity and data protection</li><li><span>04</span>Vulnerability management, security monitoring and incident handling</li><li><span>05</span>Governance, risk, integration and career progression</li></ol></Reveal>
+        <Reveal as="section" className="next"><span className="eyebrow">WHAT HAPPENS NEXT?</span><div className="nextgrid"><article><span>01</span><h3>Share your interest</h3><p>Complete the short form. You don’t need to create an account.</p></article><article><span>02</span><h3>Get the details</h3><p>Receive information about dates, fees and how the programme will run.</p></article><article><span>03</span><h3>Decide when you’re ready</h3><p>Review the information and choose whether you’d like to enrol.</p></article></div></Reveal>
+        <Reveal as="section" className="privacy" id="privacy"><h3>Your details, handled with care.</h3><p>HTB Academy, operated by HTB Consult Ltd, will store the details you submit and use them to respond to your interest in this cybersecurity programme. This form does not subscribe you to unrelated marketing. To withdraw your interest or request deletion of your details, email <a href="mailto:training@htbconsults.com">training@htbconsults.com</a>.</p></Reveal>
       </main>
       <footer><span>HTB ACADEMY <small>by HTB Consult</small></span><a href="mailto:training@htbconsults.com">Questions? Let’s talk ↗</a><span>Think. Analyse. Improve.</span></footer>
       <WhatsAppButton />
