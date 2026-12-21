@@ -71,10 +71,16 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // Sharp corners site-wide. Only `rounded-full` (circles: avatars, number badges, dots) stays round.
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        none: "0",
+        sm: "0",
+        DEFAULT: "0",
+        md: "0",
+        lg: "0",
+        xl: "0",
+        "2xl": "0",
+        "3xl": "0",
       },
       keyframes: {
         "accordion-down": {

@@ -46,11 +46,11 @@ html:has(.cyber-page) { scroll-behavior: smooth; }
 
 .cyber-page .tags { flex-wrap: wrap; gap: 7px; margin: 24px 0px 33px; display: flex; }
 
-.cyber-page .tags span { color: rgb(215, 221, 229); border: 1px solid rgba(255, 255, 255, 0.157); border-radius: 30px; padding: 7px 11px; font-size: 10px; }
+.cyber-page .tags span { color: rgb(215, 221, 229); border: 1px solid rgba(255, 255, 255, 0.157); border-radius: 0; padding: 7px 11px; font-size: 10px; }
 
 .cyber-page .programme { border-top: 1px solid rgba(255, 255, 255, 0.145); align-items: center; gap: 18px; padding-top: 27px; display: flex; }
 
-.cyber-page .shield { color: var(--gold); text-align: center; border: 1px solid rgba(191, 163, 111, 0.4); border-radius: 16px; width: 70px; height: 80px; padding-top: 4px; font-size: 48px; }
+.cyber-page .shield { color: var(--gold); text-align: center; border: 1px solid rgba(191, 163, 111, 0.4); border-radius: 0; width: 70px; height: 80px; padding-top: 4px; font-size: 48px; }
 
 .cyber-page .programme small { letter-spacing: 1.8px; color: var(--gold); font-size: 9px; }
 
@@ -62,7 +62,7 @@ html:has(.cyber-page) { scroll-behavior: smooth; }
 
 .cyber-page .explore { color: rgb(232, 205, 152); margin-top: 18px; font-size: 12px; text-decoration: none; display: inline-block; }
 
-.cyber-page .formcard { color: var(--ink); background: rgb(255, 255, 255); border-radius: 12px; align-self: start; padding: 33px; box-shadow: rgba(0, 0, 0, 0.133) 0px 20px 50px; }
+.cyber-page .formcard { color: var(--ink); background: rgb(255, 255, 255); border-radius: 0; align-self: start; padding: 33px; box-shadow: rgba(0, 0, 0, 0.133) 0px 20px 50px; }
 
 .cyber-page .form-top { justify-content: space-between; gap: 12px; display: flex; }
 
@@ -76,7 +76,7 @@ html:has(.cyber-page) { scroll-behavior: smooth; }
 
 .cyber-page b { color: rgb(164, 123, 55); }
 
-.cyber-page input, .cyber-page select, .cyber-page textarea { font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; color: rgb(38, 49, 67); background: rgb(255, 255, 255); border: 1px solid rgb(217, 220, 224); border-radius: 5px; width: 100%; min-height: 43px; margin-top: 8px; padding: 13px; font-weight: 400; }
+.cyber-page input, .cyber-page select, .cyber-page textarea { font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; color: rgb(38, 49, 67); background: rgb(255, 255, 255); border: 1px solid rgb(217, 220, 224); border-radius: 0; width: 100%; min-height: 43px; margin-top: 8px; padding: 13px; font-weight: 400; }
 
 .cyber-page input::placeholder, .cyber-page textarea::placeholder { color: rgb(139, 146, 158); }
 
@@ -96,7 +96,7 @@ html:has(.cyber-page) { scroll-behavior: smooth; }
 
 .cyber-page button { cursor: pointer; font: inherit; }
 
-.cyber-page .submit { color: rgb(24, 33, 50); background: rgb(221, 189, 125); border: 0px; border-radius: 5px; justify-content: space-between; align-items: center; width: 100%; padding: 16px 19px; font-size: 13px; font-weight: 700; display: flex; }
+.cyber-page .submit { color: rgb(24, 33, 50); background: rgb(221, 189, 125); border: 0px; border-radius: 0; justify-content: space-between; align-items: center; width: 100%; padding: 16px 19px; font-size: 13px; font-weight: 700; display: flex; }
 
 .cyber-page .submit:hover { background: rgb(207, 172, 101); }
 
@@ -114,7 +114,7 @@ html:has(.cyber-page) { scroll-behavior: smooth; }
 
 .cyber-page .success p { color: rgb(96, 106, 119); font-size: 14px; }
 
-.cyber-page .secondary { background: var(--navy); color: rgb(255, 255, 255); border: 0px; border-radius: 5px; padding: 12px; }
+.cyber-page .secondary { background: var(--navy); color: rgb(255, 255, 255); border: 0px; border-radius: 0; padding: 12px; }
 
 .cyber-page .error { color: rgb(173, 41, 41); font-size: 12px; }
 
