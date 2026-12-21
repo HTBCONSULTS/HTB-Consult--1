@@ -152,13 +152,13 @@ const Services = () => {
         <div className="absolute inset-0 grid-pattern opacity-30 pointer-events-none" />
         <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-[120px] opacity-10 pointer-events-none bg-primary" />
 
-        <div className="container mx-auto px-4 lg:px-8 pt-28 pb-16 lg:pt-32 lg:pb-20 relative z-10">
+        <div className="container mx-auto px-4 lg:px-8 pt-10 pb-12 sm:pt-14 lg:pt-32 lg:pb-20 relative z-10">
           {/* Breadcrumb */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="flex items-center gap-1.5 text-xs text-white/40 mb-8"
+            className="flex items-center gap-1.5 text-xs text-white/40 mb-6 sm:mb-8"
           >
             <Home size={12} />
             <Link to="/" className="hover:text-white/70 transition-colors">Home</Link>
@@ -178,22 +178,24 @@ const Services = () => {
               </motion.h1>
               <motion.p
                 variants={fadeUp} custom={1}
-                className="text-base text-white/65 leading-relaxed mb-10 max-w-md"
+                className="text-base text-white/65 leading-relaxed mb-8 sm:mb-10 max-w-md"
               >
                 A structured learning pathway designed to turn aspiring Business Analysts into industry-ready professionals.
               </motion.p>
 
               {/* Feature highlights */}
-              <motion.div variants={fadeUp} custom={2} className="grid grid-cols-3 gap-4">
+              <motion.div variants={fadeUp} custom={2} className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4">
                 {heroFeatures.map((f) => {
                   const Icon = f.icon;
                   return (
-                    <div key={f.title} className="flex flex-col gap-2">
+                    <div key={f.title} className="flex flex-row sm:flex-col items-start gap-3 sm:gap-2">
                       <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/20 flex items-center justify-center shrink-0">
                         <Icon size={17} className="text-primary" />
                       </div>
-                      <p className="text-[13px] font-semibold text-white">{f.title}</p>
-                      <p className="text-[11.5px] text-white/50 leading-snug">{f.desc}</p>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[13px] font-semibold text-white">{f.title}</p>
+                        <p className="text-[12.5px] sm:text-[11.5px] text-white/55 sm:text-white/50 leading-snug">{f.desc}</p>
+                      </div>
                     </div>
                   );
                 })}
@@ -238,7 +240,7 @@ const Services = () => {
                   <motion.div
                     initial="hidden" whileInView="visible" viewport={{ once: true }}
                     variants={fadeUp} custom={i * 0.5}
-                    className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${i > 0 ? "lg:ml-[-1px]" : ""}`}
+                    className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 ${i > 0 ? "lg:ml-[-1px]" : ""}`}
                   >
                     {/* Number circle + icon */}
                     <div className="flex items-center gap-3">
@@ -321,7 +323,7 @@ const Services = () => {
                   key={stage.num}
                   initial="hidden" whileInView="visible" viewport={{ once: true }}
                   variants={fadeUp} custom={i * 0.4}
-                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col gap-4 shadow-sm"
+                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col gap-4 shadow-sm hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300"
                 >
                   {/* Header */}
                   <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
@@ -380,7 +382,7 @@ const Services = () => {
                   key={opt.title}
                   initial="hidden" whileInView="visible" viewport={{ once: true }}
                   variants={fadeUp} custom={i * 0.4}
-                  className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+                  className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className={`w-12 h-12 rounded-xl ${opt.iconBg} flex items-center justify-center`}>
                     <Icon size={22} />
