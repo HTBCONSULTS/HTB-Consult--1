@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import Layout from "@/components/Layout";
+import Reveal from "@/components/Reveal";
 
 const CONTACT_EMAIL = "training@htbconsults.com";
 const UPDATED = "20 November 2026";
@@ -10,20 +11,20 @@ const LegalPage = ({ title, intro, children }: { title: string; intro: string; c
   <Layout>
     <section className="relative -mt-[72px] pt-[72px] bg-[hsl(var(--background))]">
       <div className="container mx-auto px-6 lg:px-12 py-16 lg:py-20">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/45 mb-6">
+        <Reveal onLoad index={0}><nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/45 mb-6">
           <Link to="/" className="hover:text-white/70 transition-colors">Home</Link>
           <ChevronRight size={12} />
           <span className="text-white/70">{title}</span>
-        </nav>
-        <h1 className="text-4xl md:text-5xl font-serif font-normal text-white leading-tight mb-4">{title}</h1>
-        <p className="text-base text-white/65 max-w-2xl leading-relaxed">{intro}</p>
-        <p className="text-xs text-white/40 mt-4">Last updated: {UPDATED}</p>
+        </nav></Reveal>
+        <Reveal onLoad index={1}><h1 className="text-4xl md:text-5xl font-serif font-normal text-white leading-tight mb-4">{title}</h1></Reveal>
+        <Reveal onLoad index={2}><p className="text-base text-white/65 max-w-2xl leading-relaxed">{intro}</p></Reveal>
+        <Reveal onLoad index={3}><p className="text-xs text-white/40 mt-4">Last updated: {UPDATED}</p></Reveal>
       </div>
     </section>
     <section className="bg-white">
       <div className="container mx-auto px-6 lg:px-12 py-14 lg:py-20">
         <div className="max-w-3xl text-slate-700 leading-relaxed space-y-8 [&_h2]:text-2xl [&_h2]:font-serif [&_h2]:text-slate-900 [&_h2]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_p+p]:mt-3 [&_a]:text-primary [&_a]:underline">
-          {children}
+          {Children.map(children, (child) => <Reveal>{child}</Reveal>)}
         </div>
       </div>
     </section>
