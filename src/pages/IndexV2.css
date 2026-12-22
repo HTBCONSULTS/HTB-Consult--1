@@ -34,3 +34,7 @@
 .htb20-photo-corp{margin:0 0 22px}.htb20-photo-corp img{aspect-ratio:16/9}
 .htb20-hero-art{background:linear-gradient(rgba(16,35,60,.5),rgba(16,35,60,.68)),url(/photos/workshop.webp) center/cover no-repeat}
 .htb20-hero-art>*{text-shadow:0 1px 10px rgba(8,18,32,.55)}
+/* Landing hero: full-bleed bright photo with a light wash behind the copy */
+.htb20-home .htb20-hero{background:linear-gradient(90deg,rgba(247,244,237,.97) 0%,rgba(247,244,237,.9) 38%,rgba(247,244,237,.45) 68%,rgba(247,244,237,.15) 100%),url(/photos/training-room.webp) center/cover no-repeat}
+.htb20-hero-art{background:linear-gradient(rgba(16,35,60,.78),rgba(16,35,60,.88))}
+@media(max-width:900px){.htb20-home .htb20-hero{background:linear-gradient(rgba(247,244,237,.93),rgba(247,244,237,.8)),url(/photos/training-room.webp) center/cover no-repeat}}
