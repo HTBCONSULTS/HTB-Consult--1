@@ -2,13 +2,112 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, BookOpen, Target, Users, Briefcase,
-  ChevronRight, BarChart3, GraduationCap,
+  CheckCircle, ChevronRight, BarChart3, GraduationCap,
   Brain, Lightbulb, Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { fadeUp } from "@/lib/animations";
 import "./LandingV2.css";
+
+/* ── Stage data ── */
+const stages = [
+  {
+    num: 1,
+    code: "01",
+    tag: "Foundation",
+    tagColor: "bg-blue-100 text-blue-700 border-blue-200",
+    iconBg: "bg-blue-600",
+    circleBg: "bg-blue-600",
+    icon: BookOpen,
+    title: "Foundation Bootcamp",
+    short: "Foundation Bootcamp",
+    desc: "Build a strong foundation in Business Analysis principles, techniques and best practices.",
+    bullets: [
+      "Business Analysis Fundamentals",
+      "Requirements Elicitation",
+      "Documentation Techniques",
+      "Process Modelling (BPMN)",
+      "Stakeholder Management",
+      "Agile & Waterfall Basics",
+      "Tools Introduction",
+    ],
+    outcome: "Strong foundation and core skillset.",
+    accentText: "text-blue-600",
+    accentBorder: "border-blue-100",
+  },
+  {
+    num: 2,
+    code: "02",
+    tag: "Application",
+    tagColor: "bg-teal-100 text-teal-700 border-teal-200",
+    iconBg: "bg-teal-600",
+    circleBg: "bg-teal-600",
+    icon: Target,
+    title: "Practical Application & Simulation",
+    short: "Practical Application & Simulation",
+    desc: "Apply your knowledge through hands-on exercises, case studies and real-world simulations.",
+    bullets: [
+      "Real-world Case Studies",
+      "Requirements Analysis",
+      "Solution Evaluation",
+      "User Stories & Use Cases",
+      "Mock Interviews & Assessments",
+      "Deliverables Simulation",
+      "Tools & Templates Practice",
+    ],
+    outcome: "Applied skills through practice and simulation.",
+    accentText: "text-teal-600",
+    accentBorder: "border-teal-100",
+  },
+  {
+    num: 3,
+    code: "03",
+    tag: "Specialisation",
+    tagColor: "bg-purple-100 text-purple-700 border-purple-200",
+    iconBg: "bg-purple-600",
+    circleBg: "bg-purple-600",
+    icon: Brain,
+    title: "Domain Specialisation",
+    short: "Domain Specialisation",
+    desc: "Specialise in your industry of choice and deepen your domain knowledge.",
+    bullets: [
+      "Banking Business Analysis",
+      "Insurance Business Analysis",
+      "Healthcare Business Analysis",
+      "Logistics & Warehouse Analysis",
+      "Other Emerging Domains",
+      "Domain Processes & Regulations",
+      "Industry Case Studies",
+    ],
+    outcome: "Domain expertise and industry-relevant knowledge.",
+    accentText: "text-purple-600",
+    accentBorder: "border-purple-100",
+  },
+  {
+    num: 4,
+    code: "04",
+    tag: "Impact",
+    tagColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    iconBg: "bg-emerald-600",
+    circleBg: "bg-emerald-600",
+    icon: Users,
+    title: "Industry Project Experience & Mentorship",
+    short: "Industry Project Experience & Mentorship",
+    desc: "Work on real projects with expert mentors and build your professional portfolio to get hired.",
+    bullets: [
+      "Real Industry Projects",
+      "Expert Mentorship",
+      "End-to-End Project Execution",
+      "Portfolio Development",
+      "Career Coaching",
+      "Job Readiness Preparation",
+    ],
+    outcome: "Industry experience and career readiness.",
+    accentText: "text-emerald-600",
+    accentBorder: "border-emerald-100",
+  },
+];
 
 const heroFeatures = [
   { icon: BarChart3, title: "Structured", desc: "A clear progression from foundation to industry impact." },
@@ -115,6 +214,150 @@ const Services = () => {
             >
               <PathwayDiagram />
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4 STAGES CARDS ──────────────────────────────────────────── */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="container mx-auto px-4 lg:px-8">
+          {/* Label */}
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            className="text-center mb-10"
+          >
+            <motion.p variants={fadeUp} custom={0} className="text-xs font-bold tracking-[0.22em] uppercase text-primary mb-3">
+              Our Learning Pathway
+            </motion.p>
+            <motion.h2 variants={fadeUp} custom={1} className="text-3xl md:text-4xl font-serif font-normal text-slate-900 leading-tight">
+              4 Stages. One Goal. Your Success.
+            </motion.h2>
+          </motion.div>
+
+          {/* Cards row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-0 relative">
+            {stages.map((stage, i) => {
+              const Icon = stage.icon;
+              return (
+                <div key={stage.num} className="flex items-stretch">
+                  <motion.div
+                    initial="hidden" whileInView="visible" viewport={{ once: true }}
+                    variants={fadeUp} custom={i * 0.5}
+                    className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300`}
+                  >
+                    {/* Number circle + icon */}
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full ${stage.circleBg} flex items-center justify-center text-white font-bold text-lg shrink-0`}>
+                        {stage.num}
+                      </div>
+                      <div className={`w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0`}>
+                        <Icon size={20} className="text-slate-600" />
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-slate-900 text-[15px] leading-snug mb-2">{stage.title}</h3>
+                      <p className="text-[13px] text-slate-500 leading-relaxed">{stage.desc}</p>
+                    </div>
+                    <span className={`self-start text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stage.tagColor}`}>
+                      {stage.tag}
+                    </span>
+                  </motion.div>
+                  {/* Arrow between cards */}
+                  {i < stages.length - 1 && (
+                    <div className="hidden lg:flex items-center justify-center w-8 shrink-0 z-10">
+                      <ChevronRight size={20} className="text-slate-300" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Info bar */}
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={fadeUp} custom={2}
+            className="mt-8 flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-xl px-5 py-4"
+          >
+            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+              <CheckCircle size={16} className="text-white" />
+            </div>
+            <p className="text-[13px] text-blue-800 leading-snug">
+              Each stage builds upon the previous one, ensuring you gain the skills, confidence and experience to create real impact in your career.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={fadeUp} custom={3}
+            className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50/70 px-5 py-5 sm:px-7"
+          >
+            <div className="text-center sm:text-left">
+              <p className="font-semibold text-slate-900">Ready to begin your learning pathway?</p>
+              <p className="text-sm text-slate-600">Create your Academy account and take the first step.</p>
+            </div>
+            <Button asChild className="bg-gradient-gold hover:opacity-90 font-semibold px-7 h-11 text-sm btn-shimmer shadow-orange shrink-0">
+              <Link to="/auth?tab=signup">Register <ArrowRight className="ml-2" size={15} /></Link>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── WHAT YOU WILL LEARN ─────────────────────────────────────── */}
+      <section className="bg-slate-50 py-16 lg:py-20">
+        <div className="container mx-auto px-4 lg:px-8">
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <motion.p variants={fadeUp} custom={0} className="text-xs font-bold tracking-[0.22em] uppercase text-primary mb-3">
+              What You Will Learn
+            </motion.p>
+            <motion.h2 variants={fadeUp} custom={1} className="text-3xl md:text-4xl font-serif font-normal text-slate-900 leading-tight">
+              Progressively Build. Continuously Grow.
+            </motion.h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {stages.map((stage, i) => {
+              const Icon = stage.icon;
+              return (
+                <motion.div
+                  key={stage.num}
+                  initial="hidden" whileInView="visible" viewport={{ once: true }}
+                  variants={fadeUp} custom={i * 0.4}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col gap-4 shadow-sm hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300"
+                >
+                  {/* Header */}
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                    <div className={`w-7 h-7 rounded-full ${stage.circleBg} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
+                      {stage.num}
+                    </div>
+                    <p className={`text-[11px] font-bold tracking-wide uppercase ${stage.accentText}`}>
+                      {stage.short}
+                    </p>
+                  </div>
+
+                  {/* Bullets */}
+                  <ul className="space-y-1.5 flex-1">
+                    {stage.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2">
+                        <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${stage.iconBg}`} />
+                        <span className="text-[12.5px] text-slate-600 leading-snug">{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Outcome */}
+                  <div className={`flex items-start gap-2 pt-3 border-t ${stage.accentBorder}`}>
+                    <CheckCircle size={14} className={`${stage.accentText} shrink-0 mt-0.5`} />
+                    <p className={`text-[12px] font-semibold ${stage.accentText} leading-snug`}>
+                      <span className="text-slate-500 font-normal">Outcome: </span>{stage.outcome}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
