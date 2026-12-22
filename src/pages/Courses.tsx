@@ -322,7 +322,7 @@ const Courses = () => {
             decoding="async"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 backdrop-blur-[3px]" style={{ background: "hsl(var(--hero-overlay) / 0.93)" }} />
+          <div className="absolute inset-0 " style={{ background: "hsl(var(--hero-overlay) / 0.5)" }} />
           <div className="absolute inset-0" style={{ background: "linear-gradient(to right, hsl(var(--hero-gradient-from) / 0.9), hsl(var(--hero-gradient-from) / 0.6) 60%, hsl(var(--hero-gradient-from) / 0.3))" }} />
           <div className="absolute inset-0 grid-pattern opacity-20" />
         </div>

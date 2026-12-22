@@ -323,7 +323,7 @@ const Services = () => {
       {/* ── CTA BANNER ──────────────────────────────────────────────── */}
       <section className="relative overflow-hidden py-14 lg:py-16" style={{ background: "hsl(var(--hero-gradient-from))" }}>
         <img src="/photos/training-room.webp" alt="" width="900" height="600" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(rgba(16,35,60,.88), rgba(16,35,60,.92))" }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(rgba(16,35,60,.55), rgba(16,35,60,.7))" }} />
         <div className="absolute inset-0 grid-pattern opacity-20 pointer-events-none" />
         <div className="absolute top-0 right-1/4 w-80 h-80 rounded-full blur-[100px] opacity-10 bg-primary pointer-events-none" />
 

@@ -126,6 +126,10 @@ const Contact = () => {
                 or anything in between — our team is ready to assist you.
               </motion.p>
 
+              <motion.figure variants={fadeUp} custom={3} className="mb-8 max-w-lg border border-white/10 relative leading-[0]">
+                <img src="/photos/meeting.webp" width="900" height="600" loading="lazy" decoding="async" alt="A team in conversation around a meeting table" className="w-full h-auto aspect-[16/9] object-cover" />
+              </motion.figure>
+
               {/* Feature pills */}
               <motion.div variants={fadeUp} custom={3}
                 className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
