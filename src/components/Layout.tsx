@@ -5,7 +5,7 @@ import SidebarLayout from "./SidebarLayout";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
-import AnniversaryBadge from "./AnniversaryBadge";
+import ChristmasBadge from "./ChristmasBadge";
 
 const PublicLayout = ({ children }: { children: ReactNode }) => {
   const { pathname, hash } = useLocation();
@@ -21,7 +21,7 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
     <main id="main-content" tabIndex={-1} className="flex-1 pt-[72px] outline-none">{children}</main>
     <Footer />
     <WhatsAppButton />
-    <AnniversaryBadge />
+    <ChristmasBadge />
   </div>
   );
 };
