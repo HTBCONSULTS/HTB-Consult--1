@@ -141,6 +141,7 @@ const Index = () => {
                   <button type="button" className="htb20-button" onClick={() => openInterest()}>Register your interest</button>
                   <Link className="htb20-button htb20-outline" to="/training-calendar"><CalendarDays size={16} /> Full training calendar</Link>
                 </div>
+                <figure className="htb20-photo"><img src="/photos/training-room.webp" width="900" height="600" loading="lazy" decoding="async" alt="A facilitator presenting to a full training room of professionals" /></figure>
               </Reveal>
               <Reveal index={1} className="htb20-schedule">
                 <span className="htb20-tag">Planned programme catalogue · dates to be confirmed</span>
@@ -156,7 +157,7 @@ const Index = () => {
           <section className="htb20-soft" id="corporate">
             <div className="htb20-wrap htb20-corporate">
               <Reveal><span className="htb20-eyebrow">For organisations and institutions</span><h2>Develop the capability of your people.</h2><p>Discuss tailored training for teams, schools, colleges and organisations. Tell us about your training objectives, audience and preferred delivery format.</p></Reveal>
-              <Reveal index={1}><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry"><Building2 size={16} /> Discuss corporate training</a></Reveal>
+              <Reveal index={1}><figure className="htb20-photo htb20-photo-corp"><img src="/photos/workshop.webp" width="900" height="506" loading="lazy" decoding="async" alt="A team working together in a planning workshop" /></figure><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry"><Building2 size={16} /> Discuss corporate training</a></Reveal>
             </div>
           </section>
 
