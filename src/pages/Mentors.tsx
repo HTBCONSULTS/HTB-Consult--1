@@ -58,7 +58,7 @@ const Mentors = () => {
             decoding="async"
             className="w-full h-full object-cover"
           />
-          <div className={`absolute inset-0 backdrop-blur-[2px] ${isDark ? "" : "bg-slate-900/60"}`} style={isDark ? { background: "hsl(var(--hero-overlay) / 0.92)" } : undefined} />
+          <div className={`absolute inset-0 ${isDark ? "" : "bg-slate-900/35"}`} style={isDark ? { background: "hsl(var(--hero-overlay) / 0.5)" } : undefined} />
           <div className="absolute inset-0" style={{ background: isDark ? "linear-gradient(to right, hsl(var(--hero-gradient-from) / 0.85), hsl(var(--hero-gradient-from) / 0.45), transparent)" : "linear-gradient(to right, rgb(15 23 42 / 0.7), rgb(15 23 42 / 0.35), transparent)" }} />
           <div className="absolute inset-0 grid-pattern opacity-20" />
         </div>

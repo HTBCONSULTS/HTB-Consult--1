@@ -177,7 +177,7 @@ const About = () => {
           />
         </div>
         <div className="absolute inset-0"
-          style={{ background: "linear-gradient(to right, hsl(var(--hero-overlay)) 50%, hsl(var(--hero-overlay) / 0.55) 80%, transparent)" }} />
+          style={{ background: "linear-gradient(to right, hsl(var(--hero-overlay) / 0.9) 35%, hsl(var(--hero-overlay) / 0.35) 70%, transparent)" }} />
         <div className="absolute inset-0"
           style={{ background: "linear-gradient(to top, hsl(var(--background)) 0%, transparent 35%)" }} />
         <div className="absolute inset-0 grid-pattern opacity-15" />
