@@ -16,6 +16,7 @@ import {
 import Layout from "@/components/Layout";
 import RegisterInterestDialog from "@/components/RegisterInterestDialog";
 import Reveal from "@/components/Reveal";
+import { HeroArt, PathwaysArt, DuskArt, TeamArt, TargetArt } from "@/components/art/Artwork";
 import { useCourses } from "@/hooks/use-courses";
 import { FOLDERS } from "@/lib/pathways";
 import "./IndexV2.css";
@@ -70,6 +71,7 @@ const Index = () => {
                 <Reveal onLoad index={4}><p className="htb20-note">Structured training, practical application and professional guidance.</p></Reveal>
               </div>
               <Reveal onLoad index={2} className="htb20-hero-art" aria-label="HTB Academy learning pathway">
+                <HeroArt className="htb20-art-hero" />
                 <span className="htb20-eyebrow">Your next chapter starts here</span>
                 <strong>Build skills.<br />Grow mindset.<br />Create impact.</strong>
                 <p>Your ambition. Your pace. Your next step.</p>
@@ -126,6 +128,7 @@ const Index = () => {
           <section className="htb20-soft" id="pathways">
             <div className="htb20-wrap">
               <Reveal className="htb20-sectionhead"><span className="htb20-eyebrow">Learning pathways</span><h2>Progress with purpose.</h2><p>Our dedicated Learning Pathways page explains how the Academy supports progression from foundation learning to practical impact.</p><Link className="htb20-text-link" to="/services">View learning pathways <ArrowRight size={14} /></Link></Reveal>
+              <Reveal index={1} className="htb20-art-banner"><PathwaysArt /></Reveal>
               <div className="htb20-path-grid">{pathwaySteps.map((step, i) => <Reveal as="article" index={i} key={step.number}><b>{step.number}</b><h3>{step.title}</h3><p>{step.description}</p></Reveal>)}</div>
             </div>
           </section>
@@ -143,6 +146,7 @@ const Index = () => {
                 </div>
               </Reveal>
               <Reveal index={1} className="htb20-schedule">
+                <DuskArt className="htb20-art-dusk" />
                 <span className="htb20-tag">Planned programme catalogue · dates to be confirmed</span>
                 {FOLDERS.map((p) => <div className="htb20-schedule-row" key={p.key}><strong>{p.label}</strong><span>Upcoming cohort · date to be confirmed</span></div>)}
               </Reveal>
@@ -150,13 +154,13 @@ const Index = () => {
           </section>
 
           <section className="htb20-dark" id="about">
-            <div className="htb20-wrap htb20-split"><Reveal><span className="htb20-eyebrow">Why HTB Academy</span><h2>Learning should lead somewhere.</h2><p>HTB Academy combines structured learning, practical application and professional development so knowledge can be put to work.</p><Link className="htb20-button htb20-gold" to="/about">Why HTB Academy <ArrowRight size={16} /></Link></Reveal><Reveal index={1} className="htb20-reasons"><div><BriefcaseBusiness size={20} /><span><strong>Practical and relevant</strong>Develop capability through exercises and business scenarios.</span></div><div><Clock3 size={20} /><span><strong>Designed around real commitments</strong>Use clear routes and dedicated pages to plan your next step.</span></div><div><Target size={20} /><span><strong>Progress with purpose</strong>Build confidence through structured progression.</span></div></Reveal></div>
+            <div className="htb20-wrap htb20-split"><Reveal><span className="htb20-eyebrow">Why HTB Academy</span><h2>Learning should lead somewhere.</h2><p>HTB Academy combines structured learning, practical application and professional development so knowledge can be put to work.</p><Link className="htb20-button htb20-gold" to="/about">Why HTB Academy <ArrowRight size={16} /></Link><TargetArt className="htb20-art-target" /></Reveal><Reveal index={1} className="htb20-reasons"><div><BriefcaseBusiness size={20} /><span><strong>Practical and relevant</strong>Develop capability through exercises and business scenarios.</span></div><div><Clock3 size={20} /><span><strong>Designed around real commitments</strong>Use clear routes and dedicated pages to plan your next step.</span></div><div><Target size={20} /><span><strong>Progress with purpose</strong>Build confidence through structured progression.</span></div></Reveal></div>
           </section>
 
           <section className="htb20-soft" id="corporate">
             <div className="htb20-wrap htb20-corporate">
               <Reveal><span className="htb20-eyebrow">For organisations and institutions</span><h2>Develop the capability of your people.</h2><p>Discuss tailored training for teams, schools, colleges and organisations. Tell us about your training objectives, audience and preferred delivery format.</p></Reveal>
-              <Reveal index={1}><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry"><Building2 size={16} /> Discuss corporate training</a></Reveal>
+              <Reveal index={1}><TeamArt className="htb20-art-team" /><a className="htb20-button htb20-gold" href="mailto:training@htbconsults.com?subject=Corporate%20training%20enquiry"><Building2 size={16} /> Discuss corporate training</a></Reveal>
             </div>
           </section>
 
