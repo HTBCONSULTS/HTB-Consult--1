@@ -29,11 +29,3 @@
 .htb20-dialog{border-radius:0}
 @media(prefers-reduced-motion:reduce){.htb20-home .htb20-course:hover,.htb20-home .htb20-path-grid article:hover,.htb20-home .htb20-button:hover{translate:none}}
 .htb20-filters .htb20-search input{padding-left:38px}
-.htb20-hero-art:before,.htb20-hero-art:after{display:none}
-.htb20-hero-art .htb20-art-hero{position:absolute;inset:0;width:100%;height:100%;opacity:.9;pointer-events:none}
-.htb20-hero-art>*:not(.htb20-art-hero){position:relative;z-index:1}
-.htb20-art-banner{margin:0 0 28px;line-height:0}.htb20-art-banner svg{width:100%;height:auto;max-height:190px;display:block}
-.htb20-schedule{overflow:hidden}.htb20-schedule .htb20-art-dusk{display:block;width:calc(100% + 44px);height:150px;margin:-22px -22px 18px}
-.htb20-art-target{display:block;width:100%;max-width:460px;height:auto;margin-top:34px}
-.htb20-art-team{display:block;width:100%;height:auto;margin-bottom:22px;border:1px solid var(--line)}
-@media(max-width:760px){.htb20-art-banner{margin-bottom:18px}.htb20-art-banner svg{max-height:110px}}
