@@ -11,6 +11,7 @@ const TrainingCalendar = () => (
       <main>
         <section className="relative overflow-hidden py-24 lg:py-32" style={{ background: "#f7f4ed" }}>
           <div className="container mx-auto px-6 lg:px-12 relative z-10">
+            <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-12 items-center">
             <div className="max-w-3xl">
               <Reveal onLoad index={0}><span className="htb20-page-label">Plan your professional growth</span></Reveal>
               <Reveal onLoad index={1}><h1 className="text-5xl md:text-6xl font-normal text-[#142d4e] leading-tight mt-4 mb-6">Training Calendar</h1></Reveal>
@@ -19,6 +20,10 @@ const TrainingCalendar = () => (
                 <Link to="/contact" className="inline-flex items-center gap-2 rounded px-5 py-3 font-semibold" style={{ background: "#c8a65a", color: "#10233c" }}>Register your interest <ArrowRight size={16} /></Link>
                 <Link to="/courses" className="inline-flex items-center gap-2 rounded border px-5 py-3 font-semibold" style={{ borderColor: "#142d4e", color: "#142d4e" }}>Explore courses <ArrowRight size={16} /></Link>
               </Reveal>
+            </div>
+            <Reveal onLoad index={2} className="hidden lg:block">
+              <figure className="htb20-photo" style={{ margin: 0 }}><img src="/photos/planning.webp" width="900" height="600" decoding="async" alt="Two colleagues reviewing charts and planning together at a desk" /></figure>
+            </Reveal>
             </div>
           </div>
         </section>
