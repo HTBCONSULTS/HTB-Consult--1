@@ -190,6 +190,8 @@ const Footer = () => {
             <Link to="/privacy" className="text-xs text-white/25 hover:text-white/50 transition-colors">Privacy Policy</Link>
             <span className="text-white/15">|</span>
             <Link to="/terms" className="text-xs text-white/25 hover:text-white/50 transition-colors">Terms & Conditions</Link>
+            <span className="text-white/15">|</span>
+            <Link to="/verify" className="text-xs text-white/25 hover:text-white/50 transition-colors">Verify a certificate</Link>
           </div>
         </div>
       </div>

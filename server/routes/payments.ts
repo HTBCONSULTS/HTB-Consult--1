@@ -3,6 +3,7 @@ import { pool } from "../db.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
 import { getUncachableStripeClient } from "../stripeClient.js";
 import { logger } from "../lib/logger.js";
+import { fulfilCheckoutSession } from "../lib/checkoutFulfilment.js";
 import { parsePayLinkInput } from "../lib/payLink.js";
 
 const router = Router();
@@ -130,49 +131,22 @@ router.post("/verify-session", requireAuth, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "Payment not completed" });
     }
 
-    const course_id = session.metadata?.course_id;
-    const user_id = session.metadata?.user_id;
-
-    if (!course_id || user_id !== userId) {
-      logger.warn("VERIFY error: session owner mismatch", { session_user: user_id, request_user: userId });
+    if (session.metadata?.user_id !== userId) {
+      logger.warn("VERIFY error: session owner mismatch", { session_user: session.metadata?.user_id, request_user: userId });
       return res.status(403).json({ error: "Session does not belong to this user" });
     }
 
-    logger.info("VERIFY [3/4] enrolling user", { user_id: userId, course_id });
+    const result = await fulfilCheckoutSession(pool, session);
+    if (result.outcome === "not_paid") {
+      logger.warn("VERIFY error: payment not completed", { payment_status: session.payment_status, session_id });
+      return res.status(400).json({ error: "Payment not completed" });
+    }
+    if (result.outcome === "mismatch" || result.outcome === "ignored") {
+      return res.status(409).json({ error: "We could not verify this payment automatically. Please contact support with your receipt." });
+    }
 
-    await pool.query(
-      `UPDATE course_payments
-       SET status = 'successful',
-           gateway_amount = $1,
-           gateway_currency = 'GBP',
-           updated_at = now()
-       WHERE gateway_transaction_id = $2`,
-      [session.amount_total ? session.amount_total / 100 : null, session_id]
-    );
-
-    await pool.query(
-      `INSERT INTO enrollments (user_id, course_id)
-       VALUES ($1, $2)
-       ON CONFLICT (user_id, course_id) DO NOTHING`,
-      [userId, course_id]
-    );
-
-    const courseRow = await pool.query(`SELECT title FROM courses WHERE id = $1`, [course_id]);
-    const courseTitle = courseRow.rows[0]?.title || "the course";
-    const paidAmount = session.amount_total ? (session.amount_total / 100).toLocaleString() : "";
-    await pool.query(
-      `INSERT INTO user_notifications (user_id, type, title, body, link)
-       VALUES ($1, 'success', $2, $3, $4)`,
-      [
-        userId,
-        "🎉 Payment Confirmed — You're Enrolled!",
-        `Your payment of £${paidAmount} GBP was successful. You are now enrolled in "${courseTitle}". Start learning today!`,
-        `/course/${course_id}`,
-      ]
-    );
-
-    logger.info("VERIFY [4/4] enrollment complete", { user_id: userId, course_id, course: courseTitle });
-    return res.json({ success: true, course_id });
+    logger.info("VERIFY [4/4] enrollment complete", { user_id: userId, outcome: result.outcome });
+    return res.json({ success: true, course_id: result.courseId });
   } catch (err: any) {
     logger.error("VERIFY ERROR in verify-session", {
       message: err.message,

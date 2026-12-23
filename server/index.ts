@@ -87,14 +87,48 @@ pool.connect()
   });
 
 // ── Security headers ──────────────────────────────────────────────────────────
+// Content-Security-Policy runs in report-only mode first, so nothing on the live site can break.
+// Violations are logged by /api/csp-report. Once the log is clean, set reportOnly to false.
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
-  contentSecurityPolicy: false,
+  contentSecurityPolicy: {
+    useDefaults: false,
+    reportOnly: true,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://js.stripe.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "blob:", "https:"],
+      mediaSrc: ["'self'", "https:", "blob:"],
+      connectSrc: ["'self'", "https://api.stripe.com"],
+      frameSrc: ["'self'", "https://js.stripe.com", "https://hooks.stripe.com", "https://www.youtube.com", "https://player.vimeo.com"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'", "https://checkout.stripe.com"],
+      frameAncestors: ["'self'"],
+      reportUri: ["/api/csp-report"],
+    },
+  },
 }));
 
 // ── CORS ─────────────────────────────────────────────────────────────────────
+// Only the Academy's own origins may make cross-origin browser calls. Requests with no Origin
+// header (same-origin pages, server-to-server, curl) are unaffected. Add more with CORS_ORIGINS.
+const allowedOrigins = new Set(
+  [
+    "https://academy.htbconsults.com",
+    "https://htbconsults.com",
+    "https://www.htbconsults.com",
+    process.env.FRONTEND_URL,
+    ...(process.env.CORS_ORIGINS || "").split(","),
+    ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:5000", "http://localhost:5173", "http://localhost:3001"]),
+  ]
+    .map((o) => (o || "").trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+);
 app.use(cors({
-  origin: (_origin, callback) => callback(null, true),
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
   credentials: true,
 }));
 
@@ -158,6 +192,17 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // ── Health checks ─────────────────────────────────────────────────────────────
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+
+// Browsers post Content-Security-Policy violations here (report-only mode).
+app.post("/api/csp-report", express.json({ type: ["application/csp-report", "application/json"], limit: "10kb" }), (req, res) => {
+  const r = (req.body && (req.body["csp-report"] || req.body)) || {};
+  logger.warn("CSP report", {
+    directive: r["violated-directive"] || r["effective-directive"],
+    blocked: String(r["blocked-uri"] || "").slice(0, 200),
+    page: String(r["document-uri"] || "").slice(0, 200),
+  });
+  res.status(204).end();
+});
 
 // ── Visitor tracking (public, fire-and-forget) ────────────────────────────────
 app.post("/api/track", async (req: Request, res: Response) => {

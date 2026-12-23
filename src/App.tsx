@@ -54,6 +54,7 @@ const TrainingCalendar = lazy(() => import("./pages/TrainingCalendar"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const Pay = lazy(() => import("./pages/Pay").then(m => ({ default: m.Pay })));
 const PayThanks = lazy(() => import("./pages/Pay").then(m => ({ default: m.PayThanks })));
@@ -82,6 +83,8 @@ function AppRoutes() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/verify" element={<VerifyCertificate />} />
+          <Route path="/verify/:code" element={<VerifyCertificate />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/notifications" element={<Notifications />} />

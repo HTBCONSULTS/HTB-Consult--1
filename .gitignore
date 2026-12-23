@@ -27,3 +27,8 @@ dist-ssr
 *.sql.export
 htb_database_export.sql
 exports/
+
+# Local environment files (never commit)
+.env
+.env.*
+!.env.example
