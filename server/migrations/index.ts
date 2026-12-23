@@ -194,6 +194,26 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    id: "006_six_categories_only",
+    description: "Keep only the six core categories; fold the Cybersecurity Bootcamp category into Cybersecurity & Information Security",
+    sql: `
+      UPDATE courses SET category = 'Cybersecurity & Information Security'
+        WHERE category = 'Cybersecurity Bootcamp';
+
+      UPDATE courses c SET category_id = cat.id
+        FROM categories cat WHERE cat.name = c.category AND c.category_id IS DISTINCT FROM cat.id;
+
+      DELETE FROM categories WHERE name NOT IN (
+        'Business Analysis & Digital Transformation',
+        'Cybersecurity & Information Security',
+        'Agile, Product & Project Management',
+        'Artificial Intelligence & Emerging Technologies',
+        'Leadership & Professional Development',
+        'Process Improvement & Change Management'
+      );
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

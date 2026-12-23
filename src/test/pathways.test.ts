@@ -43,4 +43,10 @@ describe("training pathways", () => {
     expect(m?.sql).toContain("Process Improvement & Change Management");
     expect(m?.sql).toContain("Artificial Intelligence & Emerging Technologies");
   });
+
+  it("have a migration that leaves only the six categories", () => {
+    const m = migrations.find((x) => x.id === "006_six_categories_only");
+    expect(m?.sql).toContain("DELETE FROM categories WHERE name NOT IN");
+    for (const name of CORE) expect(m?.sql).toContain(name);
+  });
 });

@@ -7,6 +7,12 @@ import { parseCourseStatus, parseFaqs, parsePrice, toTextList } from "../lib/cou
 
 const router = Router();
 
+async function categoryExists(name: unknown): Promise<boolean> {
+  if (typeof name !== "string" || !name) return false;
+  const { rows } = await pool.query("SELECT 1 FROM categories WHERE name = $1", [name]);
+  return rows.length > 0;
+}
+
 router.get("/cybersecurity-interests", requireAdmin, async (_req, res) => {
   try {
     const { rows } = await pool.query(
@@ -380,6 +386,7 @@ router.post("/courses", requireAdmin, async (req: AuthRequest, res) => {
   if (status === null) return res.status(400).json({ error: "status must be draft, published, unpublished or archived" });
   const priceNgn = parsePrice(req.body.price_ngn);
   if (priceNgn === undefined) return res.status(400).json({ error: "price_ngn must be a positive number or empty" });
+  if (!(await categoryExists(category))) return res.status(400).json({ error: "Choose one of the six training categories" });
   try {
     const tagsArr = Array.isArray(tags) ? tags : (tags || "").split(",").map((t: string) => t.trim()).filter(Boolean);
     const includedArr = Array.isArray(whats_included)
@@ -434,6 +441,9 @@ router.patch("/courses/:id", requireAdmin, async (req: AuthRequest, res) => {
     const b = req.body;
     const status = parseCourseStatus(b.status);
     if (status === null) return res.status(400).json({ error: "status must be draft, published, unpublished or archived" });
+    if (b.category !== undefined && b.category !== c.category && !(await categoryExists(b.category))) {
+      return res.status(400).json({ error: "Choose one of the six training categories" });
+    }
     const priceNgn = b.price_ngn !== undefined ? parsePrice(b.price_ngn) : c.price_ngn;
     if (priceNgn === undefined) return res.status(400).json({ error: "price_ngn must be a positive number or empty" });
     const tagsArr = b.tags !== undefined

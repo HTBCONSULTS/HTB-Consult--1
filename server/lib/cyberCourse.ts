@@ -1,6 +1,6 @@
 // Cybersecurity Foundations Bootcamp: the five days and how uploaded files are sorted into them.
 
-export const CYBER_CATEGORY = "Cybersecurity Bootcamp";
+export const CYBER_CATEGORY = "Cybersecurity & Information Security";
 
 // Each day is also a locked course in the catalogue; image is an Unsplash photo id.
 export const CYBER_DAYS = [
