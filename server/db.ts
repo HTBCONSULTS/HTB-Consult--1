@@ -125,15 +125,6 @@ export async function runMigrations() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
     `);
 
-    // Make sure the AI pathway category exists. Additive only: category clean-up and any
-    // re-labelling of existing courses is done deliberately in versioned migrations, never on
-    // every start-up, because it would silently rewrite and delete what administrators set.
-    await step(`
-      INSERT INTO categories (name) VALUES
-        ('AI, Large Language Models & Prompt Engineering')
-      ON CONFLICT (name) DO NOTHING;
-    `);
-
     // Email verification. The one-off step that marked pre-existing users as verified must never
     // repeat on start-up (it would verify every new, unconfirmed account at the next restart).
     await step(`
