@@ -18,6 +18,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useCategories } from "@/hooks/use-categories";
 import { CloudinaryUpload } from "@/components/CloudinaryUpload";
+import { faqsToText, textToFaqs } from "@/lib/courseFaqs";
 
 interface CourseForm {
   title: string;
@@ -35,8 +36,24 @@ interface CourseForm {
   tags: string;
   thumbnail_url: string;
   live_class_url: string;
-  published: boolean;
+  status: CourseStatus;
+  price_ngn: string;
+  learning_objectives: string;
+  target_audience: string;
+  entry_requirements: string;
+  prerequisites: string;
+  delivery_method: string;
+  faqs: string;
 }
+
+type CourseStatus = "draft" | "published" | "unpublished" | "archived";
+
+const STATUS_LABELS: Record<CourseStatus, string> = {
+  draft: "Draft",
+  published: "Published",
+  unpublished: "Unpublished",
+  archived: "Archived",
+};
 
 const emptyCourse: CourseForm = {
   title: "", short_description: "", description: "",
@@ -44,7 +61,9 @@ const emptyCourse: CourseForm = {
   price: "0", total_duration: "", next_batch_date: "", schedule: "",
   certificate_name: "Certificate of Completion",
   whats_included: "Live interactive sessions\nIndustry case studies & datasets\nBA tools, templates & frameworks\nSimulation exercises\nExpert feedback & guidance\nCommunity access\nCertificate of completion",
-  tags: "", thumbnail_url: "", live_class_url: "", published: false,
+  tags: "", thumbnail_url: "", live_class_url: "", status: "draft",
+  price_ngn: "", learning_objectives: "", target_audience: "", entry_requirements: "",
+  prerequisites: "", delivery_method: "", faqs: "",
 };
 
 const AdminCourses = () => {
@@ -79,7 +98,14 @@ const AdminCourses = () => {
         tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
         thumbnail_url: form.thumbnail_url || null,
         live_class_url: form.live_class_url || null,
-        published: form.published,
+        status: form.status,
+        price_ngn: form.price_ngn === "" ? null : parseFloat(form.price_ngn),
+        learning_objectives: form.learning_objectives.split("\n").map((t) => t.trim()).filter(Boolean),
+        target_audience: form.target_audience,
+        entry_requirements: form.entry_requirements,
+        prerequisites: form.prerequisites,
+        delivery_method: form.delivery_method,
+        faqs: textToFaqs(form.faqs),
       };
       if (editing) {
         await api.patch(`/api/admin/courses/${editing}`, payload);
@@ -111,8 +137,8 @@ const AdminCourses = () => {
   });
 
   const togglePublish = useMutation({
-    mutationFn: ({ id, published }: { id: string; published: boolean }) =>
-      api.patch(`/api/admin/courses/${id}`, { published }),
+    mutationFn: ({ id, status }: { id: string; status: CourseStatus }) =>
+      api.patch(`/api/admin/courses/${id}`, { status }),
     onSuccess: () => {
       qc.refetchQueries({ queryKey: ["admin-courses"] });
       qc.refetchQueries({ queryKey: ["courses"] });
@@ -151,7 +177,14 @@ const AdminCourses = () => {
       tags: (course.tags || []).join(", "),
       thumbnail_url: course.thumbnail_url || "",
       live_class_url: course.live_class_url || "",
-      published: course.published,
+      status: (course.status as CourseStatus) || (course.published ? "published" : "draft"),
+      price_ngn: course.price_ngn == null ? "" : String(course.price_ngn),
+      learning_objectives: (course.learning_objectives || []).join("\n"),
+      target_audience: course.target_audience || "",
+      entry_requirements: course.entry_requirements || "",
+      prerequisites: course.prerequisites || "",
+      delivery_method: course.delivery_method || "",
+      faqs: faqsToText(course.faqs || []),
     });
     setShowAdvanced(false);
     setOpen(true);
@@ -252,12 +285,23 @@ const AdminCourses = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-sm font-medium text-foreground block mb-1">Price (£)</label>
-                      <Input type="number" value={form.price} onChange={f("price")} placeholder="2990" />
+                      <label className="text-sm font-medium text-foreground block mb-1">UK price (£)</label>
+                      <Input type="number" min="0" value={form.price} onChange={f("price")} placeholder="2990" />
                     </div>
+                    <div>
+                      <label className="text-sm font-medium text-foreground block mb-1">Nigerian price (₦) <span className="text-muted-foreground font-normal">(set separately, not converted)</span></label>
+                      <Input type="number" min="0" value={form.price_ngn} onChange={f("price_ngn")} placeholder="e.g. 450000" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-sm font-medium text-foreground block mb-1">Duration</label>
                       <Input value={form.total_duration} onChange={f("total_duration")} placeholder="e.g. 6 Weeks" />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-foreground block mb-1">Delivery method</label>
+                      <Input value={form.delivery_method} onChange={f("delivery_method")} placeholder="e.g. Live online, evenings" />
                     </div>
                   </div>
                 </div>
@@ -282,6 +326,40 @@ const AdminCourses = () => {
                   <div>
                     <label className="text-sm font-medium text-foreground block mb-1">Schedule</label>
                     <Input value={form.schedule} onChange={f("schedule")} placeholder="e.g. Tues & Thu, 7:00 PM – 9:00 PM (SAST)" />
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* ── Course details ───────────────────────── */}
+                <div className="space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Course Details</p>
+                  {editing && (courses || []).find((c: any) => c.id === editing)?.reference && (
+                    <p className="text-xs text-muted-foreground">
+                      Course reference: <span className="font-mono">{(courses || []).find((c: any) => c.id === editing)?.reference}</span>
+                    </p>
+                  )}
+                  <div>
+                    <label className="text-sm font-medium text-foreground block mb-1">Learning objectives <span className="text-muted-foreground font-normal">(one per line)</span></label>
+                    <Textarea value={form.learning_objectives} onChange={f("learning_objectives")} rows={4} />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground block mb-1">Who it is for</label>
+                    <Textarea value={form.target_audience} onChange={f("target_audience")} rows={2} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-sm font-medium text-foreground block mb-1">Entry requirements</label>
+                      <Textarea value={form.entry_requirements} onChange={f("entry_requirements")} rows={2} />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-foreground block mb-1">Prerequisite courses</label>
+                      <Textarea value={form.prerequisites} onChange={f("prerequisites")} rows={2} />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground block mb-1">FAQs <span className="text-muted-foreground font-normal">(one per line: Question | Answer)</span></label>
+                    <Textarea value={form.faqs} onChange={f("faqs")} rows={4} placeholder="Do I need experience? | No, this course starts from the basics." />
                   </div>
                 </div>
 
@@ -349,17 +427,17 @@ const AdminCourses = () => {
 
                 {/* ── Publish + Save ───────────────────────── */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/40 border border-border">
-                    <input
-                      type="checkbox"
-                      id="published"
-                      checked={form.published}
-                      onChange={(e) => setForm({ ...form, published: e.target.checked })}
-                      className="rounded accent-primary w-4 h-4"
-                    />
-                    <label htmlFor="published" className="text-sm text-foreground">
-                      Published — visible to students on the Courses page
-                    </label>
+                  <div className="p-3 rounded-lg bg-muted/40 border border-border space-y-2">
+                    <label className="text-sm font-medium text-foreground block">Status</label>
+                    <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v as CourseStatus })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(STATUS_LABELS) as CourseStatus[]).map((k) => (
+                          <SelectItem key={k} value={k}>{STATUS_LABELS[k]}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[11px] text-muted-foreground">Only Published courses appear on the public website.</p>
                   </div>
 
                   <Button
@@ -401,7 +479,7 @@ const AdminCourses = () => {
                       {course.published ? (
                         <Badge className="bg-green-500/10 text-green-600 border-0 text-[10px]">Published</Badge>
                       ) : (
-                        <Badge variant="secondary" className="text-[10px]">Draft</Badge>
+                        <Badge variant="secondary" className="text-[10px]">{STATUS_LABELS[(course.status as CourseStatus)] || "Draft"}</Badge>
                       )}
                       {course.is_locked && (
                         <Badge className="bg-amber-500/10 text-amber-600 border-0 text-[10px]">Locked</Badge>
@@ -416,6 +494,7 @@ const AdminCourses = () => {
                       {course.total_duration && <span>{course.total_duration}</span>}
                       {course.next_batch_date && <span>Next: {course.next_batch_date}</span>}
                       <span>{course.price > 0 ? `£${Number(course.price).toLocaleString()}` : "Free"}</span>
+                      {course.price_ngn != null && <span>₦{Number(course.price_ngn).toLocaleString()}</span>}
                     </div>
                   </div>
 
@@ -423,7 +502,7 @@ const AdminCourses = () => {
                     <Button
                       size="icon" variant="ghost" className="h-8 w-8"
                       title={course.published ? "Unpublish" : "Publish"}
-                      onClick={() => togglePublish.mutate({ id: course.id, published: !course.published })}
+                      onClick={() => togglePublish.mutate({ id: course.id, status: course.published ? "unpublished" : "published" })}
                     >
                       {course.published ? <EyeOff size={14} /> : <Eye size={14} />}
                     </Button>

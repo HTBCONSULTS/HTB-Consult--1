@@ -92,7 +92,7 @@ const Index = () => {
               <Reveal className="htb20-sectionhead">
                 <span className="htb20-eyebrow">Explore our programmes</span>
                 <h2>Find the direction that fits you.</h2>
-                <p>Six official training pathways across business, delivery, cybersecurity and AI. Choose a pathway to see its courses and programme detail.</p>
+                <p>Six official training pathways across business, delivery, cybersecurity, AI, leadership and change. Choose a pathway to see its courses and programme detail.</p>
               </Reveal>
               <Reveal index={1} className="htb20-filters">
                 <div className="htb20-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search training areas" placeholder="Search courses or skills" value={query} onChange={(e) => setQuery(e.target.value)} /></div>

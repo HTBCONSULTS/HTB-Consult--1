@@ -24,6 +24,12 @@ const allowedProgrammes = new Set([
   "Agile, Product & Project Delivery Management",
   "Cybersecurity Bootcamp",
   "AI, Large Language Models & Prompt Engineering",
+  // The six core categories (the site's pathway names)
+  "Cybersecurity & Information Security",
+  "Agile, Product & Project Management",
+  "Artificial Intelligence & Emerging Technologies",
+  "Leadership & Professional Development",
+  "Process Improvement & Change Management",
 ]);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

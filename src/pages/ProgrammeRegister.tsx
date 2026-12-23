@@ -13,7 +13,8 @@ import { programmeSlug } from "@/lib/programmes";
 const ProgrammeRegister = () => {
   const { slug } = useParams();
   const { user } = useAuth();
-  const folder = FOLDERS.find((f) => programmeSlug(f.key) === slug);
+  // Older links used the previous pathway names, so match the current name and its aliases.
+  const folder = FOLDERS.find((f) => [f.key, ...(f.aliases ?? [])].some((name) => programmeSlug(name) === slug));
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -26,7 +27,7 @@ const ProgrammeRegister = () => {
   }, [folder]);
 
   if (!folder) return <Navigate to="/services" replace />;
-  if (folder.key === "Cybersecurity Bootcamp") return <Navigate to="/cybersecurity#register" replace />;
+  if (folder.key === "Cybersecurity & Information Security") return <Navigate to="/cybersecurity#register" replace />;
 
   const p: any = folder.programme;
   const learn: string[] = p?.learn ?? p?.phases?.[0]?.items ?? [];
