@@ -11,12 +11,17 @@ function createTransport() {
     return null;
   }
 
+  if (process.env.SMTP_TLS_REJECT_UNAUTHORIZED === "false") {
+    console.warn("[email] SMTP_TLS_REJECT_UNAUTHORIZED=false: TLS certificates are NOT being verified");
+  }
+
   return nodemailer.createTransport({
     host,
     port,
     secure: port === 465,
     auth: { user, pass },
-    tls: { rejectUnauthorized: false },
+    // Certificate checking is on. Only switch it off for a known self-signed relay, and say so in the logs.
+    tls: { rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== "false" },
   });
 }
 

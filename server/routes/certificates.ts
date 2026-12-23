@@ -1,8 +1,38 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { pool } from "../db.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
+
+// Public: check a certificate by its verification code. No login. Returns only what a
+// third party needs (learner name, course, issue date); a deleted certificate counts as revoked.
+const verifyLimiter = rateLimit({ windowMs: 60_000, max: 30, standardHeaders: true, legacyHeaders: false });
+router.get("/verify/:code", verifyLimiter, async (req, res) => {
+  const code = String(req.params.code || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(code)) return res.status(404).json({ valid: false });
+  try {
+    const { rows } = await pool.query(
+      `SELECT u.full_name AS learner_name, co.title AS course_title, c.issued_at, c.verification_code
+       FROM certificates c
+       JOIN users u ON u.id = c.user_id
+       JOIN courses co ON co.id = c.course_id
+       WHERE c.verification_code = $1`,
+      [code]
+    );
+    if (rows.length === 0) return res.status(404).json({ valid: false });
+    const r = rows[0];
+    return res.json({
+      valid: true,
+      learner_name: r.learner_name,
+      course_title: r.course_title,
+      issued_at: r.issued_at,
+      reference: String(r.verification_code).slice(0, 8).toUpperCase(),
+    });
+  } catch {
+    return res.status(500).json({ error: "Could not check this certificate right now" });
+  }
+});
 
 // Get certificates for the logged-in user
 router.get("/my", requireAuth, async (req: AuthRequest, res) => {

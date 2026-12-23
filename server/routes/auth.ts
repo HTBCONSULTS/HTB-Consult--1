@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { pool } from "../db.js";
 import { requireAuth, signToken, type AuthRequest } from "../middleware/auth.js";
+import { appBaseUrl } from "../lib/appUrl.js";
+import { maskEmail } from "../lib/redact.js";
 import { sendEmail, buildResetEmailHtml, buildVerificationEmailHtml } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
@@ -19,7 +21,7 @@ async function sendVerificationEmail(userId: string, email: string, fullName: st
     [userId, rawToken, expiresAt]
   );
 
-  const verifyUrl = `https://academy.htbconsults.com/verify-email?token=${rawToken}`;
+  const verifyUrl = `${appBaseUrl()}/verify-email?token=${rawToken}`;
 
   await sendEmail({
     to: email,
@@ -35,12 +37,12 @@ router.post("/register", async (req, res) => {
   if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters" });
 
   const isMentorSignup = requestedRole === "mentor";
-  logger.info("Register attempt", { email: email.toLowerCase(), role: isMentorSignup ? "mentor" : "student" });
+  logger.info("Register attempt", { email: maskEmail(email.toLowerCase()), role: isMentorSignup ? "mentor" : "student" });
 
   try {
     const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email.toLowerCase()]);
     if (existing.rows.length > 0) {
-      logger.warn("Register failed: email already exists", { email: email.toLowerCase() });
+      logger.warn("Register failed: email already exists", { email: maskEmail(email.toLowerCase()) });
       return res.status(400).json({ error: "Email already registered" });
     }
 
@@ -67,7 +69,7 @@ router.post("/register", async (req, res) => {
 
     await sendVerificationEmail(user.id, user.email, user.full_name || "");
 
-    logger.info("Register success — verification email sent", { email: user.email, role: assignedRole });
+    logger.info("Register success — verification email sent", { email: maskEmail(user.email), role: assignedRole });
     return res.status(201).json({
       requiresVerification: true,
       message: "Account created. Please check your email and click the verification link to activate your account.",
@@ -120,7 +122,7 @@ router.get("/verify-email", async (req, res) => {
 
     const authToken = signToken({ id: record.user_id, email: record.email, role });
 
-    logger.info("Email verified", { email: record.email });
+    logger.info("Email verified", { email: maskEmail(record.email) });
     return res.json({
       message: "Email verified successfully! Welcome to HTB Consult Academy.",
       token: authToken,
@@ -154,7 +156,7 @@ router.post("/resend-verification", async (req, res) => {
 
     await sendVerificationEmail(user.id, user.email, user.full_name || "");
 
-    logger.info("Resent verification email", { email: user.email });
+    logger.info("Resent verification email", { email: maskEmail(user.email) });
     return res.json({ message: "A new verification email has been sent. Please check your inbox." });
   } catch (err: any) {
     logger.error("Resend verification error", { error: err.message });
@@ -169,11 +171,11 @@ router.post("/login", async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: "Email and password required" });
 
-  logger.info("Login attempt", { email: email.toLowerCase() });
+  logger.info("Login attempt", { email: maskEmail(email.toLowerCase()) });
   try {
     const { rows: userRows } = await pool.query("SELECT * FROM users WHERE email = $1", [email.toLowerCase()]);
     if (userRows.length === 0) {
-      logger.warn("Login failed: user not found", { email: email.toLowerCase() });
+      logger.warn("Login failed: user not found", { email: maskEmail(email.toLowerCase()) });
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
@@ -182,14 +184,14 @@ router.post("/login", async (req, res) => {
     // Account lockout check
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
       const minutesLeft = Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 60000);
-      logger.warn("Login blocked: account locked", { email: user.email, minutesLeft });
+      logger.warn("Login blocked: account locked", { email: maskEmail(user.email), minutesLeft });
       return res.status(429).json({
         error: `Too many failed attempts. Account is locked for ${minutesLeft} more minute${minutesLeft !== 1 ? "s" : ""}. Please try again later.`,
       });
     }
 
     if (user.is_blocked) {
-      logger.warn("Login blocked: account suspended", { email: email.toLowerCase() });
+      logger.warn("Login blocked: account suspended", { email: maskEmail(email.toLowerCase()) });
       return res.status(403).json({ error: "Your account has been suspended. Please contact support." });
     }
 
@@ -204,7 +206,7 @@ router.post("/login", async (req, res) => {
         [newAttempts, lockedUntil, user.id]
       );
 
-      logger.warn("Login failed: wrong password", { email: user.email, attempts: newAttempts, locked: shouldLock });
+      logger.warn("Login failed: wrong password", { email: maskEmail(user.email), attempts: newAttempts, locked: shouldLock });
 
       if (shouldLock) {
         return res.status(429).json({
@@ -219,7 +221,7 @@ router.post("/login", async (req, res) => {
     }
 
     if (!user.email_verified) {
-      logger.warn("Login blocked: email not verified", { email: email.toLowerCase() });
+      logger.warn("Login blocked: email not verified", { email: maskEmail(email.toLowerCase()) });
       return res.status(403).json({
         error: "Please verify your email address before logging in. Check your inbox for the verification link.",
         requiresVerification: true,
@@ -239,7 +241,7 @@ router.post("/login", async (req, res) => {
     );
     const role = roleRows[0]?.role || "student";
 
-    logger.info("Login success", { email: user.email, role });
+    logger.info("Login success", { email: maskEmail(user.email), role });
     const token = signToken({ id: user.id, email: user.email, role });
     return res.json({
       token,
