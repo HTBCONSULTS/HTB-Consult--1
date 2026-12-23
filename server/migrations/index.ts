@@ -163,6 +163,37 @@ export const migrations: Migration[] = [
       ON CONFLICT (name) DO NOTHING;
     `,
   },
+  {
+    id: "005_rename_pathway_categories",
+    description: "Move courses from the old pathway names to the six core categories",
+    sql: `
+      UPDATE courses SET category = 'Agile, Product & Project Management'
+        WHERE category IN ('Agile, Product & Project Delivery Management', 'Agile, Product & Delivery Management');
+      UPDATE courses SET category = 'Process Improvement & Change Management'
+        WHERE category IN ('Business Process Improvement & Operational Excellence', 'Change Management & Business Transformation');
+      UPDATE courses SET category = 'Artificial Intelligence & Emerging Technologies'
+        WHERE category = 'AI, Large Language Models & Prompt Engineering';
+
+      INSERT INTO categories (name) VALUES
+        ('Cybersecurity & Information Security'),
+        ('Agile, Product & Project Management'),
+        ('Artificial Intelligence & Emerging Technologies'),
+        ('Leadership & Professional Development'),
+        ('Process Improvement & Change Management')
+      ON CONFLICT (name) DO NOTHING;
+
+      UPDATE courses c SET category_id = cat.id
+        FROM categories cat WHERE cat.name = c.category AND c.category_id IS DISTINCT FROM cat.id;
+
+      DELETE FROM categories WHERE name IN (
+        'Agile, Product & Project Delivery Management',
+        'Agile, Product & Delivery Management',
+        'Business Process Improvement & Operational Excellence',
+        'Change Management & Business Transformation',
+        'AI, Large Language Models & Prompt Engineering'
+      );
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

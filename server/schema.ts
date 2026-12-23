@@ -308,9 +308,11 @@ export async function initSchema() {
     await client.query(`
       INSERT INTO categories (name) VALUES
         ('Business Analysis & Digital Transformation'),
-        ('Business Process Improvement & Operational Excellence'),
-        ('Change Management & Business Transformation'),
-        ('Agile, Product & Project Delivery Management'),
+        ('Cybersecurity & Information Security'),
+        ('Agile, Product & Project Management'),
+        ('Artificial Intelligence & Emerging Technologies'),
+        ('Leadership & Professional Development'),
+        ('Process Improvement & Change Management'),
         ('Cybersecurity Bootcamp')
       ON CONFLICT (name) DO NOTHING;
     `);

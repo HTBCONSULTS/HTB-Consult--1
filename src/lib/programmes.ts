@@ -3,4 +3,4 @@ export const programmeSlug = (name: string) =>
 
 /** Registration form link for a programme (cybersecurity keeps its own page). */
 export const programmeRegisterHref = (name: string) =>
-  name === "Cybersecurity Bootcamp" ? "/cybersecurity#register" : `/programmes/${programmeSlug(name)}/register#register`;
+  name === "Cybersecurity Bootcamp" || name === "Cybersecurity & Information Security" ? "/cybersecurity#register" : `/programmes/${programmeSlug(name)}/register#register`;
