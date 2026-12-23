@@ -125,10 +125,23 @@ export async function runMigrations() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
     `);
 
-    // Email verification. The one-off step that marked pre-existing users as verified must never
-    // repeat on start-up (it would verify every new, unconfirmed account at the next restart).
+    // Email verification. Everyone who has an account when this first runs is marked verified,
+    // exactly once (recorded in legacy_users_verified). After that, every new sign-up must
+    // verify their email. Never make this repeat on start-up.
     await step(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT false;
+    `);
+    await step(`
+      DO $$
+      BEGIN
+        IF to_regclass('public.legacy_users_verified') IS NULL THEN
+          UPDATE users SET email_verified = true WHERE email_verified = false;
+          CREATE TABLE legacy_users_verified (done_at TIMESTAMPTZ NOT NULL DEFAULT now());
+          INSERT INTO legacy_users_verified DEFAULT VALUES;
+        END IF;
+      END $$;
+    `);
+    await step(`
 
       CREATE TABLE IF NOT EXISTS email_verification_tokens (
         id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),

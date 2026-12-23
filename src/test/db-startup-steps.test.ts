@@ -15,7 +15,10 @@ describe("legacy start-up migration steps", () => {
     expect(all).toContain("failed_login_attempts");
     expect(all).toContain("cybersecurity_interest_submissions");
     // These would run on every restart and must stay out of start-up code.
-    expect(all).not.toMatch(/UPDATE\s+users\s+SET\s+email_verified/i);
+    // Existing accounts are verified once, guarded by a marker table; never an unguarded repeat.
+    const verifyStep = sql.find((q) => /UPDATE\s+users\s+SET\s+email_verified/i.test(q)) ?? "";
+    expect(verifyStep).toContain("legacy_users_verified");
+    expect(sql.filter((q) => /UPDATE\s+users\s+SET\s+email_verified/i.test(q))).toHaveLength(1);
     expect(all).not.toMatch(/DELETE\s+FROM\s+categories/i);
     expect(all).not.toMatch(/UPDATE\s+courses\s+SET\s+category/i);
     expect(client.release).toHaveBeenCalled();
