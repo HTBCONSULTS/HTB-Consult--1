@@ -40,7 +40,7 @@ export async function runMigrations() {
   // so one bad statement can no longer silently skip every later migration.
   const step = async (sql: string) => {
     try {
-      await step(sql);
+      await client.query(sql);
     } catch (err: any) {
       logger.error("Database: migration step failed", { error: err.message, statement: sql.trim().slice(0, 120) });
     }
@@ -125,46 +125,23 @@ export async function runMigrations() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
     `);
 
-    // Sync to the 6 official course pathways (insert new, remove all legacy names)
-    await step(`
-      INSERT INTO categories (name) VALUES
-        ('Business Analysis & Digital Transformation'),
-        ('Business Process Improvement & Operational Excellence'),
-        ('Change Management & Business Transformation'),
-        ('Agile, Product & Project Delivery Management'),
-        ('Cybersecurity Bootcamp'),
-        ('AI, Large Language Models & Prompt Engineering')
-      ON CONFLICT (name) DO NOTHING;
-
-      DELETE FROM categories WHERE name IN (
-        'Business Analysis Foundation Bootcamp','Business Analysis',
-        'Personal and Leadership Development','Mindset Before Skillset®',
-        'Agile and Scrum','Product Ownership','Domain Specific Pathways',
-        'Digital Transformation','Business Strategy','Project Delivery',
-        'Bid Writing','Consulting & Leadership','General',
-        'Leadership & Professional Development','Industry & Domain Specialisation',
-        'Agile, Product & Delivery Management'
-      );
-    `);
-
-    // Remap any courses that still carry legacy category names to the new ones
-    await step(`
-      UPDATE courses SET category = 'Business Analysis & Digital Transformation'
-        WHERE category IN (
-          'Business Analysis Foundation Bootcamp','Business Analysis',
-          'Digital Transformation','Business Strategy','General'
-        );
-      UPDATE courses SET category = 'Agile, Product & Project Delivery Management'
-        WHERE category IN (
-          'Agile, Product & Delivery Management','Agile and Scrum',
-          'Product Ownership','Project Delivery'
-        );
-    `);
-
-    // Email verification — mark existing users as already verified so they aren't locked out
+    // Email verification. Everyone who has an account when this first runs is marked verified,
+    // exactly once (recorded in legacy_users_verified). After that, every new sign-up must
+    // verify their email. Never make this repeat on start-up.
     await step(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT false;
-      UPDATE users SET email_verified = true WHERE email_verified = false;
+    `);
+    await step(`
+      DO $$
+      BEGIN
+        IF to_regclass('public.legacy_users_verified') IS NULL THEN
+          UPDATE users SET email_verified = true WHERE email_verified = false;
+          CREATE TABLE legacy_users_verified (done_at TIMESTAMPTZ NOT NULL DEFAULT now());
+          INSERT INTO legacy_users_verified DEFAULT VALUES;
+        END IF;
+      END $$;
+    `);
+    await step(`
 
       CREATE TABLE IF NOT EXISTS email_verification_tokens (
         id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
