@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 
 import { logger } from "./lib/logger.js";
 import { pool, runMigrations } from "./db.js";
+import { runVersionedMigrations } from "./migrations/run.js";
 import { initSchema } from "./schema.js";
 import { WebhookHandlers } from "./webhookHandlers.js";
 import { getStripeSync } from "./stripeClient.js";
@@ -64,6 +65,7 @@ pool.connect()
     });
   })
   .then(() => runMigrations())
+  .then(() => runVersionedMigrations())
   .then(() => logger.info("Database: schema and migrations applied"))
   .then(async () => {
     const databaseUrl = process.env.DATABASE_URL;
