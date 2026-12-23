@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { pool } from "../db.js";
-import { requireAdmin } from "../middleware/auth.js";
+import { requireAdmin, type AuthRequest } from "../middleware/auth.js";
+import { requirePermission } from "../middleware/permissions.js";
+import { recordAudit } from "../lib/audit.js";
+import { parseCourseStatus, parseFaqs, parsePrice, toTextList } from "../lib/courseFields.js";
 
 const router = Router();
 
@@ -369,10 +372,14 @@ router.get("/courses", requireAdmin, async (_req, res) => {
   }
 });
 
-router.post("/courses", requireAdmin, async (req, res) => {
+router.post("/courses", requireAdmin, async (req: AuthRequest, res) => {
   const { title, description, short_description, category, skill_level, course_type, price, total_duration,
           tags, thumbnail_url, live_class_url, published,
           next_batch_date, schedule, whats_included, certificate_name } = req.body;
+  const status = parseCourseStatus(req.body.status);
+  if (status === null) return res.status(400).json({ error: "status must be draft, published, unpublished or archived" });
+  const priceNgn = parsePrice(req.body.price_ngn);
+  if (priceNgn === undefined) return res.status(400).json({ error: "price_ngn must be a positive number or empty" });
   try {
     const tagsArr = Array.isArray(tags) ? tags : (tags || "").split(",").map((t: string) => t.trim()).filter(Boolean);
     const includedArr = Array.isArray(whats_included)
@@ -381,14 +388,23 @@ router.post("/courses", requireAdmin, async (req, res) => {
     const { rows } = await pool.query(
       `INSERT INTO courses (title, description, short_description, category, skill_level, course_type, price,
         total_duration, tags, thumbnail_url, live_class_url, published,
-        next_batch_date, schedule, whats_included, certificate_name)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+        next_batch_date, schedule, whats_included, certificate_name,
+        status, price_ngn, learning_objectives, target_audience, entry_requirements, prerequisites,
+        delivery_method, faqs, category_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,
+        $17,$18,$19,$20,$21,$22,$23,$24,(SELECT id FROM categories WHERE name = $4)) RETURNING *`,
       [title, description || "", short_description || "", category || "General", skill_level || "Beginner",
        course_type || "video", parseFloat(price) || 0, total_duration || "", tagsArr,
        thumbnail_url || null, live_class_url || null, !!published,
        next_batch_date || "", schedule || "", includedArr,
-       certificate_name || "Certificate of Completion"]
+       certificate_name || "Certificate of Completion",
+       status ?? (published ? "published" : "draft"), priceNgn,
+       toTextList(req.body.learning_objectives), req.body.target_audience || "",
+       req.body.entry_requirements || "", req.body.prerequisites || "",
+       req.body.delivery_method || "", JSON.stringify(parseFaqs(req.body.faqs))]
     );
+    await recordAudit(pool, { actor: req.user, action: "course.create", entityType: "course", entityId: rows[0].id,
+      details: { title: rows[0].title, status: rows[0].status } });
     return res.json(rows[0]);
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to create course" });
@@ -410,12 +426,16 @@ router.patch("/courses/:id/lock", requireAdmin, async (req, res) => {
   }
 });
 
-router.patch("/courses/:id", requireAdmin, async (req, res) => {
+router.patch("/courses/:id", requireAdmin, async (req: AuthRequest, res) => {
   try {
     const { rows: current } = await pool.query("SELECT * FROM courses WHERE id = $1", [req.params.id]);
     if (current.length === 0) return res.status(404).json({ error: "Course not found" });
     const c = current[0];
     const b = req.body;
+    const status = parseCourseStatus(b.status);
+    if (status === null) return res.status(400).json({ error: "status must be draft, published, unpublished or archived" });
+    const priceNgn = b.price_ngn !== undefined ? parsePrice(b.price_ngn) : c.price_ngn;
+    if (priceNgn === undefined) return res.status(400).json({ error: "price_ngn must be a positive number or empty" });
     const tagsArr = b.tags !== undefined
       ? (Array.isArray(b.tags) ? b.tags : b.tags.split(",").map((t: string) => t.trim()).filter(Boolean))
       : c.tags;
@@ -429,8 +449,11 @@ router.patch("/courses/:id", requireAdmin, async (req, res) => {
         title=$1, description=$2, category=$3, skill_level=$4, course_type=$5,
         price=$6, total_duration=$7, tags=$8, thumbnail_url=$9, live_class_url=$10,
         published=$11, next_batch_date=$12, schedule=$13, whats_included=$14,
-        certificate_name=$15, short_description=$16, updated_at=now()
-       WHERE id=$17 RETURNING *`,
+        certificate_name=$15, short_description=$16,
+        status=$17, price_ngn=$18, learning_objectives=$19, target_audience=$20, entry_requirements=$21,
+        prerequisites=$22, delivery_method=$23, faqs=$24,
+        category_id=(SELECT id FROM categories WHERE name = $3), updated_at=now()
+       WHERE id=$25 RETURNING *`,
       [
         b.title ?? c.title,
         b.description ?? c.description,
@@ -448,21 +471,55 @@ router.patch("/courses/:id", requireAdmin, async (req, res) => {
         includedArr,
         b.certificate_name !== undefined ? b.certificate_name : (c.certificate_name || "Certificate of Completion"),
         b.short_description !== undefined ? b.short_description : (c.short_description || ""),
+        status ?? c.status,
+        priceNgn,
+        b.learning_objectives !== undefined ? toTextList(b.learning_objectives) : c.learning_objectives,
+        b.target_audience ?? c.target_audience,
+        b.entry_requirements ?? c.entry_requirements,
+        b.prerequisites ?? c.prerequisites,
+        b.delivery_method ?? c.delivery_method,
+        b.faqs !== undefined ? JSON.stringify(parseFaqs(b.faqs)) : JSON.stringify(c.faqs ?? []),
         req.params.id,
       ]
     );
+    await recordAudit(pool, { actor: req.user, action: "course.update", entityType: "course", entityId: String(req.params.id),
+      details: { title: rows[0].title, status: rows[0].status, previousStatus: c.status,
+                 price: rows[0].price, price_ngn: rows[0].price_ngn } });
     return res.json(rows[0]);
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to update course" });
   }
 });
 
-router.delete("/courses/:id", requireAdmin, async (req, res) => {
+router.delete("/courses/:id", requireAdmin, async (req: AuthRequest, res) => {
   try {
-    await pool.query("DELETE FROM courses WHERE id = $1", [req.params.id]);
+    const { rows } = await pool.query("DELETE FROM courses WHERE id = $1 RETURNING title", [req.params.id]);
+    if (rows.length) {
+      await recordAudit(pool, { actor: req.user, action: "course.delete", entityType: "course", entityId: String(req.params.id),
+        details: { title: rows[0].title } });
+    }
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ error: "Failed to delete course" });
+  }
+});
+
+router.get("/audit-logs", requirePermission("audit.view"), async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(String(req.query.limit)) || 50, 1), 200);
+  const offset = Math.max(parseInt(String(req.query.offset)) || 0, 0);
+  const entityType = typeof req.query.entity_type === "string" ? req.query.entity_type : null;
+  try {
+    const { rows } = await pool.query(
+      `SELECT a.id, a.action, a.entity_type, a.entity_id, a.details, a.actor_role, a.created_at,
+              u.full_name AS actor_name
+       FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_id
+       WHERE ($1::text IS NULL OR a.entity_type = $1)
+       ORDER BY a.created_at DESC LIMIT $2 OFFSET $3`,
+      [entityType, limit, offset]
+    );
+    return res.json(rows);
+  } catch {
+    return res.status(500).json({ error: "Failed to fetch audit logs" });
   }
 });
 

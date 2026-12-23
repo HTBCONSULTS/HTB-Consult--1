@@ -1,0 +1,201 @@
+/**
+ * Versioned database migrations.
+ *
+ * Each migration has a unique, sortable id and runs once, inside a transaction. The ids that have run
+ * are recorded in `schema_migrations`. Never edit a migration that has shipped: add a new one.
+ * The older start-up schema in schema.ts is still there and runs first; these build on top of it.
+ */
+export interface Migration {
+  id: string;
+  description: string;
+  sql: string;
+}
+
+export interface Queryable {
+  query(sql: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
+}
+
+export const migrations: Migration[] = [
+  {
+    id: "001_permissions_and_audit",
+    description: "Permissions per role and an audit log of administrator activity",
+    sql: `
+      CREATE TABLE IF NOT EXISTS permissions (
+        key         TEXT PRIMARY KEY,
+        description TEXT NOT NULL DEFAULT ''
+      );
+      CREATE TABLE IF NOT EXISTS role_permissions (
+        role           TEXT NOT NULL,
+        permission_key TEXT NOT NULL REFERENCES permissions(key) ON DELETE CASCADE,
+        PRIMARY KEY (role, permission_key)
+      );
+
+      INSERT INTO permissions (key, description) VALUES
+        ('courses.manage',     'Create, edit and delete courses'),
+        ('courses.publish',    'Publish, unpublish and archive courses'),
+        ('cohorts.manage',     'Create and manage training cohorts'),
+        ('learners.manage',    'View and manage learner records and enrolments'),
+        ('payments.view',      'View payments and invoices'),
+        ('payments.refund',    'Issue refunds and credits'),
+        ('reports.view',       'View operational and financial reports'),
+        ('users.manage',       'Create users, assign roles and suspend accounts'),
+        ('audit.view',         'View the audit log'),
+        ('content.manage',     'Manage website content, banners, FAQs and templates'),
+        ('assessments.mark',   'Mark assessments for assigned courses'),
+        ('attendance.manage',  'Record attendance for assigned cohorts')
+      ON CONFLICT (key) DO NOTHING;
+
+      INSERT INTO role_permissions (role, permission_key)
+        SELECT 'admin', key FROM permissions
+      ON CONFLICT DO NOTHING;
+      INSERT INTO role_permissions (role, permission_key) VALUES
+        ('instructor', 'assessments.mark'),
+        ('instructor', 'attendance.manage'),
+        ('mentor',     'assessments.mark')
+      ON CONFLICT DO NOTHING;
+
+      CREATE TABLE IF NOT EXISTS audit_logs (
+        id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        actor_id    UUID REFERENCES users(id) ON DELETE SET NULL,
+        actor_role  TEXT,
+        action      TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id   TEXT,
+        details     JSONB NOT NULL DEFAULT '{}'::jsonb,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_audit_logs_entity  ON audit_logs(entity_type, entity_id);
+      CREATE INDEX IF NOT EXISTS idx_audit_logs_actor   ON audit_logs(actor_id);
+    `,
+  },
+  {
+    id: "002_enrolment_status_fields",
+    description: "Keep enrolment, payment and completion status as separate fields",
+    sql: `
+      ALTER TABLE enrollments
+        ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'
+          CHECK (status IN ('pending','active','waitlisted','deferred','transferred','cancelled'));
+      ALTER TABLE enrollments
+        ADD COLUMN IF NOT EXISTS completion_status TEXT NOT NULL DEFAULT 'not_started'
+          CHECK (completion_status IN ('not_started','in_progress','completed','withdrawn'));
+
+      UPDATE enrollments SET completion_status = 'completed'
+        WHERE completed = true AND completion_status = 'not_started';
+      UPDATE enrollments SET completion_status = 'in_progress'
+        WHERE completed = false AND progress > 0 AND completion_status = 'not_started';
+
+      CREATE INDEX IF NOT EXISTS idx_enrollments_status ON enrollments(status);
+    `,
+  },
+  {
+    id: "003_course_publication_and_fields",
+    description: "Course publication status, reference, UK and Nigerian pricing and descriptive fields",
+    sql: `
+      ALTER TABLE courses
+        ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft'
+          CHECK (status IN ('draft','published','unpublished','archived'));
+      UPDATE courses SET status = 'published' WHERE published = true AND status = 'draft';
+
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS reference           TEXT;
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS price_ngn           NUMERIC;
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS learning_objectives TEXT[] NOT NULL DEFAULT '{}';
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS target_audience     TEXT NOT NULL DEFAULT '';
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS entry_requirements  TEXT NOT NULL DEFAULT '';
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS prerequisites       TEXT NOT NULL DEFAULT '';
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS delivery_method     TEXT NOT NULL DEFAULT '';
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS faqs                JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE courses ADD COLUMN IF NOT EXISTS category_id         UUID REFERENCES categories(id) ON DELETE SET NULL;
+
+      UPDATE courses SET reference = 'HTB-' || upper(substr(replace(id::text, '-', ''), 1, 8))
+        WHERE reference IS NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_courses_reference ON courses(reference);
+
+      UPDATE courses c SET category_id = cat.id
+        FROM categories cat WHERE cat.name = c.category AND c.category_id IS NULL;
+      CREATE INDEX IF NOT EXISTS idx_courses_status ON courses(status);
+      CREATE INDEX IF NOT EXISTS idx_courses_category_id ON courses(category_id);
+
+      -- Older code only sets the "published" flag and newer code sets "status". This keeps them
+      -- in step so the public site (which reads published = true) always matches the status.
+      CREATE OR REPLACE FUNCTION courses_sync_publication() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.reference IS NULL THEN
+          NEW.reference := 'HTB-' || upper(substr(replace(NEW.id::text, '-', ''), 1, 8));
+        END IF;
+        IF TG_OP = 'INSERT' THEN
+          IF NEW.published AND NEW.status = 'draft' THEN
+            NEW.status := 'published';
+          END IF;
+          NEW.published := (NEW.status = 'published');
+        ELSE
+          IF NEW.status IS DISTINCT FROM OLD.status THEN
+            NEW.published := (NEW.status = 'published');
+          ELSIF NEW.published IS DISTINCT FROM OLD.published THEN
+            IF NEW.published THEN
+              NEW.status := 'published';
+            ELSIF OLD.status = 'published' THEN
+              NEW.status := 'unpublished';
+            END IF;
+          END IF;
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+
+      DROP TRIGGER IF EXISTS trg_courses_sync_publication ON courses;
+      CREATE TRIGGER trg_courses_sync_publication
+        BEFORE INSERT OR UPDATE ON courses
+        FOR EACH ROW EXECUTE FUNCTION courses_sync_publication();
+    `,
+  },
+  {
+    id: "004_required_categories",
+    description: "Add the six core training categories from the requirements",
+    sql: `
+      INSERT INTO categories (name) VALUES
+        ('Business Analysis & Digital Transformation'),
+        ('Cybersecurity & Information Security'),
+        ('Agile, Product & Project Management'),
+        ('Artificial Intelligence & Emerging Technologies'),
+        ('Leadership & Professional Development'),
+        ('Process Improvement & Change Management')
+      ON CONFLICT (name) DO NOTHING;
+    `,
+  },
+];
+
+/** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */
+export async function applyMigrations(db: Queryable, list: Migration[] = migrations): Promise<string[]> {
+  const ids = list.map((m) => m.id);
+  if (new Set(ids).size !== ids.length) throw new Error("Duplicate migration id");
+  if ([...ids].sort().join() !== ids.join()) throw new Error("Migrations must be listed in id order");
+
+  await db.query("SELECT pg_advisory_lock(727274)");
+  try {
+    await db.query(
+      `CREATE TABLE IF NOT EXISTS schema_migrations (
+         id         TEXT PRIMARY KEY,
+         applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+       )`
+    );
+    const done = new Set((await db.query("SELECT id FROM schema_migrations")).rows.map((r) => String(r.id)));
+    const applied: string[] = [];
+    for (const m of list) {
+      if (done.has(m.id)) continue;
+      await db.query("BEGIN");
+      try {
+        await db.query(m.sql);
+        await db.query("INSERT INTO schema_migrations (id) VALUES ($1)", [m.id]);
+        await db.query("COMMIT");
+        applied.push(m.id);
+      } catch (err) {
+        await db.query("ROLLBACK");
+        throw new Error(`Migration ${m.id} failed: ${(err as Error).message}`);
+      }
+    }
+    return applied;
+  } finally {
+    await db.query("SELECT pg_advisory_unlock(727274)");
+  }
+}
