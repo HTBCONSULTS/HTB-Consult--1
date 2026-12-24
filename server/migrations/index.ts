@@ -214,6 +214,55 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    id: "007_cohorts",
+    description: "Cohorts: scheduled deliveries of a course, with capacity, dates, tutor and delivery details",
+    sql: `
+      CREATE TABLE IF NOT EXISTS cohorts (
+        id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        course_id           UUID NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+        reference           TEXT UNIQUE,
+        name                TEXT NOT NULL,
+        start_date          DATE,
+        end_date            DATE,
+        registration_opens  DATE,
+        registration_closes DATE,
+        session_days        TEXT NOT NULL DEFAULT '',
+        session_time        TEXT NOT NULL DEFAULT '',
+        timezone            TEXT NOT NULL DEFAULT 'Africa/Lagos',
+        tutor_id            UUID REFERENCES users(id) ON DELETE SET NULL,
+        tutor_name          TEXT NOT NULL DEFAULT '',
+        capacity            INTEGER NOT NULL DEFAULT 0 CHECK (capacity >= 0),
+        delivery_method     TEXT NOT NULL DEFAULT '',
+        meeting_url         TEXT NOT NULL DEFAULT '',
+        venue               TEXT NOT NULL DEFAULT '',
+        status              TEXT NOT NULL DEFAULT 'upcoming'
+                              CHECK (status IN ('upcoming','open','in_progress','completed','cancelled')),
+        is_published        BOOLEAN NOT NULL DEFAULT false,
+        created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+        CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date),
+        CHECK (registration_closes IS NULL OR registration_opens IS NULL OR registration_closes >= registration_opens)
+      );
+      CREATE INDEX IF NOT EXISTS idx_cohorts_course ON cohorts(course_id);
+      CREATE INDEX IF NOT EXISTS idx_cohorts_public ON cohorts(is_published, status, start_date);
+
+      CREATE OR REPLACE FUNCTION cohorts_set_reference() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.reference IS NULL OR NEW.reference = '' THEN
+          NEW.reference := 'COH-' || upper(substr(replace(NEW.id::text, '-', ''), 1, 8));
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+      DROP TRIGGER IF EXISTS trg_cohorts_reference ON cohorts;
+      CREATE TRIGGER trg_cohorts_reference BEFORE INSERT ON cohorts
+        FOR EACH ROW EXECUTE FUNCTION cohorts_set_reference();
+
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS cohort_id UUID REFERENCES cohorts(id) ON DELETE SET NULL;
+      CREATE INDEX IF NOT EXISTS idx_enrollments_cohort ON enrollments(cohort_id);
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

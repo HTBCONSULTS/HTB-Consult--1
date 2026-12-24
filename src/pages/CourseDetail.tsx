@@ -4,6 +4,7 @@ import { isWhatsAppUrl } from "@/components/WhatsAppButton";
 import { useState, useCallback, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import PaymentModal from "@/components/PaymentModal";
+import CourseCohorts from "@/components/CourseCohorts";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Clock, Star, Users, BookOpen, Play, CheckCircle2, Award,
@@ -518,6 +519,8 @@ const CourseDetail = () => {
                       <h2 className="text-lg font-serif font-bold text-foreground mb-3">About This Course</h2>
                       <p className="text-sm text-muted-foreground leading-relaxed">{course.description}</p>
                     </div>
+
+                    <CourseCohorts courseId={course.id} price={Number(course.price)} category={course.category} />
 
                     {/* 4 feature grid */}
                     <div className="grid grid-cols-2 gap-3">

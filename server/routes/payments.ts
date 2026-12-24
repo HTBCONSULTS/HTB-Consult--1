@@ -5,12 +5,16 @@ import { getUncachableStripeClient } from "../stripeClient.js";
 import { logger } from "../lib/logger.js";
 import { fulfilCheckoutSession } from "../lib/checkoutFulfilment.js";
 import { parsePayLinkInput } from "../lib/payLink.js";
+import { withTransaction } from "../lib/tx.js";
+import { availability, REASON_TEXT } from "../lib/cohortRules.js";
+import { SEATS_TAKEN_SQL } from "../lib/cohortSeat.js";
 
 const router = Router();
 
 // ── Create Stripe Checkout Session ────────────────────────────────────────────
 router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, res) => {
   const { course_id } = req.body;
+  const cohort_id: string | null = typeof req.body.cohort_id === "string" && req.body.cohort_id ? req.body.cohort_id : null;
   const userId = req.user?.id;
   logger.info("PAYMENT [1/5] checkout requested", { course_id, user_id: userId });
 
@@ -40,6 +44,18 @@ router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, re
     if (enrolled.rows.length > 0) {
       logger.warn("PAYMENT error: user already enrolled", { course_id, user_id: userId });
       return res.status(400).json({ error: "You are already enrolled in this course" });
+    }
+
+    // ── Step 2b: a chosen cohort must belong to the course and have room ───
+    if (cohort_id) {
+      const { rows: ch } = await pool.query(
+        `SELECT ch.*, ${SEATS_TAKEN_SQL} AS seats_taken FROM cohorts ch
+         WHERE ch.id = $1 AND ch.course_id = $2 AND ch.is_published = true`,
+        [cohort_id, course_id]
+      );
+      if (!ch[0]) return res.status(404).json({ error: "Cohort not found for this course" });
+      const a = availability(ch[0], ch[0].seats_taken);
+      if (!a.canRegister) return res.status(409).json({ error: REASON_TEXT[a.reason] });
     }
 
     // ── Step 3: init Stripe ─────────────────────────────────────────────────
@@ -78,7 +94,7 @@ router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, re
           quantity: 1,
         },
       ],
-      metadata: { course_id, user_id: userId!, reference },
+      metadata: { course_id, user_id: userId!, reference, ...(cohort_id ? { cohort_id } : {}) },
       success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/course/${course_id}?payment=cancelled`,
     });
@@ -136,7 +152,7 @@ router.post("/verify-session", requireAuth, async (req: AuthRequest, res) => {
       return res.status(403).json({ error: "Session does not belong to this user" });
     }
 
-    const result = await fulfilCheckoutSession(pool, session);
+    const result = await withTransaction(pool, (client) => fulfilCheckoutSession(client, session));
     if (result.outcome === "not_paid") {
       logger.warn("VERIFY error: payment not completed", { payment_status: session.payment_status, session_id });
       return res.status(400).json({ error: "Payment not completed" });
