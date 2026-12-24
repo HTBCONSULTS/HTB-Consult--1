@@ -25,10 +25,14 @@ import "./LandingV2.css";
 
 /* ── Category folder metadata (6 official pathways) ── */
 import { FOLDERS } from "@/lib/pathways";
+import {
+  EMPTY_FILTERS, LEVELS, applyFilters, facetCounts, hasActiveFilters, sortCourses,
+  type CatalogueFilters, type SortKey,
+} from "@/lib/catalogue";
 export { FOLDERS } from "@/lib/pathways";
 
 
-type SortOption = "numeric" | "az" | "za";
+type SortOption = SortKey;
 
 /* ── Programme info panel rendered inside an open folder ── */
 type FoundationProgramme = {
@@ -197,12 +201,10 @@ const SORT_LABELS: Record<SortOption, string> = {
   numeric: "Numeric (1, 2, 3…)",
   az: "A → Z",
   za: "Z → A",
+  newest: "Newest first",
+  price_low: "Price: low to high",
+  price_high: "Price: high to low",
 };
-
-function extractLeadingNumber(title: string): number {
-  const match = title.match(/\d+/);
-  return match ? parseInt(match[0], 10) : Infinity;
-}
 
 /* ═══════════════════════════════════════════════════════ */
 
@@ -215,6 +217,7 @@ const Courses = () => {
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortOption>("numeric");
+  const [filters, setFilters] = useState<CatalogueFilters>(EMPTY_FILTERS);
   const [lockedCourse, setLockedCourse] = useState<{ title: string; category: string } | null>(null);
 
   // Support ?category= deep-link
@@ -246,6 +249,15 @@ const Courses = () => {
   }, [courses]);
 
   // Courses to show in the open folder (or global search)
+  const facets = useMemo(() => {
+    const inScope = (courses ?? []).filter((c) => {
+      if (!selectedFolder) return true;
+      const pathway = FOLDERS.find((folder) => folder.key === selectedFolder);
+      return c.category === selectedFolder || pathway?.aliases?.includes(c.category);
+    });
+    return facetCounts(inScope);
+  }, [courses, selectedFolder]);
+
   const filteredCourses = useMemo(() => {
     if (!courses) return [];
     const selectedPathway = FOLDERS.find((folder) => folder.key === selectedFolder);
@@ -261,13 +273,8 @@ const Courses = () => {
         (c.tags || []).some((t: string) => t.toLowerCase().includes(q))
       );
     }
-    return [...base].sort((a, b) => {
-      if (sortBy === "numeric") return extractLeadingNumber(a.title) - extractLeadingNumber(b.title);
-      if (sortBy === "az") return a.title.localeCompare(b.title);
-      if (sortBy === "za") return b.title.localeCompare(a.title);
-      return 0;
-    });
-  }, [courses, selectedFolder, searchQuery, sortBy]);
+    return sortCourses(applyFilters(base, filters), sortBy);
+  }, [courses, selectedFolder, searchQuery, sortBy, filters]);
 
   useEffect(() => {
     if (!courses) return;
@@ -512,6 +519,8 @@ const Courses = () => {
                           {sortBy === "numeric" && <Hash size={12} />}
                           {sortBy === "az" && <ArrowDownAZ size={12} />}
                           {sortBy === "za" && <ArrowUpAZ size={12} />}
+                          {sortBy === "newest" && <CalendarDays size={12} />}
+                          {(sortBy === "price_low" || sortBy === "price_high") && <CreditCard size={12} />}
                           <span className="hidden sm:inline">{SORT_LABELS[sortBy]}</span>
                           <ChevronDown size={11} />
                         </button>
@@ -521,10 +530,53 @@ const Courses = () => {
                           <DropdownMenuRadioItem value="numeric" className="text-xs gap-2"><Hash size={12} /> Numeric</DropdownMenuRadioItem>
                           <DropdownMenuRadioItem value="az" className="text-xs gap-2"><ArrowDownAZ size={12} /> A → Z</DropdownMenuRadioItem>
                           <DropdownMenuRadioItem value="za" className="text-xs gap-2"><ArrowUpAZ size={12} /> Z → A</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="newest" className="text-xs gap-2"><CalendarDays size={12} /> Newest first</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="price_low" className="text-xs gap-2"><CreditCard size={12} /> Price: low to high</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="price_high" className="text-xs gap-2"><CreditCard size={12} /> Price: high to low</DropdownMenuRadioItem>
                         </DropdownMenuRadioGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
+                </div>
+
+                {/* Filters */}
+                <div className="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Filter courses">
+                  {[
+                    ...LEVELS.filter((l) => facets.levels[l] > 0).map((l) => ({
+                      id: `level-${l}`, label: l, count: facets.levels[l], active: filters.level === l,
+                      toggle: () => setFilters((f) => ({ ...f, level: f.level === l ? null : l })),
+                    })),
+                    ...(facets.live > 0 ? [{ id: "fmt-live", label: "Live", count: facets.live, active: filters.format === "live",
+                      toggle: () => setFilters((f) => ({ ...f, format: f.format === "live" ? null : "live" })) }] : []),
+                    ...(facets.selfPaced > 0 ? [{ id: "fmt-self", label: "Self-paced", count: facets.selfPaced, active: filters.format === "self-paced",
+                      toggle: () => setFilters((f) => ({ ...f, format: f.format === "self-paced" ? null : "self-paced" })) }] : []),
+                    ...(facets.free > 0 ? [{ id: "price-free", label: "Free", count: facets.free, active: filters.price === "free",
+                      toggle: () => setFilters((f) => ({ ...f, price: f.price === "free" ? null : "free" })) }] : []),
+                    ...(facets.paid > 0 ? [{ id: "price-paid", label: "Paid", count: facets.paid, active: filters.price === "paid",
+                      toggle: () => setFilters((f) => ({ ...f, price: f.price === "paid" ? null : "paid" })) }] : []),
+                  ].map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={chip.toggle}
+                      aria-pressed={chip.active}
+                      className={`px-3 py-1.5 text-xs font-medium border transition-all ${
+                        chip.active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-gray-100 text-gray-600 border-gray-200 hover:border-primary/40 hover:text-gray-900"
+                      }`}
+                    >
+                      {chip.label} <span className="opacity-60">({chip.count})</span>
+                    </button>
+                  ))}
+                  {hasActiveFilters(filters) && (
+                    <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="px-2 py-1.5 text-xs text-gray-500 underline hover:text-gray-900">
+                      Clear filters
+                    </button>
+                  )}
+                  <span className="ml-auto text-xs text-gray-500" aria-live="polite">
+                    {filteredCourses.length} course{filteredCourses.length !== 1 ? "s" : ""}
+                  </span>
                 </div>
 
                 {/* Folder heading (when inside a specific folder) */}
@@ -647,6 +699,8 @@ const Courses = () => {
                                 <p className="text-xs text-foreground/40 leading-relaxed mb-4 line-clamp-3 flex-1">{course.description}</p>
                                 <div className="flex items-center gap-4 text-xs text-foreground/35">
                                   <span className="flex items-center gap-1"><Clock size={12} /> {course.total_duration}</span>
+                                  {course.delivery_method && <span className="truncate">{course.delivery_method}</span>}
+                                  {course.reference && <span className="ml-auto font-mono text-[10px] tracking-wide">{course.reference}</span>}
                                 </div>
                                 <div className="flex flex-wrap gap-1 mt-3">
                                   {(course.tags || []).slice(0, 3).map((t: string) => (
@@ -656,7 +710,12 @@ const Courses = () => {
                               </div>
 
                               <div className="p-5 pt-0 flex items-center justify-between">
-                                <span className="text-xs font-medium text-gray-500">{course.category}</span>
+                                <span className="text-xs font-medium text-gray-700">
+                                  {Number(course.price) > 0 ? `£${Number(course.price).toLocaleString()}` : "Free"}
+                                  {course.price_ngn != null && Number(course.price_ngn) > 0 && (
+                                    <span className="ml-2 text-gray-500">₦{Number(course.price_ngn).toLocaleString()}</span>
+                                  )}
+                                </span>
                                 {isLocked && !enrolledIds.has(course.id) ? (
                                   (course as any).price > 0 ? (
                                     <Button size="sm" asChild className="bg-gradient-gold hover:opacity-90 text-xs gap-1.5 btn-shimmer">

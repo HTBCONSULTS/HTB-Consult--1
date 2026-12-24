@@ -19,7 +19,7 @@ type Overview = { days: Day[]; zoom_url: string; materials: CyberMaterial[]; lea
 
 const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const fileLabel = (name: string) => name.split(".").pop()?.toUpperCase() ?? "";
-const PATHWAY = "/courses?category=Cybersecurity%20Bootcamp";
+const PATHWAY = "/courses?category=Cybersecurity%20%26%20Information%20Security";
 
 const KEY = ["admin-cyber-course"];
 

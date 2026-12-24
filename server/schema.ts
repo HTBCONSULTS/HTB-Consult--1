@@ -312,8 +312,7 @@ export async function initSchema() {
         ('Agile, Product & Project Management'),
         ('Artificial Intelligence & Emerging Technologies'),
         ('Leadership & Professional Development'),
-        ('Process Improvement & Change Management'),
-        ('Cybersecurity Bootcamp')
+        ('Process Improvement & Change Management')
       ON CONFLICT (name) DO NOTHING;
     `);
     /* Remove old categories that no longer exist */
