@@ -18,6 +18,9 @@ export interface Course {
   published: boolean;
   is_locked: boolean;
   created_at: string;
+  reference?: string | null;
+  price_ngn?: number | null;
+  delivery_method?: string | null;
 }
 
 export interface Module {
