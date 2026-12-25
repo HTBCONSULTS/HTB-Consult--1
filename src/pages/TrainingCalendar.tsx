@@ -3,9 +3,15 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import Reveal from "@/components/Reveal";
 import { FOLDERS } from "@/lib/pathways";
+import CohortCard from "@/components/CohortCard";
+import { useCohorts } from "@/hooks/use-cohorts";
+import { programmeRegisterHref } from "@/lib/programmes";
 import "./LandingV2.css";
 
-const TrainingCalendar = () => (
+const TrainingCalendar = () => {
+  const { data: cohorts } = useCohorts();
+  const hasCohorts = (cohorts ?? []).length > 0;
+  return (
   <Layout>
     <div className="htb20-landing-page">
       <main>
@@ -28,6 +34,35 @@ const TrainingCalendar = () => (
           </div>
         </section>
 
+        {hasCohorts && (
+          <section className="py-16 lg:py-20" aria-labelledby="cohort-heading">
+            <div className="container mx-auto px-6 lg:px-12">
+              <span className="htb20-page-label">Scheduled cohorts</span>
+              <h2 id="cohort-heading" className="text-4xl font-normal text-[#142d4e] mt-3 mb-8">Upcoming and current training</h2>
+              <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {cohorts!.map((c) => (
+                  <CohortCard
+                    key={c.id}
+                    cohort={c}
+                    showCourse
+                    action={
+                      c.can_register ? (
+                        <Link
+                          to={Number(c.price) > 0 ? programmeRegisterHref(c.course_category) : `/course/${c.course_id}?cohort=${c.id}`}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
+                          style={{ background: "#c8a65a", color: "#10233c" }}
+                        >
+                          {Number(c.price) > 0 ? "Register" : "Join cohort"} <ArrowRight size={14} />
+                        </Link>
+                      ) : null
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="py-16 lg:py-24">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 items-start">
@@ -41,7 +76,7 @@ const TrainingCalendar = () => (
                 <div className="py-5 border-b" style={{ borderColor: "#dce2e8" }}><div className="flex gap-3"><Clock3 size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Learning format</strong><span className="text-sm text-[#596779]">Evening live sessions and guided independent learning.</span></div></div></div>
                 <div className="py-5"><div className="flex gap-3"><Mail size={18} style={{ color: "#82642c" }} /><div><strong className="block text-[#142d4e]">Stay informed</strong><span className="text-sm text-[#596779]">Register your interest to receive programme updates.</span></div></div></div>
                 <div className="mt-2 mb-5 border-t" style={{ borderColor: "#dce2e8" }}>
-                  <span className="htb20-page-label block mt-5">Planned programme catalogue · dates to be confirmed</span>
+                  <span className="htb20-page-label block mt-5">Planned programme catalogue · more dates to be confirmed</span>
                   {FOLDERS.map((p, i) => (
                     <Reveal key={p.key} index={i} className="py-4 border-b" style={{ borderColor: "#dce2e8" }}>
                       <strong className="block text-[#142d4e]">{p.label}</strong>
@@ -57,6 +92,7 @@ const TrainingCalendar = () => (
       </main>
     </div>
   </Layout>
-);
+  );
+};
 
 export default TrainingCalendar;

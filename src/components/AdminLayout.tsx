@@ -24,6 +24,7 @@ const adminGroups = [
     { icon: UserCog, label: "Users", path: "/admin/users" },
     { icon: Users, label: "Mentors", path: "/admin/mentors" },
     { icon: CalendarDays, label: "Enrollments", path: "/admin/enrollments" },
+    { icon: CalendarDays, label: "Cohorts", path: "/admin/cohorts" },
   ] },
   { title: "Business", links: [
     { icon: CreditCard, label: "Payments", path: "/admin/payments" },

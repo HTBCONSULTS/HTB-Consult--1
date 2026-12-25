@@ -7,6 +7,7 @@
  * ON CONFLICT DO NOTHING, and the confirmation notice is only written when the enrolment is new.
  */
 import { logger } from "./logger.js";
+import { claimCohortSeat } from "./cohortSeat.js";
 
 export interface Db {
   query(text: string, params?: unknown[]): Promise<{ rows: any[] }>;
@@ -91,11 +92,29 @@ export async function fulfilCheckoutSession(db: Db, session: CheckoutSessionLike
     );
   }
 
+  // A learner who chose a cohort gets a place in it if one is left. The payment has already been
+  // taken, so a full or cancelled cohort never blocks the enrolment: they get the course, no cohort
+  // seat, and an audit entry that tells staff to sort it out (move or refund).
+  let cohortId: string | null = null;
+  const requestedCohort = session.metadata?.cohort_id || null;
+  if (requestedCohort) {
+    const claim = await claimCohortSeat(db, requestedCohort, courseId);
+    if (claim === "ok") cohortId = requestedCohort;
+    else {
+      logger.warn("FULFIL: paid for a cohort that has no place", { session_id: session.id, cohort_id: requestedCohort, claim });
+      await db.query(
+        `INSERT INTO audit_logs (actor_id, actor_role, action, entity_type, entity_id, details)
+         VALUES ($1, 'system', 'cohort.seat_unavailable', 'cohort', $2, $3)`,
+        [userId, requestedCohort, JSON.stringify({ course_id: courseId, session_id: session.id, reason: claim })]
+      );
+    }
+  }
+
   const inserted = await db.query(
-    `INSERT INTO enrollments (user_id, course_id) VALUES ($1, $2)
+    `INSERT INTO enrollments (user_id, course_id, cohort_id) VALUES ($1, $2, $3)
      ON CONFLICT (user_id, course_id) DO NOTHING
      RETURNING id`,
-    [userId, courseId]
+    [userId, courseId, cohortId]
   );
 
   if (inserted.rows.length === 0) return { outcome: "already_enrolled", userId, courseId };
