@@ -277,6 +277,90 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_enrollments_waitlist ON enrollments(cohort_id, waitlisted_at) WHERE status = 'waitlisted';
     `,
   },
+  {
+    id: "009_payments_ledger",
+    description: "Discount codes, payment statuses, transactions ledger, invoices and receipts",
+    sql: `
+      INSERT INTO permissions (key, description) VALUES
+        ('payments.verify',  'Confirm bank transfers and record payments received'),
+        ('discounts.manage', 'Create and manage discount codes')
+      ON CONFLICT (key) DO NOTHING;
+      INSERT INTO role_permissions (role, permission_key) SELECT 'admin', key FROM permissions ON CONFLICT DO NOTHING;
+
+      CREATE TABLE IF NOT EXISTS discount_codes (
+        id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        code          TEXT NOT NULL,
+        discount_type TEXT NOT NULL CHECK (discount_type IN ('percent','fixed')),
+        value         NUMERIC NOT NULL CHECK (value > 0),
+        currency      TEXT,
+        course_id     UUID REFERENCES courses(id) ON DELETE CASCADE,
+        max_uses      INTEGER NOT NULL DEFAULT 0 CHECK (max_uses >= 0),
+        used_count    INTEGER NOT NULL DEFAULT 0,
+        valid_from    DATE,
+        valid_until   DATE,
+        active        BOOLEAN NOT NULL DEFAULT true,
+        note          TEXT NOT NULL DEFAULT '',
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_discount_code ON discount_codes (upper(code));
+
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (payment_status IN ('pending','partially_paid','paid','failed','refunded','waived'));
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS method TEXT NOT NULL DEFAULT 'card'
+        CHECK (method IN ('card','bank_transfer','manual','waived'));
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS list_amount NUMERIC;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS discount_amount NUMERIC NOT NULL DEFAULT 0;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS discount_code_id UUID REFERENCES discount_codes(id) ON DELETE SET NULL;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS discount_counted BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS amount_paid NUMERIC NOT NULL DEFAULT 0;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS amount_refunded NUMERIC NOT NULL DEFAULT 0;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS cohort_id UUID REFERENCES cohorts(id) ON DELETE SET NULL;
+      ALTER TABLE course_payments ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';
+      CREATE INDEX IF NOT EXISTS idx_course_payments_pstatus ON course_payments(payment_status);
+
+      CREATE TABLE IF NOT EXISTS payment_transactions (
+        id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        payment_id  UUID NOT NULL REFERENCES course_payments(id) ON DELETE CASCADE,
+        kind        TEXT NOT NULL CHECK (kind IN ('payment','refund')),
+        amount      NUMERIC NOT NULL CHECK (amount > 0),
+        method      TEXT NOT NULL,
+        reference   TEXT NOT NULL DEFAULT '',
+        note        TEXT NOT NULL DEFAULT '',
+        recorded_by UUID REFERENCES users(id) ON DELETE SET NULL,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_tx_reference ON payment_transactions (payment_id, kind, reference) WHERE reference <> '';
+
+      -- Existing successful card payments become ledger entries so balances and reports start correct.
+      UPDATE course_payments SET
+        payment_status = CASE status WHEN 'successful' THEN 'paid' WHEN 'failed' THEN 'failed' ELSE 'pending' END,
+        amount_paid    = CASE WHEN status = 'successful' THEN amount ELSE 0 END,
+        list_amount    = COALESCE(list_amount, amount),
+        discount_counted = true
+      WHERE list_amount IS NULL;
+      INSERT INTO payment_transactions (payment_id, kind, amount, method, reference, created_at)
+        SELECT id, 'payment', amount, 'card', tx_ref, created_at FROM course_payments
+        WHERE status = 'successful' AND amount > 0
+          AND NOT EXISTS (SELECT 1 FROM payment_transactions t WHERE t.payment_id = course_payments.id);
+
+      CREATE SEQUENCE IF NOT EXISTS invoice_number_seq;
+      CREATE SEQUENCE IF NOT EXISTS receipt_number_seq;
+      CREATE SEQUENCE IF NOT EXISTS credit_note_number_seq;
+      CREATE TABLE IF NOT EXISTS payment_documents (
+        id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        kind           TEXT NOT NULL CHECK (kind IN ('invoice','receipt','credit_note')),
+        number         TEXT NOT NULL UNIQUE,
+        payment_id     UUID NOT NULL REFERENCES course_payments(id) ON DELETE CASCADE,
+        transaction_id UUID REFERENCES payment_transactions(id) ON DELETE SET NULL,
+        user_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        data           JSONB NOT NULL,
+        issued_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_one_invoice ON payment_documents (payment_id) WHERE kind = 'invoice';
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_one_doc_per_tx ON payment_documents (transaction_id) WHERE transaction_id IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_payment_documents_user ON payment_documents(user_id);
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

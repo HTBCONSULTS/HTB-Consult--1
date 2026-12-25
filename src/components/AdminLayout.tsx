@@ -28,6 +28,7 @@ const adminGroups = [
   ] },
   { title: "Business", links: [
     { icon: CreditCard, label: "Payments", path: "/admin/payments" },
+    { icon: CreditCard, label: "Finance", path: "/admin/finance" },
     { icon: Newspaper, label: "Articles", path: "/admin/articles" },
   ] },
 ];

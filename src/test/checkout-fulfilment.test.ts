@@ -20,6 +20,9 @@ function fakeDb(opts: { payment?: Record<string, unknown> | null; price?: number
         if (state.payment && state.payment.status !== "successful") state.payment.status = "successful";
         return { rows: [] };
       }
+      // The ledger mirror is covered by the real-SQL payment tests; here it is treated as already recorded.
+      if (t.includes("FROM payment_transactions")) return { rows: [{ "?column?": 1 }] };
+      if (t.startsWith("WITH claimed")) return { rows: [] };
       if (t.startsWith("INSERT INTO course_payments")) { state.insertedPayments++; return { rows: [] }; }
       if (t.startsWith("INSERT INTO enrollments")) {
         const key = `${params[0]}:${params[1]}`;

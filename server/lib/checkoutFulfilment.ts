@@ -8,6 +8,7 @@
  */
 import { logger } from "./logger.js";
 import { claimCohortSeat } from "./cohortSeat.js";
+import { recordTransaction, countDiscountUse } from "./ledger.js";
 
 export interface Db {
   query(text: string, params?: unknown[]): Promise<{ rows: any[] }>;
@@ -82,6 +83,13 @@ export async function fulfilCheckoutSession(db: Db, session: CheckoutSessionLike
        WHERE id = $3 AND status <> 'successful'`,
       [paidAmount, paidCurrency, paymentId]
     );
+    // Mirror the card payment into the ledger so balances, receipts and refunds work for it too.
+    const known = await db.query(`SELECT 1 FROM payment_transactions WHERE payment_id = $1 AND kind = 'payment' AND reference = $2`, [paymentId, session.id]);
+    if (known.rows.length === 0) {
+      const rec = await recordTransaction(db, { paymentId, kind: "payment", amount: paidAmount, method: "card", reference: session.id });
+      if (!rec.ok) logger.error("FULFIL ledger entry failed", { session_id: session.id, reason: (rec as { message: string }).message });
+    }
+    await countDiscountUse(db, paymentId);
   } else {
     const reference = session.metadata?.reference || session.id;
     await db.query(

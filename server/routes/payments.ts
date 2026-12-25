@@ -6,117 +6,129 @@ import { logger } from "../lib/logger.js";
 import { fulfilCheckoutSession } from "../lib/checkoutFulfilment.js";
 import { parsePayLinkInput } from "../lib/payLink.js";
 import { withTransaction } from "../lib/tx.js";
-import { availability, REASON_TEXT } from "../lib/cohortRules.js";
-import { SEATS_TAKEN_SQL } from "../lib/cohortSeat.js";
+import { startOrder, confirmPayment, grantAccess } from "../lib/ledger.js";
+import { applyDiscount } from "../lib/paymentRules.js";
+import { failed } from "../lib/enrolmentOps.js";
 
 const router = Router();
 
-// ── Create Stripe Checkout Session ────────────────────────────────────────────
-router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, res) => {
-  const { course_id } = req.body;
-  const cohort_id: string | null = typeof req.body.cohort_id === "string" && req.body.cohort_id ? req.body.cohort_id : null;
-  const userId = req.user?.id;
-  logger.info("PAYMENT [1/5] checkout requested", { course_id, user_id: userId });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const httpFor = (code: string) => (code === "not_found" ? 404 : code === "invalid" ? 400 : 409);
+const optionalId = (v: unknown) => (typeof v === "string" && v ? v : null);
 
-  if (!course_id) {
-    logger.warn("PAYMENT error: missing course_id");
-    return res.status(400).json({ error: "course_id is required" });
-  }
-
+// ── Check a discount code against a course before checkout ────────────────────
+router.post("/discount/check", requireAuth, async (req: AuthRequest, res) => {
+  const { course_id, code } = req.body ?? {};
+  const currency = req.body?.currency === "NGN" ? "NGN" : "GBP";
+  if (!UUID.test(String(course_id)) || typeof code !== "string" || !code.trim()) return res.status(400).json({ error: "course_id and code are required" });
   try {
-    // ── Step 1: fetch course ────────────────────────────────────────────────
-    const courseRow = await pool.query(
-      `SELECT id, title, price, thumbnail_url FROM courses WHERE id = $1 AND published = true`,
-      [course_id]
+    const c = (await pool.query(`SELECT price, price_ngn FROM courses WHERE id = $1 AND published = true`, [course_id])).rows[0];
+    if (!c) return res.status(404).json({ error: "Course not found" });
+    const d = (await pool.query(`SELECT * FROM discount_codes WHERE upper(code) = upper($1)`, [code.trim()])).rows[0];
+    if (!d) return res.status(400).json({ error: "That discount code was not recognised." });
+    const price = Number(currency === "NGN" ? c.price_ngn : c.price);
+    const r = applyDiscount(d, { price, currency, courseId: course_id });
+    if (!r.ok) return res.status(400).json({ error: (r as { message: string }).message });
+    return res.json({ price, discount: r.discount, final: r.final, currency });
+  } catch {
+    return res.status(500).json({ error: "Could not check the code" });
+  }
+});
+
+// ── Create Stripe Checkout Session (GBP, card) ────────────────────────────────
+router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, res) => {
+  const { course_id } = req.body ?? {};
+  const cohort_id = optionalId(req.body?.cohort_id);
+  const userId = req.user!.id;
+  if (!UUID.test(String(course_id))) return res.status(400).json({ error: "course_id is required" });
+  let paymentId: string | null = null;
+  try {
+    const order = await withTransaction(pool, (db) =>
+      startOrder(db, { userId, courseId: course_id, cohortId: cohort_id, currency: "GBP", method: "card", discountCode: optionalId(req.body?.discount_code) })
     );
-    if (courseRow.rows.length === 0) {
-      logger.warn("PAYMENT error: course not found or unpublished", { course_id });
-      return res.status(404).json({ error: "Course not found" });
-    }
-    const course = courseRow.rows[0];
-    logger.info("PAYMENT [2/5] course found", { course_id, title: course.title, price: course.price });
+    if (failed(order)) return res.status(httpFor(order.code)).json({ error: order.message });
+    paymentId = order.paymentId;
+    // A fully discounted order is already settled and needs no card payment.
+    if (order.settled) return res.json({ settled: true, url: `/payment/success?free=1&course_id=${course_id}` });
 
-    // ── Step 2: check existing enrollment ──────────────────────────────────
-    const enrolled = await pool.query(
-      `SELECT id FROM enrollments WHERE user_id = $1 AND course_id = $2 AND status IN ('active','pending')`,
-      [userId, course_id]
-    );
-    if (enrolled.rows.length > 0) {
-      logger.warn("PAYMENT error: user already enrolled", { course_id, user_id: userId });
-      return res.status(400).json({ error: "You are already enrolled in this course" });
-    }
-
-    // ── Step 2b: a chosen cohort must belong to the course and have room ───
-    if (cohort_id) {
-      const { rows: ch } = await pool.query(
-        `SELECT ch.*, ${SEATS_TAKEN_SQL} AS seats_taken FROM cohorts ch
-         WHERE ch.id = $1 AND ch.course_id = $2 AND ch.is_published = true`,
-        [cohort_id, course_id]
-      );
-      if (!ch[0]) return res.status(404).json({ error: "Cohort not found for this course" });
-      const a = availability(ch[0], ch[0].seats_taken);
-      if (!a.canRegister) return res.status(409).json({ error: REASON_TEXT[a.reason] });
-    }
-
-    // ── Step 3: init Stripe ─────────────────────────────────────────────────
-    logger.info("PAYMENT [3/5] initialising Stripe client");
+    const course = (await pool.query(`SELECT title, thumbnail_url FROM courses WHERE id = $1`, [course_id])).rows[0];
     const stripe = await getUncachableStripeClient();
-
-    const amountPence = Math.round(Number(course.price) * 100);
-    const origin = process.env.FRONTEND_URL ||
-      `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}` ||
-      "http://localhost:5000";
-    const reference = `HTB-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-
-    logger.info("PAYMENT [4/5] creating Stripe checkout session", {
-      amount_pence: amountPence,
-      currency: "gbp",
-      reference,
-      success_url: `${origin}/payment/success`,
-      cancel_url: `${origin}/course/${course_id}`,
-    });
-
-    // ── Step 4: create Stripe session ──────────────────────────────────────
+    const origin = process.env.FRONTEND_URL || `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}` || "http://localhost:5000";
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
-      line_items: [
-        {
-          price_data: {
-            currency: "gbp",
-            unit_amount: amountPence,
-            product_data: {
-              name: course.title,
-              images: course.thumbnail_url ? [course.thumbnail_url] : [],
-              metadata: { course_id },
-            },
-          },
-          quantity: 1,
+      line_items: [{
+        price_data: {
+          currency: "gbp",
+          unit_amount: Math.round(order.amountDue * 100),
+          product_data: { name: course.title, images: course.thumbnail_url ? [course.thumbnail_url] : [], metadata: { course_id } },
         },
-      ],
-      metadata: { course_id, user_id: userId!, reference, ...(cohort_id ? { cohort_id } : {}) },
+        quantity: 1,
+      }],
+      metadata: { course_id, user_id: userId, reference: order.reference, ...(cohort_id ? { cohort_id } : {}) },
       success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/course/${course_id}?payment=cancelled`,
     });
-    logger.info("PAYMENT [5/5] Stripe session created — redirecting user", { session_id: session.id });
-
-    // ── Step 5: record pending payment ─────────────────────────────────────
-    await pool.query(
-      `INSERT INTO course_payments (user_id, course_id, amount, currency, tx_ref, status, gateway_transaction_id)
-       VALUES ($1, $2, $3, 'GBP', $4, 'pending', $5)`,
-      [userId, course_id, course.price, reference, session.id]
-    );
-
+    await pool.query(`UPDATE course_payments SET gateway_transaction_id = $2 WHERE id = $1`, [paymentId, session.id]);
     return res.json({ url: session.url, session_id: session.id });
   } catch (err: any) {
-    logger.error("PAYMENT ERROR in create-checkout-session", {
-      message: err.message,
-      type: err.type,           // Stripe error type e.g. StripeAuthenticationError
-      code: err.code,           // Stripe error code e.g. api_key_invalid
-      statusCode: err.statusCode,
-      stack: err.stack?.split("\n").slice(0, 4).join(" | "),
-    });
+    logger.error("PAYMENT ERROR in create-checkout-session", { message: err.message, type: err.type, code: err.code, statusCode: err.statusCode });
+    if (paymentId) await pool.query(`UPDATE course_payments SET payment_status = 'failed', status = 'failed', note = 'Checkout could not be started' WHERE id = $1 AND payment_status = 'pending'`, [paymentId]).catch(() => undefined);
     return res.status(500).json({ error: err.message || "Failed to create checkout session" });
+  }
+});
+
+// ── Bank transfer: create the order and invoice, hold the place ───────────────
+router.post("/bank-transfer/start", requireAuth, async (req: AuthRequest, res) => {
+  const { course_id } = req.body ?? {};
+  const currency = req.body?.currency === "NGN" ? "NGN" : "GBP";
+  if (!UUID.test(String(course_id))) return res.status(400).json({ error: "course_id is required" });
+  try {
+    const order = await withTransaction(pool, (db) =>
+      startOrder(db, { userId: req.user!.id, courseId: course_id, cohortId: optionalId(req.body?.cohort_id), currency, method: "bank_transfer", discountCode: optionalId(req.body?.discount_code) })
+    );
+    if (failed(order)) return res.status(httpFor(order.code)).json({ error: order.message });
+    return res.status(201).json({
+      payment_id: order.paymentId, reference: order.reference, amount_due: order.amountDue, currency: order.currency,
+      discount: order.discount, invoice_number: order.invoice, settled: order.settled,
+      bank: {
+        bank_name: process.env.BANK_NAME || "", account_name: process.env.BANK_ACCOUNT_NAME || "",
+        account_number: process.env.BANK_ACCOUNT_NUMBER || "", instructions: process.env.BANK_INSTRUCTIONS || "Use your payment reference as the transfer narration.",
+      },
+    });
+  } catch (err: any) {
+    logger.error("Bank transfer start failed", { message: err.message });
+    return res.status(500).json({ error: "Could not start the bank transfer" });
+  }
+});
+
+// ── Learner: own payments and documents ───────────────────────────────────────
+router.get("/mine", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT p.id, p.tx_ref, p.amount, p.currency, p.payment_status, p.method, p.amount_paid, p.amount_refunded,
+              GREATEST(p.amount - p.amount_paid, 0) AS balance, p.created_at, c.title AS course_title,
+              COALESCE((SELECT json_agg(json_build_object('id', d.id, 'kind', d.kind, 'number', d.number, 'issued_at', d.issued_at) ORDER BY d.issued_at)
+                        FROM payment_documents d WHERE d.payment_id = p.id), '[]'::json) AS documents
+       FROM course_payments p JOIN courses c ON c.id = p.course_id WHERE p.user_id = $1 ORDER BY p.created_at DESC`,
+      [req.user!.id]
+    );
+    return res.json(rows);
+  } catch {
+    return res.status(500).json({ error: "Failed to fetch your payments" });
+  }
+});
+
+router.get("/documents/:id", requireAuth, async (req: AuthRequest, res) => {
+  const docId = String(req.params.id);
+  if (!UUID.test(docId)) return res.status(404).json({ error: "Document not found" });
+  try {
+    const { rows } = await pool.query(`SELECT id, kind, number, user_id, data, issued_at FROM payment_documents WHERE id = $1`, [docId]);
+    const d = rows[0];
+    if (!d || (d.user_id !== req.user!.id && req.user!.role !== "admin")) return res.status(404).json({ error: "Document not found" });
+    return res.json({ id: d.id, kind: d.kind, number: d.number, issued_at: d.issued_at, ...d.data });
+  } catch {
+    return res.status(500).json({ error: "Failed to fetch the document" });
   }
 });
 
@@ -258,37 +270,18 @@ router.get("/admin", requireAdmin, async (_req, res) => {
 
 // ── Admin: manually confirm enrollment ────────────────────────────────────────
 router.post("/admin/manual-enroll", requireAdmin, async (req: AuthRequest, res) => {
-  const { payment_id } = req.body;
-  if (!payment_id) return res.status(400).json({ error: "payment_id required" });
+  const { payment_id } = req.body ?? {};
+  if (!UUID.test(String(payment_id))) return res.status(400).json({ error: "payment_id required" });
   try {
-    const payRow = await pool.query(
-      `UPDATE course_payments SET status = 'successful', updated_at = now()
-       WHERE id = $1 RETURNING *`,
-      [payment_id]
-    );
-    if (payRow.rows.length === 0) return res.status(404).json({ error: "Payment not found" });
-    const p = payRow.rows[0];
-
-    await pool.query(
-      `INSERT INTO enrollments (user_id, course_id)
-       VALUES ($1, $2)
-       ON CONFLICT (user_id, course_id) DO UPDATE SET status = 'active', status_changed_at = now(), updated_at = now()`,
-      [p.user_id, p.course_id]
-    );
-
-    const courseRow = await pool.query(`SELECT title FROM courses WHERE id = $1`, [p.course_id]);
-    const courseTitle = courseRow.rows[0]?.title || "the course";
-    await pool.query(
-      `INSERT INTO user_notifications (user_id, type, title, body, link)
-       VALUES ($1, 'success', $2, $3, $4)`,
-      [
-        p.user_id,
-        "✅ Enrollment Confirmed by Admin",
-        `Your enrollment in "${courseTitle}" has been confirmed by our team. You can now access the course.`,
-        `/course/${p.course_id}`,
-      ]
-    );
-
+    // Kept for older admin screens: records the outstanding balance as received and enrols the learner.
+    const result = await withTransaction(pool, async (db) => {
+      const p = (await db.query(`SELECT amount, amount_paid FROM course_payments WHERE id = $1`, [payment_id])).rows[0];
+      if (!p) return { ok: false as const, code: "not_found" as const, message: "Payment not found" };
+      const owed = Math.round((Number(p.amount) - Number(p.amount_paid)) * 100) / 100;
+      if (owed <= 0) { await grantAccess(db, payment_id); return { ok: true as const }; }
+      return confirmPayment(db, { paymentId: payment_id, amount: owed, method: "manual", reference: `MANUAL-${Date.now()}`, actor: req.user });
+    });
+    if (failed(result)) return res.status(httpFor(result.code)).json({ error: result.message });
     return res.json({ success: true });
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Manual enroll failed" });
