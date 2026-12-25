@@ -263,6 +263,20 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_enrollments_cohort ON enrollments(cohort_id);
     `,
   },
+  {
+    id: "008_enrolment_operations",
+    description: "Enrolment types, status note and waiting-list ordering",
+    sql: `
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS enrol_type TEXT NOT NULL DEFAULT 'standard'
+        CHECK (enrol_type IN ('standard','complimentary','sponsored','manual'));
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS sponsor_name TEXT NOT NULL DEFAULT '';
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS status_note TEXT NOT NULL DEFAULT '';
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS status_changed_at TIMESTAMPTZ NOT NULL DEFAULT now();
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+      ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS waitlisted_at TIMESTAMPTZ;
+      CREATE INDEX IF NOT EXISTS idx_enrollments_waitlist ON enrollments(cohort_id, waitlisted_at) WHERE status = 'waitlisted';
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

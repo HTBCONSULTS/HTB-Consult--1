@@ -38,7 +38,7 @@ router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, re
 
     // ── Step 2: check existing enrollment ──────────────────────────────────
     const enrolled = await pool.query(
-      `SELECT id FROM enrollments WHERE user_id = $1 AND course_id = $2`,
+      `SELECT id FROM enrollments WHERE user_id = $1 AND course_id = $2 AND status IN ('active','pending')`,
       [userId, course_id]
     );
     if (enrolled.rows.length > 0) {
@@ -272,7 +272,7 @@ router.post("/admin/manual-enroll", requireAdmin, async (req: AuthRequest, res) 
     await pool.query(
       `INSERT INTO enrollments (user_id, course_id)
        VALUES ($1, $2)
-       ON CONFLICT (user_id, course_id) DO NOTHING`,
+       ON CONFLICT (user_id, course_id) DO UPDATE SET status = 'active', status_changed_at = now(), updated_at = now()`,
       [p.user_id, p.course_id]
     );
 

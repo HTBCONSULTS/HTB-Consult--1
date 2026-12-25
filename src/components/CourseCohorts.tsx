@@ -41,6 +41,24 @@ const CourseCohorts = ({ courseId, price, category }: { courseId: string; price:
     }
   };
 
+  const waitlist = async (cohortId: string) => {
+    if (!user) {
+      rememberNextPath(`/course/${courseId}`);
+      navigate("/auth?tab=signup");
+      return;
+    }
+    setBusy(cohortId);
+    try {
+      const r = await api.post<{ position: number }>(`/api/cohorts/${cohortId}/waitlist`, {});
+      toast({ title: "You're on the waiting list", description: `Your position is ${r.position}. We will notify you if a place opens.` });
+      await queryClient.invalidateQueries({ queryKey: ["cohorts"] });
+    } catch (e) {
+      toast({ title: "Could not join the waiting list", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <section aria-labelledby="course-cohorts-heading">
       <h2 id="course-cohorts-heading" className="text-lg font-serif font-bold text-foreground mb-3">Upcoming cohorts</h2>
@@ -58,6 +76,10 @@ const CourseCohorts = ({ courseId, price, category }: { courseId: string; price:
                     {busy === c.id ? "Registering…" : "Join this cohort"}
                   </Button>
                 )
+              ) : c.effective_status === "full" ? (
+                <Button size="sm" variant="outline" disabled={busy === c.id} onClick={() => waitlist(c.id)}>
+                  {busy === c.id ? "Joining…" : "Join the waiting list"}
+                </Button>
               ) : null
             }
           />

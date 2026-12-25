@@ -115,7 +115,7 @@ router.get("/materials/:id/download", requireAuth, async (req: AuthRequest, res)
     if (req.user!.role !== "admin") {
       const allowed = m.audience === "learner" && m.day >= 1 && (await pool.query(
         `SELECT 1 FROM enrollments e JOIN cyber_day_courses d ON d.course_id = e.course_id
-         WHERE e.user_id = $1 AND d.day = $2`, [req.user!.id, m.day])).rows.length > 0;
+         WHERE e.user_id = $1 AND d.day = $2 AND e.status = 'active'`, [req.user!.id, m.day])).rows.length > 0;
       // Same answer as a missing file, so locked material cannot be probed.
       if (!allowed) return res.status(404).json({ error: "Not found" });
     }

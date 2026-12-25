@@ -10,7 +10,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
       `SELECT e.*, row_to_json(c) AS courses
        FROM enrollments e
        JOIN courses c ON c.id = e.course_id
-       WHERE e.user_id = $1
+       WHERE e.user_id = $1 AND e.status = 'active'
        ORDER BY e.enrolled_at DESC`,
       [req.user!.id]
     );

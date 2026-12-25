@@ -31,6 +31,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import uploadRoutes from "./routes/upload.js";
 import paymentsRoutes from "./routes/payments.js";
 import cybersecurityRoutes from "./routes/cybersecurity.js";
+import enrolmentOpsRoutes from "./routes/enrolmentOps.js";
 import { publicRouter as cohortRoutes, adminRouter as adminCohortRoutes } from "./routes/cohorts.js";
 import cyberCourseRoutes, { ensureTables as ensureCyberTables } from "./routes/cyberCourse.js";
 import contactRoutes from "./routes/contact.js";
@@ -243,6 +244,7 @@ app.use("/api/payments", paymentsRoutes);
 app.use("/api/cybersecurity", cybersecurityRoutes);
 app.use("/api/cohorts", cohortRoutes);
 app.use("/api/admin/cohorts", adminCohortRoutes);
+app.use("/api/admin/enrolments", enrolmentOpsRoutes);
 app.use("/api/cyber-course", cyberCourseRoutes);
 app.use("/api/contact", contactRoutes);
 
