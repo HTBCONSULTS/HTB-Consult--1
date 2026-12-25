@@ -17,7 +17,7 @@ import { Cohort, formatDate, spacesText, STATUS_LABEL } from "@/hooks/use-cohort
 
 interface CourseOption { id: string; title: string }
 interface Tutor { id: string; full_name: string; email: string }
-interface Learner { enrollment_id: string; full_name: string; email: string; status: string; enrolled_at?: string }
+interface Learner { enrollment_id: string; enrol_type: string; sponsor_name: string; full_name: string; email: string; status: string; enrolled_at?: string }
 
 const EMPTY = {
   course_id: "", name: "", start_date: "", end_date: "", registration_opens: "", registration_closes: "",
@@ -45,6 +45,30 @@ export default function AdminCohorts() {
     enabled: !!viewing,
     queryFn: () => api.get<Learner[]>(`/api/admin/cohorts/${viewing!.id}/learners`),
   });
+
+  const [enrol, setEnrol] = useState({ email: "", enrol_type: "manual", sponsor_name: "", force: false });
+  const [moveTo, setMoveTo] = useState<Record<string, string>>({});
+  const refreshLearners = () => {
+    qc.invalidateQueries({ queryKey: ["admin-cohort-learners"] });
+    qc.invalidateQueries({ queryKey: ["admin-cohorts"] });
+    qc.invalidateQueries({ queryKey: ["cohorts"] });
+  };
+  const enrolMut = useMutation({
+    mutationFn: () => api.post("/api/admin/enrolments", { ...enrol, course_id: viewing!.course_id, cohort_id: viewing!.id }),
+    onSuccess: () => { toast({ title: "Learner enrolled" }); setEnrol({ email: "", enrol_type: "manual", sponsor_name: "", force: false }); refreshLearners(); },
+    onError: (e: Error) => toast({ title: "Could not enrol", description: e.message, variant: "destructive" }),
+  });
+  const statusMut = useMutation({
+    mutationFn: (v: { id: string; action: string }) => api.post<{ promoted: number }>(`/api/admin/enrolments/${v.id}/status`, { action: v.action }),
+    onSuccess: (r) => { toast({ title: "Enrolment updated", description: r.promoted ? `${r.promoted} learner(s) moved up from the waiting list.` : undefined }); refreshLearners(); },
+    onError: (e: Error) => toast({ title: "Could not update", description: e.message, variant: "destructive" }),
+  });
+  const transferMut = useMutation({
+    mutationFn: (v: { id: string; cohort_id: string }) => api.post(`/api/admin/enrolments/${v.id}/transfer`, { cohort_id: v.cohort_id }),
+    onSuccess: () => { toast({ title: "Learner moved" }); refreshLearners(); },
+    onError: (e: Error) => toast({ title: "Could not move learner", description: e.message, variant: "destructive" }),
+  });
+  const siblings = (cohorts.data ?? []).filter((c) => viewing && c.course_id === viewing.course_id && c.id !== viewing.id && c.status !== "cancelled" && c.status !== "completed");
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -191,14 +215,52 @@ export default function AdminCohorts() {
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
         <DialogContent className="max-w-xl max-h-[80vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Learners in {viewing?.name}</DialogTitle></DialogHeader>
+          <div className="rounded-md border p-3 space-y-2">
+            <p className="text-sm font-medium">Enrol a learner</p>
+            <div className="grid sm:grid-cols-2 gap-2">
+              <Input placeholder="Learner email" value={enrol.email} onChange={(e) => setEnrol({ ...enrol, email: e.target.value })} />
+              <Select value={enrol.enrol_type} onValueChange={(v) => setEnrol({ ...enrol, enrol_type: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="manual">Manual</SelectItem>
+                  <SelectItem value="complimentary">Complimentary</SelectItem>
+                  <SelectItem value="sponsored">Sponsored</SelectItem>
+                </SelectContent>
+              </Select>
+              {enrol.enrol_type === "sponsored" && <Input placeholder="Sponsor name" value={enrol.sponsor_name} onChange={(e) => setEnrol({ ...enrol, sponsor_name: e.target.value })} />}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Switch checked={enrol.force} onCheckedChange={(v) => setEnrol({ ...enrol, force: v })} /> Allow over capacity
+              </label>
+              <Button size="sm" disabled={!enrol.email || enrolMut.isPending} onClick={() => enrolMut.mutate()}>Enrol</Button>
+            </div>
+          </div>
           {learners.isLoading ? <Skeleton className="h-24 w-full" /> : (learners.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">No learners in this cohort yet.</p>
           ) : (
             <ul className="divide-y">
-              {learners.data!.map((l) => (
-                <li key={l.enrollment_id} className="py-2 flex justify-between gap-2 text-sm">
-                  <span>{l.full_name}<span className="block text-xs text-muted-foreground">{l.email}</span></span>
-                  <Badge variant="outline">{l.status}</Badge>
+              {learners.data!.map((l, i) => (
+                <li key={l.enrollment_id} className="py-2 space-y-2 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <span>{l.full_name}<span className="block text-xs text-muted-foreground">{l.email}{l.enrol_type !== "standard" ? ` · ${l.enrol_type}${l.sponsor_name ? ` (${l.sponsor_name})` : ""}` : ""}</span></span>
+                    <Badge variant="outline">{l.status === "waitlisted" ? `waiting list #${(learners.data!.filter((x, j) => j <= i && x.status === "waitlisted").length)}` : l.status}</Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["active", "pending"].includes(l.status) && <Button size="sm" variant="outline" onClick={() => statusMut.mutate({ id: l.enrollment_id, action: "defer" })}>Defer</Button>}
+                    {["active", "pending", "waitlisted", "deferred"].includes(l.status) && <Button size="sm" variant="outline" onClick={() => { if (confirm(`Cancel ${l.full_name}'s enrolment?`)) statusMut.mutate({ id: l.enrollment_id, action: "cancel" }); }}>Cancel</Button>}
+                    {["active", "pending"].includes(l.status) && <Button size="sm" variant="outline" onClick={() => statusMut.mutate({ id: l.enrollment_id, action: "withdraw" })}>Withdrawn</Button>}
+                    {["cancelled", "deferred"].includes(l.status) && <Button size="sm" variant="outline" onClick={() => statusMut.mutate({ id: l.enrollment_id, action: "reactivate" })}>Reactivate</Button>}
+                    {["active", "pending", "deferred"].includes(l.status) && siblings.length > 0 && (
+                      <span className="flex gap-1.5">
+                        <Select value={moveTo[l.enrollment_id] ?? ""} onValueChange={(v) => setMoveTo({ ...moveTo, [l.enrollment_id]: v })}>
+                          <SelectTrigger className="h-8 w-44"><SelectValue placeholder="Move to…" /></SelectTrigger>
+                          <SelectContent>{siblings.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                        </Select>
+                        <Button size="sm" variant="outline" disabled={!moveTo[l.enrollment_id]} onClick={() => transferMut.mutate({ id: l.enrollment_id, cohort_id: moveTo[l.enrollment_id] })}>Move</Button>
+                      </span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

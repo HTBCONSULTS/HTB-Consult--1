@@ -98,7 +98,7 @@ export async function fulfilCheckoutSession(db: Db, session: CheckoutSessionLike
   let cohortId: string | null = null;
   const requestedCohort = session.metadata?.cohort_id || null;
   if (requestedCohort) {
-    const claim = await claimCohortSeat(db, requestedCohort, courseId);
+    const claim = await claimCohortSeat(db, requestedCohort, courseId, userId);
     if (claim === "ok") cohortId = requestedCohort;
     else {
       logger.warn("FULFIL: paid for a cohort that has no place", { session_id: session.id, cohort_id: requestedCohort, claim });
@@ -112,7 +112,10 @@ export async function fulfilCheckoutSession(db: Db, session: CheckoutSessionLike
 
   const inserted = await db.query(
     `INSERT INTO enrollments (user_id, course_id, cohort_id) VALUES ($1, $2, $3)
-     ON CONFLICT (user_id, course_id) DO NOTHING
+     ON CONFLICT (user_id, course_id) DO UPDATE
+       SET status = 'active', cohort_id = COALESCE(EXCLUDED.cohort_id, enrollments.cohort_id),
+           status_changed_at = now(), updated_at = now()
+       WHERE enrollments.status IN ('pending','waitlisted','deferred','cancelled','transferred')
      RETURNING id`,
     [userId, courseId, cohortId]
   );

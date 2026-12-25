@@ -36,10 +36,19 @@ export type SeatClaim = "ok" | "full" | "invalid";
  * Used after a payment has already been taken: only capacity and cancellation matter, because the
  * registration window may have closed while the learner was paying.
  */
-export async function claimCohortSeat(db: Db, cohortId: string, courseId: string): Promise<SeatClaim> {
+export async function claimCohortSeat(db: Db, cohortId: string, courseId: string, userId?: string): Promise<SeatClaim> {
   const cohort = await lockCohort(db, cohortId);
   if (!cohort || cohort.course_id !== courseId || cohort.status === "cancelled" || cohort.status === "completed") return "invalid";
-  if (cohort.capacity > 0 && cohort.taken >= cohort.capacity) return "full";
+  let taken = cohort.taken;
+  if (userId) {
+    // A place already held for this learner (for example after a waiting-list promotion) does not count against them.
+    const own = await db.query(
+      `SELECT 1 FROM enrollments WHERE user_id = $1 AND cohort_id = $2 AND status IN (${HOLDING})`,
+      [userId, cohortId]
+    );
+    if (own.rows.length) taken -= 1;
+  }
+  if (cohort.capacity > 0 && taken >= cohort.capacity) return "full";
   return "ok";
 }
 

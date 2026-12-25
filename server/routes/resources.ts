@@ -13,7 +13,7 @@ router.get("/course/:courseId", requireAuth, async (req: AuthRequest, res) => {
   try {
     if (req.user?.role !== "admin") {
       const { rows: enrollmentRows } = await pool.query(
-        "SELECT 1 FROM enrollments WHERE user_id = $1 AND course_id = $2 LIMIT 1",
+        "SELECT 1 FROM enrollments WHERE user_id = $1 AND course_id = $2 AND status = 'active' LIMIT 1",
         [req.user!.id, req.params.courseId]
       );
       if (enrollmentRows.length === 0) return res.status(404).json({ error: "Course resources not found" });

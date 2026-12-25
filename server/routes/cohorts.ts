@@ -6,6 +6,7 @@ import { recordAudit } from "../lib/audit.js";
 import { availability, REASON_TEXT } from "../lib/cohortRules.js";
 import { SEATS_TAKEN_SQL, enrolLearnerInCohort } from "../lib/cohortSeat.js";
 import { parseCohortInput } from "../lib/cohortInput.js";
+import { failed, waitlistPosition, joinWaitlist } from "../lib/enrolmentOps.js";
 import { withTransaction } from "../lib/tx.js";
 import { logger } from "../lib/logger.js";
 
@@ -56,14 +57,35 @@ publicRouter.get("/", async (req, res) => {
 publicRouter.get("/mine", requireAuth, async (req: AuthRequest, res) => {
   try {
     const { rows } = await pool.query(
-      `${COHORT_SELECT} JOIN enrollments en ON en.cohort_id = ch.id
-       WHERE en.user_id = $1 AND en.status IN ('pending','active')
+      `${COHORT_SELECT.replace("SELECT ch.*,", "SELECT ch.*, en.status AS enrolment_status,")} JOIN enrollments en ON en.cohort_id = ch.id
+       WHERE en.user_id = $1 AND en.status IN ('pending','active','waitlisted','deferred')
        ORDER BY ch.start_date NULLS LAST`,
       [req.user!.id]
     );
-    return res.json(rows.map((r) => present(r, { withLink: true })));
+    const out = [];
+    for (const r of rows) {
+      const item: Record<string, unknown> = present(r, { withLink: r.enrolment_status === "active" });
+      item.enrolment_status = r.enrolment_status;
+      if (r.enrolment_status === "waitlisted") item.waitlist_position = await waitlistPosition(pool, req.user!.id, r.id);
+      out.push(item);
+    }
+    return res.json(out);
   } catch {
     return res.status(500).json({ error: "Failed to fetch your cohorts" });
+  }
+});
+
+// A learner joins the waiting list of a full cohort; places are offered oldest first when one frees up.
+publicRouter.post("/:id/waitlist", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const { rows } = await pool.query(`SELECT course_id FROM cohorts WHERE id = $1 AND is_published = true`, [String(req.params.id)]);
+    if (!rows[0]) return res.status(404).json({ error: "Cohort not found" });
+    const result = await withTransaction(pool, (db) => joinWaitlist(db, { userId: req.user!.id, courseId: rows[0].course_id, cohortId: String(req.params.id) }));
+    if (failed(result)) return res.status(result.code === "not_found" ? 404 : 409).json({ error: result.message });
+    return res.json({ success: true, position: result.position });
+  } catch (err) {
+    logger.error("Waitlist join failed", { error: (err as Error).message });
+    return res.status(500).json({ error: "Could not join the waiting list" });
   }
 });
 
@@ -131,9 +153,9 @@ adminRouter.get("/tutors", manage, async (_req, res) => {
 adminRouter.get("/:id/learners", manage, async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT e.id AS enrollment_id, e.status, e.completion_status, e.enrolled_at, u.id AS user_id, u.full_name, u.email
+      `SELECT e.id AS enrollment_id, e.status, e.enrol_type, e.sponsor_name, e.completion_status, e.enrolled_at, e.waitlisted_at, u.id AS user_id, u.full_name, u.email
        FROM enrollments e JOIN users u ON u.id = e.user_id
-       WHERE e.cohort_id = $1 ORDER BY e.enrolled_at`,
+       WHERE e.cohort_id = $1 ORDER BY (e.status = 'waitlisted'), e.waitlisted_at NULLS LAST, e.enrolled_at`,
       [req.params.id]
     );
     return res.json(rows);
