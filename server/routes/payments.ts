@@ -35,16 +35,25 @@ router.post("/discount/check", requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
-// ── Create Stripe Checkout Session (GBP, card) ────────────────────────────────
+// All payments go through Stripe. Naira checkout (Stripe's Naira card and bank transfer) is opt-in because
+// Stripe has to enable it for the account first. Manual bank transfer is off unless explicitly enabled.
+const ngnEnabled = () => process.env.STRIPE_NGN_ENABLED === "true";
+const manualBankEnabled = () => process.env.ENABLE_MANUAL_BANK_TRANSFER === "true";
+
+router.get("/options", (_req, res) => res.json({ ngn: ngnEnabled(), bank_transfer: manualBankEnabled() }));
+
+// ── Create Stripe Checkout Session (card in GBP, or Naira when enabled) ───────
 router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, res) => {
   const { course_id } = req.body ?? {};
   const cohort_id = optionalId(req.body?.cohort_id);
   const userId = req.user!.id;
+  const currency: "GBP" | "NGN" = req.body?.currency === "NGN" ? "NGN" : "GBP";
   if (!UUID.test(String(course_id))) return res.status(400).json({ error: "course_id is required" });
+  if (currency === "NGN" && !ngnEnabled()) return res.status(400).json({ error: "Payment in Naira is not available yet. Please pay in pounds by card." });
   let paymentId: string | null = null;
   try {
     const order = await withTransaction(pool, (db) =>
-      startOrder(db, { userId, courseId: course_id, cohortId: cohort_id, currency: "GBP", method: "card", discountCode: optionalId(req.body?.discount_code) })
+      startOrder(db, { userId, courseId: course_id, cohortId: cohort_id, currency, method: "card", discountCode: optionalId(req.body?.discount_code) })
     );
     if (failed(order)) return res.status(httpFor(order.code)).json({ error: order.message });
     paymentId = order.paymentId;
@@ -52,14 +61,15 @@ router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, re
     if (order.settled) return res.json({ settled: true, url: `/payment/success?free=1&course_id=${course_id}` });
 
     const course = (await pool.query(`SELECT title, thumbnail_url FROM courses WHERE id = $1`, [course_id])).rows[0];
+    if (currency === "NGN" && order.amountDue < 500) throw Object.assign(new Error("Stripe's minimum for Naira payments is ₦500."), {});
     const stripe = await getUncachableStripeClient();
     const origin = process.env.FRONTEND_URL || `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}` || "http://localhost:5000";
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
+      payment_method_types: (currency === "NGN" ? ["ng_card", "ng_bank_transfer"] : ["card"]) as any, // Naira types are newer than the installed Stripe typings
       mode: "payment",
       line_items: [{
         price_data: {
-          currency: "gbp",
+          currency: currency.toLowerCase(),
           unit_amount: Math.round(order.amountDue * 100),
           product_data: { name: course.title, images: course.thumbnail_url ? [course.thumbnail_url] : [], metadata: { course_id } },
         },
@@ -80,6 +90,7 @@ router.post("/create-checkout-session", requireAuth, async (req: AuthRequest, re
 
 // ── Bank transfer: create the order and invoice, hold the place ───────────────
 router.post("/bank-transfer/start", requireAuth, async (req: AuthRequest, res) => {
+  if (!manualBankEnabled()) return res.status(403).json({ error: "Payments are taken through Stripe. Please use the card checkout." });
   const { course_id } = req.body ?? {};
   const currency = req.body?.currency === "NGN" ? "NGN" : "GBP";
   if (!UUID.test(String(course_id))) return res.status(400).json({ error: "course_id is required" });
