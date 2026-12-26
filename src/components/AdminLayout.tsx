@@ -1,15 +1,16 @@
-import { ReactNode, useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ReactNode, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, FolderOpen,
-  ChevronLeft, Shield, UserCog, CalendarDays, Menu, X, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck, Mail
+  ChevronLeft, Shield, UserCog, CalendarDays, Sun, Moon, LogOut, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck, Mail
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/use-admin";
-import { useIsMobile } from "@/hooks/use-mobile";
+import PortalShell, { PortalNavGroup } from "@/components/portal/PortalShell";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const adminGroups = [
-  { title: null, links: [{ icon: LayoutDashboard, label: "Overview", path: "/admin" }] },
+  { title: "Admin", links: [{ icon: LayoutDashboard, label: "Overview", path: "/admin", exact: true }] },
   { title: "Learning", links: [
     { icon: FolderOpen, label: "Categories", path: "/admin/categories" },
     { icon: BookOpen, label: "Courses", path: "/admin/courses" },
@@ -35,126 +36,78 @@ const adminGroups = [
 ];
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { data: isAdmin, isLoading: adminLoading } = useIsAdmin();
-  const isMobile = useIsMobile();
+  const { toggleMode, isDark } = useTheme();
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/auth");
-    }
+    if (!authLoading && !user) navigate("/auth");
   }, [authLoading, user, navigate]);
 
   if (authLoading || adminLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div data-mode="light" className="portal min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
-
   if (!user) return null;
-
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div data-mode="light" className="portal min-h-screen flex items-center justify-center bg-background p-6">
         <div className="text-center space-y-4">
           <Shield size={48} className="mx-auto text-destructive" />
-          <h1 className="text-xl font-bold text-foreground">Access Denied</h1>
+          <h1 className="text-2xl text-foreground">Access denied</h1>
           <p className="text-muted-foreground text-sm">You don't have admin privileges.</p>
-          <Link to="/dashboard" className="text-primary hover:underline text-sm">Back to Dashboard</Link>
+          <Link to="/dashboard" className="text-primary hover:underline text-sm">Back to dashboard</Link>
         </div>
       </div>
     );
   }
 
-  const sidebarContent = (
-    <>
-      <div className="p-4 border-b border-border">
-        <Link to="/dashboard" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
-          <ChevronLeft size={14} /> Back to Platform
-        </Link>
-        <div className="flex items-center gap-2 mt-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <GraduationCap size={16} className="text-primary-foreground" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-foreground">HTB Admin</p>
-            <p className="text-[10px] text-muted-foreground">Management Panel</p>
-          </div>
-        </div>
+  const groups: PortalNavGroup[] = adminGroups.map((g) => ({ title: g.title ?? undefined, items: g.links }));
+  const tabs = [
+    { icon: LayoutDashboard, label: "Overview", path: "/admin", exact: true },
+    { icon: BookOpen, label: "Courses", path: "/admin/courses" },
+    { icon: UserCog, label: "Users", path: "/admin/users" },
+    { icon: CreditCard, label: "Finance", path: "/admin/finance" },
+  ];
+
+  const footer = (tone: "dark" | "light") => {
+    const dark = tone === "dark";
+    const btn = `w-full flex items-center gap-3 h-10 px-3 text-sm ${dark ? "text-white/60 hover:text-white hover:bg-white/5" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`;
+    return (
+      <div className="space-y-1">
+        <p className={`px-3 text-xs truncate ${dark ? "text-white/45" : "text-muted-foreground"}`}>{user.email}</p>
+        <Link to="/dashboard" className={btn}><ChevronLeft size={16} /> Back to learner view</Link>
+        <button onClick={async () => { await signOut(); navigate("/"); }} className={btn}><LogOut size={16} /> Sign out</button>
       </div>
+    );
+  };
 
-      <nav className="flex-1 overflow-y-auto p-2 space-y-4" aria-label="Admin">
-        {adminGroups.map((group) => (
-          <div key={group.title ?? "main"}>
-            {group.title && (
-              <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{group.title}</p>
-            )}
-            <div className="space-y-0.5">
-              {group.links.map((link) => {
-                const isActive = location.pathname === link.path ||
-                  (link.path !== "/admin" && location.pathname.startsWith(link.path));
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    onClick={() => setSidebarOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                      isActive
-                        ? "bg-primary/10 text-primary font-medium before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
-                  >
-                    <link.icon size={17} strokeWidth={isActive ? 2 : 1.5} />
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <div className="p-4 border-t border-border">
-        <p className="text-[10px] text-muted-foreground">Signed in as</p>
-        <p className="text-xs text-foreground truncate">{user.email}</p>
+  const topbar = (
+    <>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold leading-tight">HTB Admin</p>
+        <p className="text-[11px] text-muted-foreground leading-tight hidden sm:block">Management panel</p>
+      </div>
+      <div className="ml-auto flex items-center gap-1">
+        <button onClick={toggleMode} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted">
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+        <Link to="/dashboard" className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-sm border border-border hover:bg-muted">
+          <ChevronLeft size={14} /> Learner view
+        </Link>
       </div>
     </>
   );
 
   return (
-    <div className="portal min-h-screen flex bg-background">
-      {/* Mobile overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
-      )}
-
-      {/* Sidebar - desktop static, mobile slide-in */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-60 bg-card border-r border-border flex flex-col shrink-0 transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        {/* Mobile close button */}
-        <button className="lg:hidden absolute top-3 right-3 text-muted-foreground hover:text-foreground" onClick={() => setSidebarOpen(false)}>
-          <X size={18} />
-        </button>
-        {sidebarContent}
-      </aside>
-
-      {/* Main */}
-      <div className="flex-1 overflow-y-auto min-h-screen flex flex-col">
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center gap-3 lg:hidden">
-          <button onClick={() => setSidebarOpen(true)} className="text-foreground">
-            <Menu size={22} />
-          </button>
-          <p className="text-sm font-bold text-foreground">HTB Admin</p>
-        </header>
-        <main className="p-4 lg:p-8 max-w-6xl flex-1">{children}</main>
-      </div>
-    </div>
+    <PortalShell groups={groups} tabs={tabs} brandSubtitle="Admin" homePath="/admin" topbar={topbar} footer={footer}>
+      <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">{children}</div>
+    </PortalShell>
   );
 };
 
