@@ -61,3 +61,7 @@ export const STATUS_LABEL: Record<Cohort["effective_status"], string> = {
   completed: "Completed",
   cancelled: "Cancelled",
 };
+
+export type MyCohort = Cohort & { enrolment_status: "active" | "pending" | "waitlisted" | "deferred"; waitlist_position?: number };
+export const useMyCohorts = (enabled = true) =>
+  useQuery({ queryKey: ["cohorts", "mine"], enabled, queryFn: () => api.get<MyCohort[]>("/api/cohorts/mine") });

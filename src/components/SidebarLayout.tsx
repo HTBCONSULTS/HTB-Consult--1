@@ -1,10 +1,10 @@
 import { ReactNode, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, BookOpen, GraduationCap, Route, Video,
-  FolderOpen, Users, HelpCircle, Compass, Bookmark, MessageSquare,
+  LayoutDashboard, BookOpen, GraduationCap, Route, 
+  FolderOpen, Users, HelpCircle, MessageSquare,
   Settings, Shield, Briefcase, Newspaper, LogOut,
-  Search, Bell, Mail, Menu, X, Sun, Moon,
+  Search, Bell, Menu, X, Sun, Moon,
   ChevronDown, ChevronRight, User,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,15 +24,12 @@ const PRIMARY_NAV = [
   { icon: BookOpen,        label: "My Learning",       path: "/my-learning" },
   { icon: GraduationCap,   label: "Courses",           path: "/courses" },
   { icon: Route,           label: "Programmes", path: "/services" },
-  { icon: Video,           label: "Live Sessions",     path: "/sessions" },
   { icon: FolderOpen,      label: "Resources",         path: "/blog" },
   { icon: Users,           label: "Mentorship",        path: "/mentors" },
   { icon: HelpCircle,      label: "Support",           path: "/contact" },
 ];
 
 const MORE_NAV = [
-  { icon: Compass,      label: "Explore",  path: "/explore" },
-  { icon: Bookmark,     label: "Saved",    path: "/saved" },
   { icon: MessageSquare,label: "Messages", path: "/messages", badge: true },
   { icon: Settings,     label: "Settings", path: "/settings" },
 ];
@@ -100,7 +97,7 @@ const SidebarLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div
       data-mode={mode}
-      className="flex h-screen overflow-hidden bg-background"
+      className="portal flex h-screen overflow-hidden bg-background"
     >
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -300,12 +297,7 @@ const SidebarLayout = ({ children }: { children: ReactNode }) => {
             </Link>
 
             {/* Emails */}
-            <Link to="/emails" className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors hidden sm:block">
-              <Mail size={17} />
-              {(unread?.emails ?? 0) > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500 border border-card" />
-              )}
-            </Link>
+
 
             {/* Messages */}
             <Link to="/messages" className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors hidden sm:block">

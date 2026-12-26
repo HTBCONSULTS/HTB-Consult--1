@@ -795,3 +795,7 @@ svg, svg * {
 /* Sharp corners site-wide: pill-shaped tags and badges (rounded-full with horizontal padding) are squared.
    Fixed-size circles (avatars, number badges, dots, switches) keep their round shape. */
 [class*="rounded-full"][class*="px-"] { border-radius: 0; }
+
+/* Signed-in area: sharp, consistent corners that match the public site. Avatars and pills stay round. */
+.portal [class*="rounded-"]:not(.rounded-full):not([class*="rounded-none"]) { border-radius: 2px; }
+.portal { --radius: 2px; }
