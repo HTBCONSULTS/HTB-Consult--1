@@ -2,6 +2,8 @@ import { applyDiscount, balance, deriveStatus, round2, type PaymentStatus } from
 import { availability } from "./cohortRules.js";
 import { claimCohortSeat, lockCohort, type Db } from "./cohortSeat.js";
 import { changeEnrolmentStatus, type OpFail } from "./enrolmentOps.js";
+import { queueEmail, courseVars } from "./notify.js";
+import { appBaseUrl } from "./appUrl.js";
 
 export type PayMethod = "card" | "bank_transfer" | "manual" | "waived";
 export type Actor = { id: string; role: string } | null | undefined;
@@ -126,6 +128,14 @@ export async function recordTransaction(
   }
   const after = await refreshPayment(db, a.paymentId);
   const doc = await issueDocument(db, a.paymentId, a.kind === "payment" ? "receipt" : "credit_note", ins.rows[0].id);
+  if (a.kind === "payment") {
+    const pay = (await db.query(`SELECT user_id, course_id, cohort_id, currency FROM course_payments WHERE id = $1`, [a.paymentId])).rows[0];
+    await queueEmail(db, {
+      userId: pay.user_id, template: "payment_confirmation",
+      vars: { ...(await courseVars(db, pay.course_id, pay.cohort_id)), amount: money(amount, pay.currency), receipt: doc.number },
+      link: `${appBaseUrl()}/document/${doc.id}`,
+    });
+  }
   return { ok: true, transactionId: ins.rows[0].id, status: after.status, document: doc.number };
 }
 
@@ -155,6 +165,7 @@ export async function grantAccess(db: Db, paymentId: string): Promise<void> {
   if (up.rows[0]) {
     const c = (await db.query(`SELECT title FROM courses WHERE id = $1`, [p.course_id])).rows[0];
     await notify(db, p.user_id, "success", "Payment confirmed: you're enrolled", `Your payment has been confirmed and you are enrolled in "${c?.title ?? "the course"}".`, `/course/${p.course_id}`);
+    await queueEmail(db, { userId: p.user_id, template: "enrolment_confirmation", vars: await courseVars(db, p.course_id, cohortId), link: `${appBaseUrl()}/course/${p.course_id}` });
   }
 }
 

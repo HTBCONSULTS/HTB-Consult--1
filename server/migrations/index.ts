@@ -5,6 +5,8 @@
  * are recorded in `schema_migrations`. Never edit a migration that has shipped: add a new one.
  * The older start-up schema in schema.ts is still there and runs first; these build on top of it.
  */
+import { templateSeedSql } from "../lib/templates.js";
+
 export interface Migration {
   id: string;
   description: string;
@@ -359,6 +361,91 @@ export const migrations: Migration[] = [
       CREATE UNIQUE INDEX IF NOT EXISTS uq_one_invoice ON payment_documents (payment_id) WHERE kind = 'invoice';
       CREATE UNIQUE INDEX IF NOT EXISTS uq_one_doc_per_tx ON payment_documents (transaction_id) WHERE transaction_id IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_payment_documents_user ON payment_documents(user_id);
+    `,
+  },
+  {
+    id: "010_communications_and_content",
+    description: "Email templates, communication log, and website content tables",
+    sql: `
+      INSERT INTO permissions (key, description) VALUES
+        ('communications.send', 'Send messages to learners, cohorts and groups and edit email templates')
+      ON CONFLICT (key) DO NOTHING;
+      INSERT INTO role_permissions (role, permission_key) SELECT 'admin', key FROM permissions ON CONFLICT DO NOTHING;
+
+      CREATE TABLE IF NOT EXISTS email_templates (
+        key        TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        subject    TEXT NOT NULL,
+        body       TEXT NOT NULL,
+        variables  TEXT NOT NULL DEFAULT '',
+        active     BOOLEAN NOT NULL DEFAULT true,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      ${templateSeedSql()}
+
+      CREATE TABLE IF NOT EXISTS communications (
+        id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id      UUID REFERENCES users(id) ON DELETE SET NULL,
+        email        TEXT NOT NULL,
+        template_key TEXT,
+        kind         TEXT NOT NULL DEFAULT 'automatic' CHECK (kind IN ('automatic','manual')),
+        subject      TEXT NOT NULL,
+        body         TEXT NOT NULL,
+        link         TEXT,
+        status       TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sent','failed','not_configured')),
+        attempts     INTEGER NOT NULL DEFAULT 0,
+        error        TEXT,
+        dedupe_key   TEXT,
+        sent_by      UUID REFERENCES users(id) ON DELETE SET NULL,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+        sent_at      TIMESTAMPTZ
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_communications_dedupe ON communications (dedupe_key) WHERE dedupe_key IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_communications_queue ON communications (created_at) WHERE status = 'queued';
+      CREATE INDEX IF NOT EXISTS idx_communications_user ON communications (user_id, created_at DESC);
+
+      CREATE TABLE IF NOT EXISTS site_banners (
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        title      TEXT NOT NULL,
+        body       TEXT NOT NULL DEFAULT '',
+        cta_label  TEXT NOT NULL DEFAULT '',
+        cta_link   TEXT NOT NULL DEFAULT '',
+        starts_on  DATE,
+        ends_on    DATE,
+        published  BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS site_faqs (
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        question   TEXT NOT NULL,
+        answer     TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        published  BOOLEAN NOT NULL DEFAULT true,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS site_announcements (
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        title      TEXT NOT NULL,
+        body       TEXT NOT NULL DEFAULT '',
+        link       TEXT NOT NULL DEFAULT '',
+        published  BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS site_testimonials (
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        quote      TEXT NOT NULL,
+        author     TEXT NOT NULL,
+        role       TEXT NOT NULL DEFAULT '',
+        verified   BOOLEAN NOT NULL DEFAULT false,
+        published  BOOLEAN NOT NULL DEFAULT false,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS site_settings (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL DEFAULT '',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
     `,
   },
 ];

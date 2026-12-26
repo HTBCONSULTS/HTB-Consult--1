@@ -7,6 +7,7 @@ import { appBaseUrl } from "../lib/appUrl.js";
 import { maskEmail } from "../lib/redact.js";
 import { sendEmail, buildResetEmailHtml, buildVerificationEmailHtml } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { queueEmail } from "../lib/notify.js";
 
 const router = Router();
 
@@ -112,6 +113,7 @@ router.get("/verify-email", async (req, res) => {
     }
 
     await pool.query("UPDATE users SET email_verified = true, updated_at = now() WHERE id = $1", [record.user_id]);
+    await queueEmail(pool, { userId: record.user_id, template: "welcome", dedupe: `welcome:${record.user_id}`, link: `${appBaseUrl()}/courses` });
     await pool.query("DELETE FROM email_verification_tokens WHERE user_id = $1", [record.user_id]);
 
     const { rows: roleRows } = await pool.query(

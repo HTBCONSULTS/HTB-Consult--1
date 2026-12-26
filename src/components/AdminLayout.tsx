@@ -2,7 +2,7 @@ import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, FolderOpen,
-  ChevronLeft, Shield, UserCog, CalendarDays, Menu, X, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck
+  ChevronLeft, Shield, UserCog, CalendarDays, Menu, X, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck, Mail
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/use-admin";
@@ -29,6 +29,8 @@ const adminGroups = [
   { title: "Business", links: [
     { icon: CreditCard, label: "Payments", path: "/admin/payments" },
     { icon: CreditCard, label: "Finance", path: "/admin/finance" },
+    { icon: Mail, label: "Communications", path: "/admin/communications" },
+    { icon: FileText, label: "Site content", path: "/admin/content" },
     { icon: Newspaper, label: "Articles", path: "/admin/articles" },
   ] },
 ];

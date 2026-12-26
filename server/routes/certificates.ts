@@ -1,6 +1,8 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { pool } from "../db.js";
+import { queueEmail } from "../lib/notify.js";
+import { appBaseUrl } from "../lib/appUrl.js";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
@@ -73,6 +75,8 @@ router.post("/", requireAdmin, async (req: AuthRequest, res) => {
     ]);
     const userName = userRow.rows[0]?.full_name || "there";
     const courseTitle = courseRow.rows[0]?.title || "your course";
+
+    await queueEmail(pool, { userId: user_id, template: "certificate_available", vars: { course: courseTitle }, link: `${appBaseUrl()}/my-learning` });
 
     // Fire an in-app notification to the student
     await pool.query(

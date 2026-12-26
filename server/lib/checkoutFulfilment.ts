@@ -9,6 +9,8 @@
 import { logger } from "./logger.js";
 import { claimCohortSeat } from "./cohortSeat.js";
 import { recordTransaction, countDiscountUse } from "./ledger.js";
+import { queueEmail, courseVars } from "./notify.js";
+import { appBaseUrl } from "./appUrl.js";
 
 export interface Db {
   query(text: string, params?: unknown[]): Promise<{ rows: any[] }>;
@@ -141,5 +143,6 @@ export async function fulfilCheckoutSession(db: Db, session: CheckoutSessionLike
       `/course/${courseId}`,
     ]
   );
+  await queueEmail(db, { userId, template: "enrolment_confirmation", vars: await courseVars(db, courseId, cohortId), link: `${appBaseUrl()}/course/${courseId}` });
   return { outcome: "enrolled", userId, courseId };
 }
