@@ -78,7 +78,7 @@ const AdminArticles = () => {
     <AdminLayout>
       <div className="px-4 lg:px-8 py-6 max-w-5xl mx-auto space-y-6">
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}
-          className="flex items-center justify-between">
+          className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-xl lg:text-2xl font-serif font-bold text-foreground flex items-center gap-2">
               <Newspaper size={22} className="text-primary" /> Articles
@@ -123,7 +123,7 @@ const AdminArticles = () => {
             articles.map((article, i) => (
               <motion.div key={article.id} initial="hidden" animate="visible" variants={fadeUp} custom={i}>
                 <Card className="bg-card border-border hover:border-primary/30 transition-colors">
-                  <CardContent className="p-4 flex items-center gap-4">
+                  <CardContent className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                     <div className="w-20 h-14 rounded-lg overflow-hidden shrink-0 bg-muted flex items-center justify-center">
                       {article.cover_image_url ? (
                         <img src={article.cover_image_url} alt="" className="w-full h-full object-cover" />

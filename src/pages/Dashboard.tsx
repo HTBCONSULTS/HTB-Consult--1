@@ -106,7 +106,7 @@ export default function Dashboard() {
                             <div className="h-full bg-primary transition-all" style={{ width: `${c.progress ?? 0}%` }} />
                           </div>
                         </div>
-                        <span className="text-xs tabular-nums text-muted-foreground">{c.progress ?? 0}%</span>
+                        <span className="text-xs tabular-nums text-muted-foreground shrink-0">{c.progress ?? 0}%</span>
                         <ArrowRight size={14} className="text-muted-foreground group-hover:text-primary transition-colors" />
                       </Link>
                     </li>

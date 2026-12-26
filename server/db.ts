@@ -33,6 +33,24 @@ function buildPoolConfig() {
 
 export const pool = new Pool(buildPoolConfig());
 
+// Log queries that take longer than 300 ms, so slow spots show up in the logs instead of being guessed at.
+const SLOW_MS = Number(process.env.SLOW_QUERY_MS || 300);
+const rawQuery = pool.query.bind(pool) as (...a: unknown[]) => unknown;
+(pool as unknown as { query: (...a: unknown[]) => unknown }).query = (...args: unknown[]) => {
+  const started = Date.now();
+  const out = rawQuery(...args);
+  if (out && typeof (out as Promise<unknown>).then === "function") {
+    (out as Promise<unknown>).then(() => {
+      const ms = Date.now() - started;
+      if (ms >= SLOW_MS) {
+        const text = typeof args[0] === "string" ? args[0] : (args[0] as { text?: string } | undefined)?.text ?? "";
+        logger.warn("Database: slow query", { ms, statement: text.replace(/\s+/g, " ").slice(0, 160) });
+      }
+    }, () => undefined);
+  }
+  return out;
+};
+
 // Auto-apply any missing column migrations on startup
 export async function runMigrations() {
   const client = await pool.connect();

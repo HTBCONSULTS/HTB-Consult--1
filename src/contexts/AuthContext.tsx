@@ -43,15 +43,27 @@ export const tokenExpiry = (token: string | null): number | null => {
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<AppUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The last known user is shown straight away and checked with the server in the background,
+  // so signed-in pages no longer wait for a round trip before they start loading their own data.
+  const cached = (() => {
+    try {
+      if (!localStorage.getItem("htb_token")) return null;
+      return JSON.parse(localStorage.getItem("htb_user") || "null") as AppUser | null;
+    } catch { return null; }
+  })();
+  const [user, setUserState] = useState<AppUser | null>(cached);
+  const [loading, setLoading] = useState(!cached);
+  const setUser = (u: AppUser | null) => {
+    setUserState(u);
+    try { u ? localStorage.setItem("htb_user", JSON.stringify(u)) : localStorage.removeItem("htb_user"); } catch { /* storage unavailable */ }
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("htb_token");
     if (!token) { setLoading(false); return; }
     api.get<AppUser>("/api/auth/me")
       .then((u) => setUser(u))
-      .catch(() => clearToken())
+      .catch((e: { status?: number }) => { if (e?.status === 401 || e?.status === 403 || e?.status === 404) { clearToken(); setUserState(null); } })
       .finally(() => setLoading(false));
   }, []);
 

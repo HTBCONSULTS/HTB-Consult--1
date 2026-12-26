@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express, { type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
+import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import path from "path";
@@ -159,7 +160,14 @@ app.post(
   }
 );
 
+app.use(compression());
 app.use(express.json({ limit: "10mb" }));
+
+// Public, rarely-changing lists can be cached briefly by browsers and the CDN, so repeat visits are instant.
+app.use(["/api/courses", "/api/categories", "/api/content"], (req: Request, res: Response, next: NextFunction) => {
+  if (req.method === "GET" && !req.headers.authorization) res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+  next();
+});
 
 // ── Rate limiters ─────────────────────────────────────────────────────────────
 const authLimiter = rateLimit({
