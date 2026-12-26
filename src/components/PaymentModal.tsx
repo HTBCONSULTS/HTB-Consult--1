@@ -25,13 +25,15 @@ interface PaymentModalProps {
 const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
   const { user } = useAuth();
   const [step, setStep] = useState<"confirm" | "redirecting" | "error" | "bank">("confirm");
-  const [method, setMethod] = useState<"card" | "bank">("card");
+  const [method, setMethod] = useState<"card" | "ngn" | "bank">("card");
+  const [options, setOptions] = useState<{ ngn: boolean; bank_transfer: boolean }>({ ngn: false, bank_transfer: false });
+  useEffect(() => { api.get<{ ngn: boolean; bank_transfer: boolean }>("/api/payments/options").then(setOptions).catch(() => undefined); }, []);
   const [code, setCode] = useState("");
   const [applied, setApplied] = useState<{ discount: number; final: number; currency: string } | null>(null);
   const [codeError, setCodeError] = useState("");
   const [bank, setBank] = useState<null | { reference: string; amount_due: number; currency: string; invoice_number: string; settled: boolean; bank: { bank_name: string; account_name: string; account_number: string; instructions: string } }>(null);
   const hasNgn = !!course.price_ngn && Number(course.price_ngn) > 0;
-  const currency = method === "bank" && hasNgn ? "NGN" : "GBP";
+  const currency = method !== "card" && hasNgn ? "NGN" : "GBP";
   const listPrice = currency === "NGN" ? Number(course.price_ngn) : course.price;
   const symbol = currency === "NGN" ? "₦" : "£";
   const total = applied && applied.currency === currency ? applied.final : listPrice;
@@ -72,7 +74,7 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
     try {
       const { url } = await api.post<{ url: string; session_id: string }>(
         "/api/payments/create-checkout-session",
-        { course_id: course.id, cohort_id: course.cohort_id ?? undefined, discount_code: code || undefined }
+        { course_id: course.id, cohort_id: course.cohort_id ?? undefined, discount_code: code || undefined, currency }
       );
       if (url) {
         window.location.href = url;
@@ -151,12 +153,12 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
                     </div>
 
                     {/* Payment method */}
-                    {hasNgn && (
+                    {hasNgn && (options.ngn || options.bank_transfer) && (
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        {(["card", "bank"] as const).map((m) => (
+                        {(["card", ...(options.ngn ? ["ngn"] : []), ...(options.bank_transfer ? ["bank"] : [])] as ("card" | "ngn" | "bank")[]).map((m) => (
                           <button key={m} type="button" onClick={() => { setMethod(m); setApplied(null); setCodeError(""); }}
                             className={`rounded-lg border px-3 py-2 text-left transition-colors ${method === m ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}>
-                            <span className="block font-medium">{m === "card" ? "Card (GBP)" : "Bank transfer (NGN)"}</span>
+                            <span className="block font-medium">{m === "card" ? "Card (GBP)" : m === "ngn" ? "Naira (Stripe)" : "Bank transfer (NGN)"}</span>
                             <span className="block text-[11px] text-muted-foreground">{m === "card" ? `£${course.price.toLocaleString()}` : `₦${Number(course.price_ngn).toLocaleString()}`}</span>
                           </button>
                         ))}
@@ -200,7 +202,7 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
                     >
                       <CreditCard size={16} />
                       {method === "bank" ? `Get invoice and bank details (${symbol}${total.toLocaleString()})` : `Pay ${symbol}${total.toLocaleString()} — Checkout with Stripe`}
-                      {method === "card" && <ExternalLink size={14} className="ml-1 opacity-70" />}
+                      {method !== "bank" && <ExternalLink size={14} className="ml-1 opacity-70" />}
                     </Button>
 
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
