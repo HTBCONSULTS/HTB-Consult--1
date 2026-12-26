@@ -15,6 +15,8 @@ interface PaymentModalProps {
     id: string;
     title: string;
     price: number;
+    price_ngn?: number | null;
+    cohort_id?: string | null;
     thumbnail_url?: string;
     category?: string;
   };
@@ -22,14 +24,47 @@ interface PaymentModalProps {
 
 const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
   const { user } = useAuth();
-  const [step, setStep] = useState<"confirm" | "redirecting" | "error">("confirm");
+  const [step, setStep] = useState<"confirm" | "redirecting" | "error" | "bank">("confirm");
+  const [method, setMethod] = useState<"card" | "bank">("card");
+  const [code, setCode] = useState("");
+  const [applied, setApplied] = useState<{ discount: number; final: number; currency: string } | null>(null);
+  const [codeError, setCodeError] = useState("");
+  const [bank, setBank] = useState<null | { reference: string; amount_due: number; currency: string; invoice_number: string; settled: boolean; bank: { bank_name: string; account_name: string; account_number: string; instructions: string } }>(null);
+  const hasNgn = !!course.price_ngn && Number(course.price_ngn) > 0;
+  const currency = method === "bank" && hasNgn ? "NGN" : "GBP";
+  const listPrice = currency === "NGN" ? Number(course.price_ngn) : course.price;
+  const symbol = currency === "NGN" ? "₦" : "£";
+  const total = applied && applied.currency === currency ? applied.final : listPrice;
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    if (open) { setStep("confirm"); setErrorMsg(""); }
+    if (open) { setStep("confirm"); setErrorMsg(""); setMethod("card"); setCode(""); setApplied(null); setCodeError(""); setBank(null); }
   }, [open]);
 
+  const checkCode = async () => {
+    setCodeError(""); setApplied(null);
+    if (!code.trim()) return;
+    try {
+      const r = await api.post<{ discount: number; final: number; currency: string }>("/api/payments/discount/check", { course_id: course.id, code, currency });
+      setApplied(r);
+    } catch (err: any) {
+      setCodeError(err.message || "That code could not be applied.");
+    }
+  };
+
+  const startBank = async () => {
+    if (!user) return;
+    setStep("redirecting"); setErrorMsg("");
+    try {
+      const r = await api.post<NonNullable<typeof bank>>("/api/payments/bank-transfer/start", { course_id: course.id, cohort_id: course.cohort_id ?? undefined, currency, discount_code: code || undefined });
+      setBank(r); setStep("bank");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Could not start the bank transfer."); setStep("error");
+    }
+  };
+
   const handlePay = async () => {
+    if (method === "bank") return startBank();
     if (!user) return;
     setStep("redirecting");
     setErrorMsg("");
@@ -37,7 +72,7 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
     try {
       const { url } = await api.post<{ url: string; session_id: string }>(
         "/api/payments/create-checkout-session",
-        { course_id: course.id }
+        { course_id: course.id, cohort_id: course.cohort_id ?? undefined, discount_code: code || undefined }
       );
       if (url) {
         window.location.href = url;
@@ -115,14 +150,38 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
                       </div>
                     </div>
 
+                    {/* Payment method */}
+                    {hasNgn && (
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        {(["card", "bank"] as const).map((m) => (
+                          <button key={m} type="button" onClick={() => { setMethod(m); setApplied(null); setCodeError(""); }}
+                            className={`rounded-lg border px-3 py-2 text-left transition-colors ${method === m ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}>
+                            <span className="block font-medium">{m === "card" ? "Card (GBP)" : "Bank transfer (NGN)"}</span>
+                            <span className="block text-[11px] text-muted-foreground">{m === "card" ? `£${course.price.toLocaleString()}` : `₦${Number(course.price_ngn).toLocaleString()}`}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Discount code */}
+                    <div className="space-y-1.5">
+                      <div className="flex gap-2">
+                        <input value={code} onChange={(e) => { setCode(e.target.value); setApplied(null); setCodeError(""); }} placeholder="Discount code"
+                          className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm uppercase placeholder:normal-case" />
+                        <Button type="button" variant="outline" size="sm" onClick={checkCode} disabled={!code.trim()}>Apply</Button>
+                      </div>
+                      {codeError && <p className="text-xs text-destructive">{codeError}</p>}
+                      {applied && <p className="text-xs text-emerald-600">Code applied: {symbol}{applied.discount.toLocaleString()} off.</p>}
+                    </div>
+
                     {/* Price */}
                     <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 space-y-2">
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-muted-foreground">Course fee</span>
-                        <span className="text-xl font-bold text-primary">£{course.price.toLocaleString()} GBP</span>
+                        <span className="text-xl font-bold text-primary">{symbol}{total.toLocaleString()} {currency}</span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        You'll be redirected to Stripe's secure checkout to complete payment.
+                        {method === "bank" ? "You will get an invoice and the bank details. Your place is held until we confirm your transfer." : "You'll be redirected to Stripe's secure checkout to complete payment."}
                       </p>
                     </div>
 
@@ -140,14 +199,37 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
                       size="lg"
                     >
                       <CreditCard size={16} />
-                      Pay £{course.price.toLocaleString()} — Checkout with Stripe
-                      <ExternalLink size={14} className="ml-1 opacity-70" />
+                      {method === "bank" ? `Get invoice and bank details (${symbol}${total.toLocaleString()})` : `Pay ${symbol}${total.toLocaleString()} — Checkout with Stripe`}
+                      {method === "card" && <ExternalLink size={14} className="ml-1 opacity-70" />}
                     </Button>
 
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                       <Shield size={11} />
-                      <span>Secured by Stripe · 256-bit SSL encryption</span>
+                      <span>{method === "bank" ? "Staff confirm bank transfers manually" : "Secured by Stripe · 256-bit SSL encryption"}</span>
                     </div>
+                  </div>
+                )}
+
+                {/* Bank transfer details */}
+                {step === "bank" && bank && (
+                  <div className="space-y-4 text-sm">
+                    {bank.settled ? (
+                      <p className="font-medium">Your code covers the full fee. You are enrolled.</p>
+                    ) : (
+                      <>
+                        <p className="font-medium">Invoice {bank.invoice_number} issued. Transfer {bank.currency === "NGN" ? "₦" : "£"}{bank.amount_due.toLocaleString()} using this reference:</p>
+                        <p className="rounded-lg bg-muted px-3 py-2 font-mono text-xs">{bank.reference}</p>
+                        {(bank.bank.account_number || bank.bank.bank_name) && (
+                          <dl className="rounded-lg border border-border p-3 space-y-1 text-xs">
+                            <div className="flex justify-between"><dt className="text-muted-foreground">Bank</dt><dd>{bank.bank.bank_name}</dd></div>
+                            <div className="flex justify-between"><dt className="text-muted-foreground">Account name</dt><dd>{bank.bank.account_name}</dd></div>
+                            <div className="flex justify-between"><dt className="text-muted-foreground">Account number</dt><dd>{bank.bank.account_number}</dd></div>
+                          </dl>
+                        )}
+                        <p className="text-xs text-muted-foreground">{bank.bank.instructions} We will confirm your payment and enrol you. Your invoice and receipt appear under My payments.</p>
+                      </>
+                    )}
+                    <Button className="w-full" onClick={onClose}>Done</Button>
                   </div>
                 )}
 

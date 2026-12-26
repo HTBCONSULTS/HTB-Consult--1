@@ -30,6 +30,9 @@ const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const MentorProfile = lazy(() => import("./pages/MentorProfile"));
 const MentorDashboard = lazy(() => import("./pages/MentorDashboard"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
+const MyPayments = lazy(() => import("./pages/MyPayments"));
+const PaymentDocument = lazy(() => import("./pages/PaymentDocument"));
+const AdminFinance = lazy(() => import("./pages/admin/AdminFinance"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Mentors = lazy(() => import("./pages/Mentors"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -98,6 +101,8 @@ function AppRoutes() {
           <Route path="/mentor/:id" element={<MentorProfile />} />
           <Route path="/mentor-dashboard" element={<MentorDashboard />} />
           <Route path="/my-learning" element={<MyLearning />} />
+          <Route path="/my-payments" element={<MyPayments />} />
+          <Route path="/document/:id" element={<PaymentDocument />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/mentors" element={<Mentors />} />
           <Route path="/admin" element={<AdminDashboard />} />
@@ -114,6 +119,7 @@ function AppRoutes() {
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/enrollments" element={<AdminEnrollments />} />
           <Route path="/admin/cohorts" element={<AdminCohorts />} />
+          <Route path="/admin/finance" element={<AdminFinance />} />
           <Route path="/admin/articles" element={<AdminArticles />} />
           <Route path="/admin/articles/:id" element={<AdminArticleEditor />} />
           <Route path="/mentor/articles" element={<MentorArticles />} />

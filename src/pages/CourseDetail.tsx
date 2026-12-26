@@ -298,7 +298,7 @@ const CourseDetail = () => {
             open={paymentModalOpen}
             onClose={() => setPaymentModalOpen(false)}
             onSuccess={() => navigate(`/course/${id}`)}
-            course={{ id: id!, title: course.title, price: Number(course.price), thumbnail_url: course.thumbnail_url, category: course.category }}
+            course={{ id: id!, title: course.title, price: Number(course.price), price_ngn: (course as { price_ngn?: number | null }).price_ngn ?? null, thumbnail_url: course.thumbnail_url, category: course.category }}
           />
         )}
       </SidebarLayout>
@@ -778,7 +778,7 @@ const CourseDetail = () => {
           open={paymentModalOpen}
           onClose={() => setPaymentModalOpen(false)}
           onSuccess={() => {}}
-          course={{ id: id!, title: course.title, price: Number(course.price), thumbnail_url: course.thumbnail_url, category: course.category }}
+          course={{ id: id!, title: course.title, price: Number(course.price), price_ngn: (course as { price_ngn?: number | null }).price_ngn ?? null, thumbnail_url: course.thumbnail_url, category: course.category }}
         />
       )}
     </SidebarLayout>
