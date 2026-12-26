@@ -18,7 +18,7 @@ const adminGroups = [
   ] },
   { title: "Cybersecurity", links: [
     { icon: ShieldCheck, label: "Bootcamp Course", path: "/admin/cybersecurity-course" },
-    { icon: ClipboardList, label: "Registrations", path: "/admin/cybersecurity-interests" },
+    { icon: ClipboardList, label: "Programme registrations", path: "/admin/cybersecurity-interests" },
   ] },
   { title: "People", links: [
     { icon: UserCog, label: "Users", path: "/admin/users" },
@@ -27,7 +27,6 @@ const adminGroups = [
     { icon: CalendarDays, label: "Cohorts", path: "/admin/cohorts" },
   ] },
   { title: "Business", links: [
-    { icon: CreditCard, label: "Payments", path: "/admin/payments" },
     { icon: CreditCard, label: "Finance", path: "/admin/finance" },
     { icon: Mail, label: "Communications", path: "/admin/communications" },
     { icon: FileText, label: "Site content", path: "/admin/content" },

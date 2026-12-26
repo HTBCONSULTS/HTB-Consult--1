@@ -11,7 +11,6 @@ import SeoHead from "@/components/SeoHead";
 
 const Index = lazy(() => import("./pages/Index"));
 const Courses = lazy(() => import("./pages/Courses"));
-const Explore = lazy(() => import("./pages/Explore"));
 const Services = lazy(() => import("./pages/Services"));
 const About = lazy(() => import("./pages/About"));
 const Privacy = lazy(() => import("./pages/Legal").then(m => ({ default: m.Privacy })));
@@ -21,10 +20,8 @@ const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Notifications = lazy(() => import("./pages/Notifications"));
-const Emails = lazy(() => import("./pages/Emails"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Chat = lazy(() => import("./pages/Chat"));
-const Saved = lazy(() => import("./pages/Saved"));
 const Settings = lazy(() => import("./pages/Settings"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const MentorProfile = lazy(() => import("./pages/MentorProfile"));
@@ -35,7 +32,6 @@ const PaymentDocument = lazy(() => import("./pages/PaymentDocument"));
 const AdminFinance = lazy(() => import("./pages/admin/AdminFinance"));
 const AdminCommunications = lazy(() => import("./pages/admin/AdminCommunications"));
 const AdminContent = lazy(() => import("./pages/admin/AdminContent"));
-const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Mentors = lazy(() => import("./pages/Mentors"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminCourses = lazy(() => import("./pages/admin/AdminCourses"));
@@ -49,13 +45,11 @@ const AdminArticleEditor = lazy(() => import("./pages/admin/AdminArticleEditor")
 const AdminCourseResources = lazy(() => import("./pages/admin/AdminCourseResources"));
 const AdminResources = lazy(() => import("./pages/admin/AdminResources"));
 const AdminCertificates = lazy(() => import("./pages/admin/AdminCertificates"));
-const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
 const AdminCybersecurityInterests = lazy(() => import("./pages/admin/AdminCybersecurityInterests"));
 const AdminMentorDetail = lazy(() => import("./pages/admin/AdminMentorDetail"));
 const Blog = lazy(() => import("./pages/Blog"));
 const ArticleReader = lazy(() => import("./pages/ArticleReader"));
 const MentorArticles = lazy(() => import("./pages/MentorArticles"));
-const Sessions = lazy(() => import("./pages/Sessions"));
 const TrainingCalendar = lazy(() => import("./pages/TrainingCalendar"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -79,7 +73,6 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/courses" element={<Courses />} />
-          <Route path="/explore" element={<Explore />} />
           <Route path="/services" element={<Services />} />
           <Route path="/about" element={<About />} />
           <Route path="/about-htb" element={<Navigate to="/about#htb-consult" replace />} />
@@ -94,10 +87,8 @@ function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/notifications" element={<Notifications />} />
-          <Route path="/emails" element={<Emails />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/chat" element={<Chat />} />
-          <Route path="/saved" element={<Saved />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/course/:id" element={<CourseDetail />} />
           <Route path="/mentor/:id" element={<MentorProfile />} />
@@ -105,13 +96,11 @@ function AppRoutes() {
           <Route path="/my-learning" element={<MyLearning />} />
           <Route path="/my-payments" element={<MyPayments />} />
           <Route path="/document/:id" element={<PaymentDocument />} />
-          <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/mentors" element={<Mentors />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/courses" element={<AdminCourses />} />
           <Route path="/admin/resources" element={<AdminResources />} />
           <Route path="/admin/certificates" element={<AdminCertificates />} />
-          <Route path="/admin/payments" element={<AdminPayments />} />
           <Route path="/admin/cybersecurity-interests" element={<AdminCybersecurityInterests />} />
           <Route path="/admin/cybersecurity-course" element={<AdminCyberCourse />} />
           <Route path="/admin/courses/:courseId/resources" element={<AdminCourseResources />} />
@@ -130,13 +119,19 @@ function AppRoutes() {
           <Route path="/mentor/articles/:id" element={<AdminArticleEditor />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<ArticleReader />} />
-          <Route path="/sessions" element={<Sessions />} />
           <Route path="/training-calendar" element={<TrainingCalendar />} />
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/pay" element={<Pay />} />
           <Route path="/pay/thanks" element={<PayThanks />} />
           <Route path="/cybersecurity" element={<Cybersecurity />} />
           <Route path="/programmes/:slug/register" element={<ProgrammeRegister />} />
+          {/* Retired pages: old links and bookmarks keep working */}
+          <Route path="/explore" element={<Navigate to="/courses" replace />} />
+          <Route path="/saved" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/emails" element={<Navigate to="/notifications" replace />} />
+          <Route path="/sessions" element={<Navigate to="/my-learning" replace />} />
+          <Route path="/onboarding" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/admin/payments" element={<Navigate to="/admin/finance" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

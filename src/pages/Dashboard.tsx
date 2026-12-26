@@ -242,7 +242,7 @@ const Dashboard = () => {
                 <div>
                   <p className="text-muted-foreground text-sm mb-3">You haven't started any courses yet.</p>
                   <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                    <Link to="/explore">Browse Courses</Link>
+                    <Link to="/courses">Browse Courses</Link>
                   </Button>
                 </div>
               </div>
@@ -369,7 +369,7 @@ const Dashboard = () => {
                 <BookOpen size={28} className="text-muted-foreground/30 mx-auto mb-2" />
                 <p className="text-muted-foreground text-sm mb-3">No courses enrolled yet.</p>
                 <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                  <Link to="/explore">Browse Courses</Link>
+                  <Link to="/courses">Browse Courses</Link>
                 </Button>
               </div>
             ) : (
@@ -434,7 +434,7 @@ const Dashboard = () => {
 
                 <div className="mt-4 pt-4 border-t border-border text-center">
                   <Link
-                    to="/explore"
+                    to="/courses"
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Browse All Courses <ArrowRight size={14} />
