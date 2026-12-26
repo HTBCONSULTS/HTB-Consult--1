@@ -1,498 +1,130 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
-import {
-  BookOpen, Users, GraduationCap, UserCheck, PoundSterling, ClipboardList,
-  ArrowRight, CalendarDays, FileText, TrendingUp, Eye, MousePointerClick,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fadeUp } from "@/lib/animations";
-import AdminLayout from "@/components/AdminLayout";
-import { useAdminStats } from "@/hooks/use-admin";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell,
-} from "recharts";
+import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ArrowRight, CalendarDays, CreditCard, Users } from "lucide-react";
+import AdminLayout from "@/components/AdminLayout";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
+import { formatMoney, STATUS_LABEL } from "@/lib/money";
+import { formatDate } from "@/hooks/use-cohorts";
 
-const COLORS = ["#e67000", "#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
+interface Overview {
+  people: { users: number; active_enrolments: number; waitlisted: number; completions: number; courses: number };
+  money: { currency: string; received: string; refunded: string; received_this_month: string }[];
+  owed: { currency: string; outstanding: string; orders: number }[];
+  cohorts: { id: string; name: string; start_date: string | null; status: string; capacity: number; is_published: boolean; course_title: string; tutor_name: string; taken: number; waiting: number }[];
+  attention: { failed_emails: number; cohorts_without_tutor: number; stale_transfers: number; unverified_testimonials: number; draft_courses: number; new_registrations: number };
+  recent_payments: { id: string; amount: string; currency: string; payment_status: keyof typeof STATUS_LABEL; method: string; created_at: string; full_name: string; course_title: string }[];
+}
 
-const PERIODS = [
-  { label: "1M", value: "1m" },
-  { label: "3M", value: "3m" },
-  { label: "6M", value: "6m" },
-  { label: "All", value: "all" },
-];
+const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
-const VISITOR_PERIODS = [
-  { label: "7D", value: "7d" },
-  { label: "14D", value: "14d" },
-  { label: "1M", value: "1m" },
-  { label: "3M", value: "3m" },
-];
-
-function PeriodSelector({ value, options, onChange }: {
-  value: string;
-  options: { label: string; value: string }[];
-  onChange: (v: string) => void;
-}) {
+function Panel({ title, action, children }: { title: string; action?: { to: string; label: string }; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-0.5 bg-muted/40 rounded-lg p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-colors ${
-            value === o.value
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <motion.section variants={item} className="border border-border bg-card">
+      <header className="flex items-center justify-between border-b border-border px-5 py-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+        {action && <Link to={action.to} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">{action.label}<ArrowRight size={12} /></Link>}
+      </header>
+      <div className="p-5">{children}</div>
+    </motion.section>
   );
 }
 
-const AdminDashboard = () => {
-  const [analyticsPeriod, setAnalyticsPeriod] = useState("3m");
-  const [visitorPeriod, setVisitorPeriod] = useState("14d");
+export default function AdminDashboard() {
+  const { data, isLoading } = useQuery({ queryKey: ["admin-overview"], queryFn: () => api.get<Overview>("/api/admin/overview"), refetchInterval: 60_000 });
+  const a = data?.attention;
+  const todo = a ? [
+    { n: a.stale_transfers, text: "unpaid payments older than 3 days", to: "/admin/finance" },
+    { n: a.failed_emails, text: "emails failed to send", to: "/admin/communications" },
+    { n: a.cohorts_without_tutor, text: "open cohorts without a tutor", to: "/admin/cohorts" },
+    { n: a.new_registrations, text: "programme registrations this week", to: "/admin/cybersecurity-interests" },
+    { n: a.unverified_testimonials, text: "published testimonials not verified (hidden)", to: "/admin/content" },
+    { n: a.draft_courses, text: "draft courses", to: "/admin/courses" },
+  ].filter((t) => t.n > 0) : [];
 
-  const { data: stats, isLoading } = useAdminStats();
-
-  const { data: analytics, isLoading: analyticsLoading } = useQuery({
-    queryKey: ["admin-analytics", analyticsPeriod],
-    queryFn: () => api.get<any>(`/api/admin/analytics?period=${analyticsPeriod}`),
-  });
-
-  const { data: recentEnrollments } = useQuery({
-    queryKey: ["admin-recent-enrollments"],
-    queryFn: () => api.get<any[]>("/api/admin/recent-enrollments"),
-  });
-
-  const { data: visitors, isLoading: visitorsLoading } = useQuery({
-    queryKey: ["admin-visitors", visitorPeriod],
-    queryFn: () => api.get<any>(`/api/admin/visitors?period=${visitorPeriod}`),
-    refetchInterval: 60_000,
-  });
-
-  const statCards = [
-    { icon: Users, label: "Accounts Created", value: stats?.users ?? 0, color: "text-purple-500", bg: "bg-purple-500/10" },
-    { icon: ClipboardList, label: "Programme Registrations", value: stats?.registrations ?? 0, color: "text-amber-500", bg: "bg-amber-500/10" },
-    { icon: GraduationCap, label: "Enrollments", value: stats?.enrollments ?? 0, color: "text-primary", bg: "bg-primary/10" },
-    { icon: BookOpen, label: "Published Courses", value: stats?.courses ?? 0, color: "text-blue-500", bg: "bg-blue-500/10" },
-    { icon: UserCheck, label: "Active Mentors", value: stats?.mentors ?? 0, color: "text-green-500", bg: "bg-green-500/10" },
-    { icon: Eye, label: "Visitors Today", value: visitors?.uniqueToday ?? 0, color: "text-teal-500", bg: "bg-teal-500/10" },
-    { icon: MousePointerClick, label: "Total Page Views", value: visitors?.totalVisits ?? 0, color: "text-sky-500", bg: "bg-sky-500/10" },
-    {
-      icon: PoundSterling,
-      label: "Total Revenue",
-      value: stats?.revenue != null ? `£${Number(stats.revenue).toLocaleString()}` : "£0",
-      color: "text-amber-500",
-      bg: "bg-amber-500/10",
-    },
-    { icon: FileText, label: "Published Articles", value: stats?.articles ?? 0, color: "text-rose-500", bg: "bg-rose-500/10" },
-  ];
-
-  const quickActions = [
-    { label: "Manage Courses", href: "/admin/courses", primary: true },
-    { label: "Manage Mentors", href: "/admin/mentors" },
-    { label: "Manage Users", href: "/admin/users" },
-    { label: "View Enrollments", href: "/admin/enrollments" },
-    { label: "Categories", href: "/admin/categories" },
-    { label: "Articles", href: "/admin/articles" },
-  ];
-
-  const userGrowthData = analytics?.userGrowth ?? [];
-  const enrollmentData = analytics?.enrollmentTrend ?? [];
-  const topCourses = analytics?.topCourses ?? [];
-  const roleBreakdown = analytics?.roleBreakdown ?? [];
-  const recentUsers = analytics?.recentUsers ?? [];
-
-  const combinedTrend = userGrowthData.map((u: any) => {
-    const enroll = enrollmentData.find((e: any) => e.period === u.period);
-    return { period: u.period, users: parseInt(u.count), enrollments: parseInt(enroll?.count ?? 0) };
-  });
-
-  const periodLabel = PERIODS.find(p => p.value === analyticsPeriod)?.label ?? "3M";
+  const tiles = data ? [
+    { label: "Learners", value: data.people.users },
+    { label: "Active enrolments", value: data.people.active_enrolments },
+    { label: "On waiting lists", value: data.people.waitlisted },
+    { label: "Completions", value: data.people.completions },
+  ] : [];
 
   return (
     <AdminLayout>
-      <div className="space-y-8">
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
-          <h1 className="text-2xl font-serif font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground">Platform overview — members, courses, revenue &amp; trends</p>
-        </motion.div>
+      <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.06 } } }} className="space-y-6">
+        <motion.header variants={item} className="flex items-end justify-between gap-3">
+          <div><h1 className="text-2xl font-serif font-bold">Overview</h1><p className="text-sm text-muted-foreground">What needs attention at HTB Academy today.</p></div>
+          <Link to="/admin/analytics" className="text-sm text-primary hover:underline">Site analytics</Link>
+        </motion.header>
 
-        {/* Stat Cards */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {statCards.map((s) => (
-            <Card key={s.label} className="border-border bg-card">
-              <CardContent className="p-4 flex items-center gap-3">
-                <div className={`w-11 h-11 rounded-xl ${s.bg} flex items-center justify-center shrink-0 ${s.color}`}>
-                  <s.icon size={20} />
-                </div>
-                <div className="min-w-0">
-                  {isLoading ? (
-                    <Skeleton className="h-6 w-12 mb-1" />
-                  ) : (
-                    <p className="text-xl font-bold text-foreground leading-tight">{s.value}</p>
+        {isLoading || !data ? <Skeleton className="h-64 w-full" /> : (
+          <>
+            <motion.div variants={item} className="grid grid-cols-2 lg:grid-cols-4 border border-border bg-card divide-x divide-y lg:divide-y-0 divide-border">
+              {tiles.map((t) => <div key={t.label} className="p-5"><p className="text-3xl font-semibold tabular-nums">{t.value}</p><p className="mt-1 text-xs text-muted-foreground">{t.label}</p></div>)}
+            </motion.div>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="space-y-6 lg:col-span-2">
+                <Panel title="Needs attention">
+                  {todo.length === 0 ? <p className="text-sm text-muted-foreground">Nothing needs attention.</p> : (
+                    <ul className="divide-y divide-border">{todo.map((t) => (
+                      <li key={t.text}><Link to={t.to} className="group flex items-center justify-between py-2.5 text-sm">
+                        <span className="inline-flex items-center gap-2"><AlertTriangle size={14} className="text-primary" /><b className="tabular-nums">{t.n}</b> {t.text}</span>
+                        <ArrowRight size={14} className="text-muted-foreground group-hover:text-primary" /></Link></li>
+                    ))}</ul>
                   )}
-                  <p className="text-[11px] text-muted-foreground truncate">{s.label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </motion.div>
+                </Panel>
 
-        {/* Quick Actions */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={2} className="space-y-2">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Quick Actions</h2>
-          <div className="flex flex-wrap gap-2">
-            {quickActions.map((a) => (
-              <Button
-                key={a.label}
-                size="sm"
-                variant={a.primary ? "default" : "outline"}
-                asChild
-                className={a.primary ? "bg-gradient-gold hover:opacity-90 gap-1.5" : "gap-1.5"}
-              >
-                <Link to={a.href}>
-                  {a.label} <ArrowRight size={12} />
-                </Link>
-              </Button>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Member & Enrollment Growth — full width with period picker */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={3}>
-          <Card className="border-border bg-card">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <TrendingUp size={16} className="text-primary" /> Member &amp; Enrollment Growth
-                </CardTitle>
-                <PeriodSelector value={analyticsPeriod} options={PERIODS} onChange={setAnalyticsPeriod} />
+                <Panel title="Upcoming cohorts" action={{ to: "/admin/cohorts", label: "Manage cohorts" }}>
+                  {data.cohorts.length === 0 ? <p className="text-sm text-muted-foreground">No upcoming cohorts. <Link className="text-primary hover:underline" to="/admin/cohorts">Create one</Link>.</p> : (
+                    <table className="w-full text-sm">
+                      <thead><tr className="text-left text-xs text-muted-foreground"><th className="pb-2 font-medium">Cohort</th><th className="pb-2 font-medium">Starts</th><th className="pb-2 font-medium text-right">Places</th><th className="pb-2 font-medium text-right">Waiting</th></tr></thead>
+                      <tbody className="divide-y divide-border">{data.cohorts.map((c) => (
+                        <tr key={c.id}>
+                          <td className="py-2.5"><span className="font-medium">{c.name}</span><span className="block text-xs text-muted-foreground">{c.course_title}{c.is_published ? "" : " · draft"}</span></td>
+                          <td className="py-2.5 tabular-nums"><span className="inline-flex items-center gap-1"><CalendarDays size={12} className="text-muted-foreground" />{formatDate(c.start_date)}</span></td>
+                          <td className="py-2.5 text-right tabular-nums">{c.taken}{c.capacity > 0 ? ` / ${c.capacity}` : ""}</td>
+                          <td className="py-2.5 text-right tabular-nums">{c.waiting}</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  )}
+                </Panel>
               </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {analyticsLoading ? (
-                <Skeleton className="h-56 w-full" />
-              ) : combinedTrend.length === 0 ? (
-                <div className="h-56 flex items-center justify-center text-sm text-muted-foreground">No data for this period yet</div>
-              ) : (
-                <ResponsiveContainer width="100%" height={220}>
-                  <AreaChart data={combinedTrend} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="colorEnroll" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#e67000" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#e67000" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis dataKey="period" tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip
-                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
-                    />
-                    <Area type="monotone" dataKey="users" stroke="#8b5cf6" strokeWidth={2} fill="url(#colorUsers)" name="New Members" />
-                    <Area type="monotone" dataKey="enrollments" stroke="#e67000" strokeWidth={2} fill="url(#colorEnroll)" name="Enrollments" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-              <div className="flex gap-4 mt-2">
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-3 h-0.5 bg-purple-500 inline-block rounded" /> New Members</span>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-3 h-0.5 bg-primary inline-block rounded" /> Enrollments</span>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
 
-        {/* Top Courses + Role Breakdown */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={4} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Top Courses with period picker */}
-          <Card className="border-border bg-card lg:col-span-2">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-sm font-semibold text-foreground">Top Courses by Enrollment</CardTitle>
-                <PeriodSelector value={analyticsPeriod} options={PERIODS} onChange={setAnalyticsPeriod} />
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {analyticsLoading ? (
-                <Skeleton className="h-44 w-full" />
-              ) : topCourses.length === 0 ? (
-                <div className="h-44 flex items-center justify-center text-sm text-muted-foreground">No courses yet</div>
-              ) : (
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={topCourses} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
-                    <XAxis type="number" tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <YAxis type="category" dataKey="title" tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} width={130} />
-                    <Tooltip
-                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
-                    />
-                    <Bar dataKey="enrollments" fill="#e67000" radius={[0, 4, 4, 0]} name="Enrollments" />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-              <p className="text-[10px] text-muted-foreground mt-1">Showing top 8 courses · {periodLabel} period</p>
-            </CardContent>
-          </Card>
+              <div className="space-y-6">
+                <Panel title="Money" action={{ to: "/admin/finance", label: "Finance" }}>
+                  {data.money.length === 0 ? <p className="text-sm text-muted-foreground">No payments recorded yet.</p> : (
+                    <ul className="space-y-4">{data.money.map((m) => (
+                      <li key={m.currency}>
+                        <p className="text-xs uppercase tracking-wide text-muted-foreground">{m.currency}</p>
+                        <p className="text-2xl font-semibold tabular-nums">{formatMoney(Number(m.received) - Number(m.refunded), m.currency)}</p>
+                        <p className="text-xs text-muted-foreground">net received · {formatMoney(Number(m.received_this_month), m.currency)} this month{Number(m.refunded) > 0 ? ` · ${formatMoney(Number(m.refunded), m.currency)} refunded` : ""}</p>
+                      </li>
+                    ))}</ul>
+                  )}
+                  {data.owed.length > 0 && (
+                    <div className="mt-4 border-t border-border pt-3 text-sm">{data.owed.map((o) => <p key={o.currency}><b className="tabular-nums">{formatMoney(Number(o.outstanding), o.currency)}</b> <span className="text-muted-foreground">outstanding on {o.orders} order{o.orders === 1 ? "" : "s"}</span></p>)}</div>
+                  )}
+                </Panel>
 
-          {/* Role Breakdown */}
-          <Card className="border-border bg-card">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-foreground">Member Roles</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {analyticsLoading ? (
-                <div className="flex justify-center"><Skeleton className="h-40 w-40 rounded-full" /></div>
-              ) : roleBreakdown.length === 0 ? (
-                <div className="h-40 flex items-center justify-center text-sm text-muted-foreground">No data</div>
-              ) : (
-                <>
-                  <div className="w-full">
-                    <ResponsiveContainer width="100%" height={170}>
-                      <PieChart>
-                        <Pie
-                          data={roleBreakdown.map((r: any) => ({ ...r, count: parseInt(r.count) }))}
-                          dataKey="count"
-                          nameKey="role"
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={68}
-                          innerRadius={30}
-                          paddingAngle={3}
-                        >
-                          {roleBreakdown.map((_: any, i: number) => (
-                            <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="transparent" />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          contentStyle={{
-                            background: "#ffffff",
-                            border: "1px solid #e2e8f0",
-                            borderRadius: 8,
-                            fontSize: 12,
-                            color: "#0f172a",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                          }}
-                          itemStyle={{ color: "#0f172a", fontWeight: 600 }}
-                          labelStyle={{ color: "#64748b" }}
-                          formatter={(value: any, name: any) => [value, name]}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="flex flex-wrap gap-3 justify-center mt-1">
-                    {roleBreakdown.map((r: any, i: number) => (
-                      <span key={r.role} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ background: COLORS[i % COLORS.length] }} />
-                        <span className="capitalize">{r.role}</span>
-                        <span className="font-semibold text-foreground">({parseInt(r.count)})</span>
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Visitor Traffic */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={5} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Visitor Trend with period picker */}
-          <Card className="border-border bg-card lg:col-span-2">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Eye size={16} className="text-teal-500" /> Site Traffic
-                </CardTitle>
-                <PeriodSelector value={visitorPeriod} options={VISITOR_PERIODS} onChange={setVisitorPeriod} />
+                <Panel title="Recent payments" action={{ to: "/admin/finance", label: "All" }}>
+                  {data.recent_payments.length === 0 ? <p className="text-sm text-muted-foreground"><CreditCard size={14} className="inline mr-1.5 text-primary" />No payments yet.</p> : (
+                    <ul className="divide-y divide-border">{data.recent_payments.map((p) => (
+                      <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                        <span className="min-w-0"><span className="block truncate font-medium">{p.full_name}</span><span className="block truncate text-xs text-muted-foreground">{p.course_title}</span></span>
+                        <span className="shrink-0 text-right"><span className="block tabular-nums">{formatMoney(Number(p.amount), p.currency)}</span><span className="block text-xs text-muted-foreground">{STATUS_LABEL[p.payment_status]}</span></span>
+                      </li>
+                    ))}</ul>
+                  )}
+                </Panel>
+                <Link to="/admin/users" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><Users size={14} />Manage learners and staff</Link>
               </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {visitorsLoading ? (
-                <Skeleton className="h-52 w-full" />
-              ) : (visitors?.visitTrend ?? []).length === 0 ? (
-                <div className="h-52 flex items-center justify-center text-sm text-muted-foreground">No visit data yet</div>
-              ) : (
-                <ResponsiveContainer width="100%" height={210}>
-                  <AreaChart data={visitors.visitTrend} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#14b8a6" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="colorUnique" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fontSize: 10, fill: "#888" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip
-                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
-                    />
-                    <Area type="monotone" dataKey="visits" stroke="#14b8a6" strokeWidth={2} fill="url(#colorVisits)" name="Page Views" />
-                    <Area type="monotone" dataKey="unique_visitors" stroke="#0ea5e9" strokeWidth={2} fill="url(#colorUnique)" name="Unique Visitors" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-              <div className="flex gap-4 mt-2">
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-3 h-0.5 bg-teal-500 inline-block rounded" /> Page Views</span>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-3 h-0.5 bg-sky-500 inline-block rounded" /> Unique Visitors</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Top Pages */}
-          <Card className="border-border bg-card">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <MousePointerClick size={16} className="text-sky-500" /> Top Pages
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {visitorsLoading ? (
-                <div className="px-5 py-4 space-y-2">
-                  {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
-                </div>
-              ) : (visitors?.topPages ?? []).length === 0 ? (
-                <p className="p-5 text-sm text-muted-foreground text-center">No data yet</p>
-              ) : (
-                <div className="divide-y divide-border">
-                  {(visitors.topPages as any[]).map((p: any) => (
-                    <div key={p.page} className="px-4 py-2.5 flex items-center justify-between gap-2">
-                      <p className="text-xs text-foreground truncate font-mono flex-1" title={p.page}>{p.page}</p>
-                      <div className="shrink-0 flex items-center gap-2">
-                        <span className="text-[11px] text-muted-foreground">{p.unique_views} uniq</span>
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{p.views}</Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Recent Users + Recent Enrollments */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={6} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Recent Users */}
-          <Card className="border-border bg-card">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold text-foreground">Recently Joined Members</CardTitle>
-                <Button variant="ghost" size="sm" asChild className="text-xs gap-1 text-muted-foreground hover:text-foreground h-7">
-                  <Link to="/admin/users">View all <ArrowRight size={11} /></Link>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              {analyticsLoading ? (
-                <div className="px-5 py-4 space-y-3">
-                  {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
-                </div>
-              ) : recentUsers.length === 0 ? (
-                <p className="p-5 text-sm text-muted-foreground text-center">No members yet.</p>
-              ) : (
-                <div className="divide-y divide-border">
-                  {recentUsers.map((u: any) => (
-                    <div key={u.id} className="px-5 py-3 flex items-center gap-3">
-                      {u.avatar_url ? (
-                        <img src={u.avatar_url} alt={u.full_name} className="w-8 h-8 rounded-full object-cover shrink-0" />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-500 flex items-center justify-center text-xs font-bold shrink-0">
-                          {(u.full_name || u.email || "?")[0].toUpperCase()}
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{u.full_name || "Unnamed"}</p>
-                        <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                      </div>
-                      <div className="shrink-0 flex items-center gap-1.5">
-                        {(u.roles || []).filter(Boolean).map((r: string) => (
-                          <Badge key={r} variant={r === "admin" ? "default" : "secondary"} className="text-[10px] px-1.5">{r}</Badge>
-                        ))}
-                        {(!u.roles || u.roles.filter(Boolean).length === 0) && (
-                          <Badge variant="outline" className="text-[10px] px-1.5">student</Badge>
-                        )}
-                        <span className="text-[11px] text-muted-foreground hidden sm:block">
-                          {new Date(u.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Recent Enrollments */}
-          <Card className="border-border bg-card">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold text-foreground">Recent Enrollments</CardTitle>
-                <Button variant="ghost" size="sm" asChild className="text-xs gap-1 text-muted-foreground hover:text-foreground h-7">
-                  <Link to="/admin/enrollments">View all <ArrowRight size={11} /></Link>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              {!recentEnrollments ? (
-                <div className="px-5 py-4 space-y-3">
-                  {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
-                </div>
-              ) : recentEnrollments.length === 0 ? (
-                <p className="p-5 text-sm text-muted-foreground text-center">No enrollments yet.</p>
-              ) : (
-                <div className="divide-y divide-border">
-                  {recentEnrollments.map((e: any) => (
-                    <div key={e.id} className="px-5 py-3 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-bold shrink-0">
-                        {(e.full_name || e.email || "?")[0].toUpperCase()}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{e.courses?.title || "Unknown course"}</p>
-                        <p className="text-xs text-muted-foreground truncate">{e.full_name || e.email}</p>
-                      </div>
-                      <div className="shrink-0 flex items-center gap-2">
-                        {e.completed ? (
-                          <Badge className="bg-green-500/10 text-green-500 border-0 text-[10px]">Completed</Badge>
-                        ) : e.progress > 0 ? (
-                          <Badge variant="secondary" className="text-[10px]">{e.progress}%</Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-[10px]">New</Badge>
-                        )}
-                        <p className="text-[11px] text-muted-foreground hidden sm:block">
-                          {new Date(e.enrolled_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
+            </div>
+          </>
+        )}
+      </motion.div>
     </AdminLayout>
   );
-};
-
-export default AdminDashboard;
+}

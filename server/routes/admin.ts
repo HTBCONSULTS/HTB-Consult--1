@@ -47,7 +47,8 @@ router.get("/stats", requireAdmin, async (_req, res) => {
       pool.query("SELECT COUNT(*) FROM mentors WHERE published = true"),
       pool.query("SELECT COUNT(*) FROM enrollments"),
       pool.query("SELECT COUNT(*) FROM users"),
-      pool.query("SELECT COALESCE(SUM(c.price), 0) AS total FROM enrollments e JOIN courses c ON c.id = e.course_id"),
+      // Revenue is money actually received in pounds, net of refunds, from the payment ledger (not course prices).
+      pool.query("SELECT COALESCE(SUM(CASE WHEN t.kind = 'payment' THEN t.amount ELSE -t.amount END), 0) AS total FROM payment_transactions t JOIN course_payments p ON p.id = t.payment_id WHERE p.currency = 'GBP'"),
       pool.query("SELECT COUNT(*) FROM enrollments WHERE completed = true"),
       pool.query("SELECT COUNT(*) FROM bookings WHERE status = 'confirmed'"),
       pool.query("SELECT COUNT(*) FROM articles WHERE published = true"),
