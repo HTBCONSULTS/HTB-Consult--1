@@ -1,0 +1,216 @@
+/* Signed-in portal theme. Same palette as the landing page: navy #142d4e, gold #c8a65a, cream #f7f4ed.
+   Variables are also set on :root while a portal is mounted so dialogs and menus (rendered outside it) match. */
+/* ══ Signed-in portal theme ═══════════════════════════════════════════════
+   Same palette as the public landing page: navy #142d4e, gold #c8a65a, cream #f7f4ed.
+   Variables are also set on :root while a portal is mounted so dialogs and menus
+   (rendered outside the portal element) pick up the same colours. */
+.portal[data-mode="light"], :root:has(.portal[data-mode="light"]) {
+  --background: 43 38% 96%;
+  --foreground: 213 60% 19%;
+  --card: 0 0% 100%;
+  --card-foreground: 213 60% 19%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 213 60% 19%;
+  --primary: 40 52% 56%;
+  --primary-foreground: 213 58% 15%;
+  --secondary: 43 30% 93%;
+  --secondary-foreground: 213 60% 19%;
+  --muted: 43 28% 92%;
+  --muted-foreground: 212 15% 40%;
+  --accent: 40 52% 56%;
+  --accent-foreground: 213 58% 15%;
+  --destructive: 4 74% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 20% 87%;
+  --input: 210 20% 84%;
+  --ring: 40 59% 45%;
+  --orange: 40 52% 56%;
+  --orange-light: 40 55% 66%;
+  --gold: 40 52% 56%;
+  --gold-light: 40 55% 66%;
+  --sidebar-background: 213 58% 15%;
+  --sidebar-foreground: 43 41% 95%;
+  --sidebar-primary: 40 52% 56%;
+  --sidebar-primary-foreground: 213 58% 15%;
+  --sidebar-accent: 213 50% 21%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 213 40% 24%;
+  --sidebar-ring: 40 52% 56%;
+  --section-alt: 43 30% 93%;
+  --gradient-accent: linear-gradient(135deg, #c8a65a, #e2c77e);
+}
+.portal[data-mode="dark"], :root:has(.portal[data-mode="dark"]) {
+  /* Three clearly separate layers: page (deepest), cards (lifted), raised/hover (lightest) */
+  --background: 214 56% 8%;
+  --foreground: 43 41% 95%;
+  --card: 213 44% 16%;
+  --card-foreground: 43 41% 95%;
+  --popover: 213 44% 18%;
+  --popover-foreground: 43 41% 95%;
+  --primary: 40 56% 58%;
+  --primary-foreground: 214 58% 10%;
+  --secondary: 213 40% 23%;
+  --secondary-foreground: 43 41% 95%;
+  --muted: 213 38% 21%;
+  --muted-foreground: 213 24% 74%;
+  --accent: 40 56% 58%;
+  --accent-foreground: 214 58% 10%;
+  --destructive: 4 80% 64%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 213 32% 28%;
+  --input: 213 32% 30%;
+  --ring: 40 56% 58%;
+  --orange: 40 56% 58%;
+  --orange-light: 40 55% 68%;
+  --gold: 40 56% 58%;
+  --gold-light: 40 55% 68%;
+  --sidebar-background: 214 62% 5%;
+  --sidebar-foreground: 43 41% 95%;
+  --sidebar-primary: 40 56% 58%;
+  --sidebar-primary-foreground: 214 58% 10%;
+  --sidebar-accent: 213 50% 14%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 213 40% 16%;
+  --sidebar-ring: 40 56% 58%;
+  --section-alt: 213 44% 12%;
+  --gradient-accent: linear-gradient(135deg, #c8a65a, #e2c77e);
+}
+
+/* ══ Shape, depth and motion ══════════════════════════════════════════════
+   Rule of thumb for the portal: soft, rounded containers; sharp gold rules and labels.
+   Curves are used for cards, buttons, chips, the back button and the tab bar;
+   thin square gold lines mark headings and active states, like the landing page. */
+.portal {
+  --radius: 0.75rem;
+  --portal-card-radius: 18px;
+  --gold-rgb: 200 166 90;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.portal h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.portal :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.portal main img { max-width: 100%; }
+.portal main svg { flex-shrink: 0; }
+
+/* Page background: the landing page's fine grid, a gold glow top right and a navy glow bottom left */
+.portal main {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(46rem 24rem at 92% -6%, hsl(40 52% 56% / .16), transparent 62%),
+    radial-gradient(40rem 26rem at -8% 108%, hsl(213 62% 34% / .14), transparent 62%),
+    linear-gradient(hsl(var(--foreground) / .045) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / .045) 1px, transparent 1px);
+  background-size: auto, auto, 34px 34px, 34px 34px;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) { .portal main { scroll-behavior: auto; } }
+
+/* Cards: rounded, frosted glass over the grid, with a hairline highlight on the top edge */
+.portal main .bg-card {
+  border-radius: var(--portal-card-radius);
+  background-color: hsl(var(--card) / .86);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .5), 0 1px 2px hsl(213 60% 12% / .05), 0 10px 28px -12px hsl(213 60% 12% / .16);
+}
+.portal[data-mode="dark"] main .bg-card {
+  background-color: hsl(var(--card) / .72);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .07), 0 12px 30px -12px hsl(214 70% 2% / .7);
+}
+/* Panels (title strip + body): sharp gold rule under the strip, tinted header */
+.portal main section.bg-card { overflow: hidden; }
+.portal main section > header.border-b { background: hsl(var(--muted) / .5); border-bottom-color: hsl(var(--gold) / .35); }
+/* "Halo": a second thin gold edge a few pixels outside the card, for hero cards and link cards on hover */
+.portal main .halo { outline: 1px solid hsl(var(--gold) / .38); outline-offset: 4px; }
+.portal main a.bg-card:hover, .portal main .card-lift:hover > .bg-card, .portal main .halo-hover:hover {
+  outline: 1px solid hsl(var(--gold) / .5); outline-offset: 4px;
+}
+.portal main .bg-card.transition-colors:hover { border-color: hsl(var(--gold) / .5); }
+
+/* Controls */
+.portal main [class*="rounded-full"][class*="px-"] { border-radius: 9999px; }
+.portal main input, .portal main textarea, .portal main select, .portal main [role="combobox"] { border-radius: 12px; }
+.portal[data-mode="dark"] main input, .portal[data-mode="dark"] main textarea, .portal[data-mode="dark"] main select { background-color: hsl(var(--background) / .7); }
+.portal main button.bg-primary, .portal main a.bg-primary, .portal main .bg-gradient-gold {
+  box-shadow: 0 8px 18px -8px hsl(40 52% 40% / .75); transition: transform .15s ease, box-shadow .15s ease, filter .15s;
+}
+.portal main button.bg-primary:hover, .portal main a.bg-primary:hover, .portal main .bg-gradient-gold:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.portal main button:active, .portal main a.bg-primary:active { transform: scale(.98); }
+.portal main .bg-gradient-gold { border-radius: 12px; }
+
+/* Gold text needs a darker shade on light surfaces to stay readable */
+.portal[data-mode="light"] main .text-primary { color: #82642c; }
+.portal[data-mode="light"] main .bg-primary .text-primary, .portal[data-mode="light"] main .bg-primary.text-primary-foreground { color: hsl(var(--primary-foreground)); }
+
+/* Icon chips that hover gently, like the icons on the landing page */
+.icon-chip {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 14px; flex-shrink: 0;
+  background: linear-gradient(145deg, hsl(40 60% 70% / .35), hsl(40 52% 56% / .12));
+  border: 1px solid hsl(var(--gold) / .45); color: #82642c;
+  box-shadow: 0 8px 16px -8px hsl(40 52% 40% / .6), inset 0 1px 0 hsl(0 0% 100% / .5);
+  animation: portal-float 5s ease-in-out infinite;
+}
+.portal[data-mode="dark"] .icon-chip { color: #e2c77e; box-shadow: 0 8px 18px -8px hsl(40 60% 30% / .8), inset 0 1px 0 hsl(0 0% 100% / .12); }
+@keyframes portal-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.icon-chip.delay-1 { animation-delay: -1.2s; } .icon-chip.delay-2 { animation-delay: -2.4s; } .icon-chip.delay-3 { animation-delay: -3.6s; }
+
+/* Sidebar items, tab bar, sheet, back and scroll buttons */
+.portal-nav-item { border-radius: 12px; }
+.portal-tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 22px 22px 0 0; border-top: 1px solid hsl(0 0% 100% / .1);
+  background: hsl(var(--sidebar-background) / .94) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 -10px 30px -10px hsl(214 70% 4% / .55);
+}
+.portal-tab-pill { border-radius: 9999px; transition: background-color .2s, transform .2s; }
+.portal-tab[aria-current="page"] .portal-tab-pill, .portal-tab.is-open .portal-tab-pill { background: hsl(40 52% 56% / .22); transform: translateY(-1px); }
+.portal-circle {
+  width: 40px; height: 40px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: hsl(var(--card) / .9); border: 1px solid hsl(var(--gold) / .55); color: hsl(var(--foreground));
+  box-shadow: 0 6px 16px -6px hsl(213 60% 12% / .45), 0 0 0 3px hsl(var(--gold) / .12);
+  transition: transform .15s ease, background-color .15s, box-shadow .15s;
+}
+.portal-circle:hover { background: hsl(var(--gold) / .2); }
+.portal-circle:active { transform: scale(.92); }
+.portal-fab { position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 30; width: 46px; height: 46px; animation: portal-pop .2s ease-out; }
+@media (min-width: 768px) { .portal-fab { bottom: 24px; right: 24px; } }
+@keyframes portal-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes portal-sheet-in { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+.portal-sheet { animation: portal-sheet-in .24s cubic-bezier(.2,.8,.2,1); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 50px -10px hsl(214 70% 3% / .6); }
+.portal-sheet.is-dragging { transition: none; }
+.portal-sheet:not(.is-dragging) { transition: height .25s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.2,.8,.2,1); }
+.portal-topbar { background: hsl(var(--card) / .82) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+@media (prefers-reduced-motion: reduce) { .icon-chip, .portal-fab, .portal-sheet { animation: none; } }
+
+/* ══ Fit: nothing may push the page sideways on a phone ══════════════════ */
+.portal main .grid > *, .portal main .flex > * { min-width: 0; }
+.portal main .flex > .shrink-0, .portal main .flex > [class^="w-"], .portal main .flex > [class*=" w-"] { min-width: revert; }
+/* A grid with no explicit columns would size to its widest child; give it one flexible column */
+:where(.portal main .grid) { grid-template-columns: minmax(0, 1fr); }
+.portal main .truncate { max-width: 100%; }
+.portal main h1, .portal main h2, .portal main h3, .portal main p, .portal main li { overflow-wrap: anywhere; }
+.portal main [role="tablist"] { max-width: 100%; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+.portal main [role="tablist"] > * { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .portal main table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+  .portal main { overflow-x: hidden; }
+}
+@media (max-width: 639px) {
+  .portal main .flex.items-center.justify-between { flex-wrap: wrap; row-gap: .75rem; }
+}
+
+/* Public-style pages reused inside the portal: let the portal background and text colour show through */
+.portal .htb20-landing-page { background: transparent; color: inherit; }
+.portal[data-mode="dark"] .htb20-landing-page { --htb20-navy: #f7f4ed; --htb20-cream: hsl(213 44% 16%); --htb20-line: hsl(213 32% 28%); }
+.portal[data-mode="dark"] .htb20-landing-page .bg-white { background: hsl(var(--card)); }
+.portal[data-mode="dark"] .htb20-landing-page .bg-slate-50 { background: hsl(var(--section-alt)); }
+.portal[data-mode="dark"] .htb20-landing-page .text-slate-900 { color: hsl(var(--foreground)); }
+.portal[data-mode="dark"] .htb20-landing-page .text-slate-600, .portal[data-mode="dark"] .htb20-landing-page .text-slate-500 { color: hsl(var(--muted-foreground)); }
+.portal[data-mode="dark"] .htb20-landing-page .border-slate-200, .portal[data-mode="dark"] .htb20-landing-page .border-gray-200 { border-color: hsl(var(--border)); }
+
+/* Areas that sit on a dark photo or gradient keep white text in light mode too */
+.portal .on-dark .text-white { color: #fff !important; }
+.portal .on-dark [class*="text-white/"] { color: rgb(255 255 255 / .82) !important; }
+.portal .on-dark input { color: #fff !important; }
+.portal .on-dark input::placeholder { color: rgb(255 255 255 / .6); }

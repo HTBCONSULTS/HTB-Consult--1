@@ -88,7 +88,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 
   const topbar = (
     <>
-      <div className="min-w-0">
+      <div className="min-w-0 hidden sm:block">
         <p className="text-sm font-semibold leading-tight">HTB Admin</p>
         <p className="text-[11px] text-muted-foreground leading-tight hidden sm:block">Management panel</p>
       </div>
