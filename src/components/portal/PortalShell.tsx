@@ -94,65 +94,39 @@ const ScrollButton = ({ target, watch }: { target: React.RefObject<HTMLElement>;
   );
 };
 
-type Snap = "full" | "half";
-const SNAP_VH: Record<Snap, number> = { full: 86, half: 52 };
+/** Heights the menu sheet can rest at. It can also be left anywhere in between. */
+const sheetLimits = () => {
+  const vh = window.innerHeight;
+  return { full: Math.round(vh * 0.88), half: Math.round(vh * 0.52), min: 190 };
+};
 
 /**
- * Menu sheet for phones. Drag the handle (or the title) down to make it shorter, drag further to close it,
- * drag up to open it fully. Tapping the dimmed area, pressing Escape or choosing a page also closes it.
+ * Menu sheet for phones. It rises from the tab bar: drag the tab bar (or the handle) up to any height and
+ * leave it there. Drag it down, or flick it down, and it drops back into the tab bar. Tapping the dimmed
+ * area, pressing Escape or choosing a page also closes it.
  */
-const MenuSheet = ({ groups, pathname, footer, onClose }: {
-  groups: PortalNavGroup[]; pathname: string; footer: ReactNode; onClose: () => void;
+const MenuSheet = ({ groups, pathname, footer, height, dragging, onClose, handleProps }: {
+  groups: PortalNavGroup[]; pathname: string; footer: ReactNode; height: number; dragging: boolean; onClose: () => void;
+  handleProps: React.HTMLAttributes<HTMLDivElement>;
 }) => {
-  const [snap, setSnap] = useState<Snap>("full");
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const start = useRef<{ y: number; t: number } | null>(null);
-
-  const onDown = (e: React.PointerEvent) => {
-    start.current = { y: e.clientY, t: Date.now() };
-    setDragging(true);
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (!start.current) return;
-    setDragY(Math.max(-80, e.clientY - start.current.y));
-  };
-  const onUp = (e: React.PointerEvent) => {
-    if (!start.current) return;
-    const dy = e.clientY - start.current.y;
-    const speed = dy / Math.max(1, Date.now() - start.current.t); // px per ms
-    start.current = null;
-    setDragging(false);
-    setDragY(0);
-    if (Math.abs(dy) < 6) { setSnap((s) => (s === "full" ? "half" : "full")); return; } // a tap on the handle toggles the height
-    if (dy < -50) { setSnap("full"); return; }
-    if (dy > 0) {
-      if (snap === "half" && (dy > 90 || speed > 0.5)) { onClose(); return; }
-      if (snap === "full") {
-        if (dy > 260 || speed > 1.1) onClose();
-        else if (dy > 90 || speed > 0.5) setSnap("half");
-      }
-    }
-  };
-
+  const open = height > 0;
+  const { half } = sheetLimits();
   return (
-    <div className="md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="All sections">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={onClose} />
+    <div className={`md:hidden fixed inset-0 z-50 ${open ? "" : "pointer-events-none invisible"}`} role="dialog" aria-modal={open} aria-label="All sections" aria-hidden={!open}>
+      <div className="absolute inset-0 bg-black backdrop-blur-[2px]"
+        style={{ opacity: Math.min(1, height / half) * 0.55, transition: dragging ? "none" : "opacity .25s" }} onClick={onClose} />
       <div
-        className={`portal-sheet ${dragging ? "is-dragging" : ""} absolute bottom-0 inset-x-0 flex flex-col bg-card text-card-foreground border-t-2 border-[#c8a65a]`}
-        style={{ height: `${SNAP_VH[snap]}dvh`, transform: `translateY(${Math.max(0, dragY)}px)` }}
+        className={`portal-sheet ${dragging ? "is-dragging" : ""} absolute bottom-0 inset-x-0 flex flex-col overflow-hidden bg-card text-card-foreground border-t-2 border-[#c8a65a]`}
+        style={{ height }}
       >
-        {/* Drag zone: handle + title */}
-        <div className="shrink-0 touch-none select-none cursor-grab"
-          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div className="shrink-0 touch-none select-none cursor-grab" {...handleProps}>
           <div className="flex justify-center pt-3 pb-2"><span className="h-1.5 w-12 rounded-full bg-muted-foreground/40" /></div>
           <div className="flex items-center justify-between px-5 pb-3">
             <p className="font-semibold text-lg">Menu</p>
-            <p className="text-[11px] text-muted-foreground">Swipe down to close</p>
+            <p className="text-[11px] text-muted-foreground">Drag to resize, down to close</p>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6 space-y-5 border-t border-border pt-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 space-y-5 border-t border-border pt-4">
           {groups.map((g, gi) => (
             <div key={gi}>
               {g.title && <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground mb-2 px-1">{g.title}</p>}
@@ -190,17 +164,65 @@ const MenuSheet = ({ groups, pathname, footer, onClose }: {
 const PortalShell = ({ groups, tabs, brandSubtitle, homePath, topbar, footer, children }: Props) => {
   const { pathname } = useLocation();
   const { mode } = useTheme();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [sheetH, setSheetH] = useState(0);          // visible height of the menu sheet in px; 0 = tucked into the tab bar
+  const [dragging, setDragging] = useState(false);
+  const sheetRef = useRef(0);
+  const drag = useRef<{ y: number; t: number; h0: number; active: boolean } | null>(null);
+  const suppressClick = useRef(false);
   const mainRef = useRef<HTMLElement>(null);
+  const moreOpen = sheetH > 0;
+  const setHeight = (h: number) => { sheetRef.current = h; setSheetH(h); };
+  const closeSheet = () => setHeight(0);
+  const openSheet = () => setHeight(sheetLimits().full);
 
-  useEffect(() => { setMoreOpen(false); }, [pathname]);
+  const dragProps = (getStart: () => number, tapToToggle: boolean) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      drag.current = { y: e.clientY, t: Date.now(), h0: getStart(), active: false };
+      // Follow the pointer on the window so a fast drag can leave the element without losing it
+      const move = (ev: PointerEvent) => {
+        const d = drag.current; if (!d) return;
+        const dy = d.y - ev.clientY;                          // up is positive
+        if (!d.active) {
+          if (Math.abs(dy) < 8) return;
+          d.active = true; setDragging(true);
+        }
+        setHeight(Math.max(0, Math.min(sheetLimits().full + 30, d.h0 + dy)));
+      };
+      const end = (ev: PointerEvent) => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+        const d = drag.current; drag.current = null;
+        if (!d) return;
+        if (!d.active) {
+          if (tapToToggle && ev.type === "pointerup") { const l = sheetLimits(); setHeight(sheetRef.current < l.full - 20 ? l.full : l.half); }
+          return;
+        }
+        setDragging(false);
+        suppressClick.current = true; window.setTimeout(() => { suppressClick.current = false; }, 60);
+        if (ev.type === "pointercancel") return;
+        const l = sheetLimits();
+        const v = (ev.clientY - d.y) / Math.max(1, Date.now() - d.t);   // px/ms, down is positive
+        const h = sheetRef.current;
+        if (v > 0.6 || h < 110) setHeight(0);                          // thrown down, or barely lifted: back into the tab bar
+        else if (v < -0.6) setHeight(Math.max(h, l.half));             // flicked up
+        else setHeight(Math.max(l.min, Math.min(l.full, h)));          // rests wherever it was left
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    },
+  });
+
+  useEffect(() => { setSheetH(0); sheetRef.current = 0; }, [pathname]);
   // A new page always starts at the top
   useEffect(() => { mainRef.current?.scrollTo({ top: 0, behavior: "auto" }); }, [pathname]);
   useEffect(() => {
     if (!moreOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSheet();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moreOpen]);
 
   const tabActive = tabs.some((t) => isActiveItem(t, pathname));
@@ -283,7 +305,10 @@ const PortalShell = ({ groups, tabs, brandSubtitle, homePath, topbar, footer, ch
       <ScrollButton target={mainRef as React.RefObject<HTMLElement>} watch={pathname} />
 
       {/* ── Phone tab bar ──────────────────────────────────────────────── */}
-      <nav className="portal-tabbar md:hidden fixed bottom-0 inset-x-0 z-40" aria-label="Quick navigation">
+      <nav className="portal-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 touch-none select-none" onDragStart={(e) => e.preventDefault()} aria-label="Quick navigation"
+        onClickCapture={(e) => { if (suppressClick.current) { e.preventDefault(); e.stopPropagation(); } }}
+        {...dragProps(() => 0, false)}>
+        <span className="mx-auto mt-1.5 block h-1 w-9 rounded-full bg-white/25" aria-hidden="true" />
         <ul className="grid grid-cols-5 px-1">
           {tabs.slice(0, 4).map((t) => {
             const active = isActiveItem(t, pathname);
@@ -301,7 +326,7 @@ const PortalShell = ({ groups, tabs, brandSubtitle, homePath, topbar, footer, ch
             );
           })}
           <li>
-            <button onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen}
+            <button onClick={openSheet} aria-haspopup="dialog" aria-expanded={moreOpen}
               className={`portal-tab ${!tabActive ? "is-open" : ""} w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] ${!tabActive ? "text-[#e2c77e] font-medium" : "text-white/60"}`}>
               <span className="portal-tab-pill flex items-center justify-center w-14 h-8"><MoreHorizontal size={21} /></span>
               <span>More</span>
@@ -310,7 +335,7 @@ const PortalShell = ({ groups, tabs, brandSubtitle, homePath, topbar, footer, ch
         </ul>
       </nav>
 
-      {moreOpen && <MenuSheet groups={groups} pathname={pathname} footer={footer("light")} onClose={() => setMoreOpen(false)} />}
+      <MenuSheet groups={groups} pathname={pathname} footer={footer("light")} height={sheetH} dragging={dragging} onClose={closeSheet} handleProps={dragProps(() => sheetRef.current, true)} />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import Layout from "@/components/Layout";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ const PaymentDocument = () => {
   if (isError || !data) return <p className="p-10 text-center text-muted-foreground">This document could not be found.</p>;
   const m = (n: number) => formatMoney(n, data.currency);
   return (
-    <main className="container max-w-2xl py-10">
+    <Layout>
+    <div className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
       <div className="print:hidden mb-4 flex justify-end"><Button variant="outline" size="sm" onClick={() => window.print()}><Printer size={14} className="mr-1" />Print or save as PDF</Button></div>
       <article className="rounded-md border bg-card p-8 space-y-6">
         <header className="flex items-start justify-between">
@@ -44,7 +46,8 @@ const PaymentDocument = () => {
         </table>
         <footer className="text-xs text-muted-foreground">Payment reference {data.payment_reference}</footer>
       </article>
-    </main>
+    </div>
+    </Layout>
   );
 };
 

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,8 @@ interface MyPayment {
 const MyPayments = () => {
   const { data, isLoading } = useQuery({ queryKey: ["my-payments"], queryFn: () => api.get<MyPayment[]>("/api/payments/mine") });
   return (
-    <main className="container max-w-3xl py-10">
+    <Layout>
+    <div className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
       <h1 className="text-2xl font-bold mb-1">My payments</h1>
       <p className="text-sm text-muted-foreground mb-6">Invoices, receipts and the status of each payment.</p>
       {isLoading ? <Skeleton className="h-32 w-full" /> : !data?.length ? (
@@ -45,7 +47,8 @@ const MyPayments = () => {
           ))}
         </div>
       )}
-    </main>
+    </div>
+    </Layout>
   );
 };
 

@@ -99,7 +99,7 @@ const MyLearning = () => {
           className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {stats.map((s, i) => (
             <motion.div key={s.label} initial="hidden" animate="visible" variants={scaleIn} custom={i}>
-              <div className={`rounded-xl border p-4 flex items-center gap-3 ${isDark ? `bg-gradient-to-br ${s.gradient} ${s.border}` : `bg-card shadow-sm ${s.border}`}`}>
+              <div className={`rounded-xl border p-4 flex items-center gap-3 bg-card ${s.border}`}>
                 <div className={`w-10 h-10 rounded-xl ${s.iconBg} flex items-center justify-center shrink-0`}>
                   <s.icon size={18} className={s.iconColor} />
                 </div>
