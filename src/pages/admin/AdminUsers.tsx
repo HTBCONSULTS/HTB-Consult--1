@@ -131,7 +131,7 @@ const AdminUsers = () => {
                 key={profile.id}
                 className={`border-border bg-card transition-colors ${profile.is_blocked ? "opacity-60 border-destructive/20" : "hover:border-primary/20"}`}
               >
-                <CardContent className="p-4 flex items-center gap-4">
+                <CardContent className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                   {/* Avatar */}
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
                     profile.is_blocked ? "bg-destructive/10 text-destructive" : "bg-primary/15 text-primary"
@@ -147,8 +147,8 @@ const AdminUsers = () => {
                         <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Blocked</Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-xs text-muted-foreground">{profile.email}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+                      <p className="text-xs text-muted-foreground break-all">{profile.email}</p>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>

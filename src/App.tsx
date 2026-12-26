@@ -63,7 +63,16 @@ const Cybersecurity = lazy(() => import("./pages/Cybersecurity"));
 const AdminCyberCourse = lazy(() => import("./pages/admin/AdminCyberCourse"));
 const ProgrammeRegister = lazy(() => import("./pages/ProgrammeRegister"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,            // show cached data instantly and refresh quietly in the background
+      gcTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function AppRoutes() {
   usePageTracking();

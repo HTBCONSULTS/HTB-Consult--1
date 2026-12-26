@@ -448,6 +448,17 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    id: "011_performance_indexes",
+    description: "Indexes for the queries the dashboards and lists run most often",
+    sql: `
+      CREATE INDEX IF NOT EXISTS idx_bookings_student ON bookings (student_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_bookings_mentor_date ON bookings (mentor_id, session_date);
+      CREATE INDEX IF NOT EXISTS idx_articles_published ON articles (created_at DESC) WHERE published = true;
+      CREATE INDEX IF NOT EXISTS idx_enrollments_user_status ON enrollments (user_id, status);
+      CREATE INDEX IF NOT EXISTS idx_courses_published_created ON courses (created_at DESC) WHERE published = true;
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

@@ -130,7 +130,7 @@ const AdminAnalytics = () => {
         </motion.div>
 
         {/* Stat Cards */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {statCards.map((s) => (
             <Card key={s.label} className="border-border bg-card">
               <CardContent className="p-4 flex items-center gap-3">
