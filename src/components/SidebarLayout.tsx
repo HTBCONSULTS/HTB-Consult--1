@@ -97,7 +97,7 @@ const SidebarLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div
       data-mode={mode}
-      className="flex h-screen overflow-hidden bg-background"
+      className="portal flex h-screen overflow-hidden bg-background"
     >
       {/* Mobile overlay */}
       {sidebarOpen && (
