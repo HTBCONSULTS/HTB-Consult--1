@@ -155,7 +155,7 @@ const PaymentModal = ({ open, onClose, course }: PaymentModalProps) => {
                     {/* Payment method */}
                     {hasNgn && (options.ngn || options.bank_transfer) && (
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        {(["card", ...(options.ngn ? ["ngn"] : []), ...(options.bank_transfer ? ["bank"] : [])] as const).map((m) => (
+                        {(["card", ...(options.ngn ? ["ngn"] : []), ...(options.bank_transfer ? ["bank"] : [])] as ("card" | "ngn" | "bank")[]).map((m) => (
                           <button key={m} type="button" onClick={() => { setMethod(m); setApplied(null); setCodeError(""); }}
                             className={`rounded-lg border px-3 py-2 text-left transition-colors ${method === m ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}>
                             <span className="block font-medium">{m === "card" ? "Card (GBP)" : m === "ngn" ? "Naira (Stripe)" : "Bank transfer (NGN)"}</span>
