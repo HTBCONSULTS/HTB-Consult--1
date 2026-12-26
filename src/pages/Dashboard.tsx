@@ -25,7 +25,7 @@ const COHORT_STATE: Record<MyCohort["enrolment_status"], string> = { active: "En
 
 function Panel({ title, action, children }: { title: string; action?: { to: string; label: string }; children: React.ReactNode }) {
   return (
-    <motion.section variants={item} className="border border-border bg-card">
+    <motion.section variants={item} className="border border-border bg-card halo-hover">
       <header className="flex items-center justify-between border-b border-border px-5 py-3">
         <h2 className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">{title}</h2>
         {action && <Link to={action.to} className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1">{action.label}<ArrowRight size={12} /></Link>}
@@ -79,11 +79,12 @@ export default function Dashboard() {
           <Button asChild variant="outline"><Link to="/courses">Browse courses</Link></Button>
         </motion.header>
 
-        <motion.div variants={item} className="grid grid-cols-2 lg:grid-cols-4 border border-border bg-card divide-x divide-y lg:divide-y-0 divide-border">
-          {tiles.map((t) => (
-            <div key={t.label} className="p-5">
-              <t.icon size={16} className="text-primary" />
-              <p className="mt-3 text-3xl font-semibold tabular-nums">{stats.isLoading ? <Skeleton className="h-8 w-10" /> : t.value ?? 0}</p>
+        <motion.div variants={item} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {tiles.map((t, i) => (
+            <div key={t.label} className="bg-card border border-border p-4 sm:p-5 halo-hover relative overflow-hidden">
+              <span className="absolute top-0 left-5 h-[3px] w-10 bg-[#c8a65a]" />
+              <span className={`icon-chip delay-${i % 4}`}><t.icon size={18} /></span>
+              <p className="mt-4 text-3xl font-semibold tabular-nums">{stats.isLoading ? <Skeleton className="h-8 w-10" /> : t.value ?? 0}</p>
               <p className="text-xs text-muted-foreground mt-1">{t.label}</p>
             </div>
           ))}

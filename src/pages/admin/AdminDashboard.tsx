@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, CalendarDays, CreditCard, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Award, BookOpen, CalendarDays, Clock, CreditCard, Users } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -44,10 +44,10 @@ export default function AdminDashboard() {
   ].filter((t) => t.n > 0) : [];
 
   const tiles = data ? [
-    { label: "Learners", value: data.people.users },
-    { label: "Active enrolments", value: data.people.active_enrolments },
-    { label: "On waiting lists", value: data.people.waitlisted },
-    { label: "Completions", value: data.people.completions },
+    { label: "Learners", value: data.people.users, icon: Users },
+    { label: "Active enrolments", value: data.people.active_enrolments, icon: BookOpen },
+    { label: "On waiting lists", value: data.people.waitlisted, icon: Clock },
+    { label: "Completions", value: data.people.completions, icon: Award },
   ] : [];
 
   return (
@@ -60,8 +60,15 @@ export default function AdminDashboard() {
 
         {isLoading || !data ? <Skeleton className="h-64 w-full" /> : (
           <>
-            <motion.div variants={item} className="grid grid-cols-2 lg:grid-cols-4 border border-border bg-card divide-x divide-y lg:divide-y-0 divide-border">
-              {tiles.map((t) => <div key={t.label} className="p-5"><p className="text-3xl font-semibold tabular-nums">{t.value}</p><p className="mt-1 text-xs text-muted-foreground">{t.label}</p></div>)}
+            <motion.div variants={item} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {tiles.map((t, i) => (
+                <div key={t.label} className="relative overflow-hidden border border-border bg-card p-4 sm:p-5 halo-hover">
+                  <span className="absolute top-0 left-5 h-[3px] w-10 bg-[#c8a65a]" />
+                  <span className={`icon-chip delay-${i % 4}`}><t.icon size={18} /></span>
+                  <p className="mt-4 text-3xl font-semibold tabular-nums">{t.value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t.label}</p>
+                </div>
+              ))}
             </motion.div>
 
             <div className="grid gap-6 lg:grid-cols-3">

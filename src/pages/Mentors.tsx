@@ -46,7 +46,7 @@ const Mentors = () => {
     <Layout>
       <div className="htb20-landing-page">
       {/* Page banner */}
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden on-dark">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1280&q=72&auto=format&fit=crop"
