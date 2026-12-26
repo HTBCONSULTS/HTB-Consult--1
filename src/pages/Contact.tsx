@@ -16,9 +16,10 @@ import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { fadeUp } from "@/lib/animations";
 import { api } from "@/lib/api";
+import { useFaqs } from "@/hooks/use-site-content";
 import "./LandingV2.css";
 
-const faqs = [
+const defaultFaqs = [
   { q: "Do I need previous experience?", a: "Foundation programmes are intended for beginners; advanced programmes may have entry requirements." },
   { q: "Can I study while working?", a: "Our planned flexible format is designed around existing commitments. Check the published cohort timetable before enrolling." },
   { q: "How do I register?", a: "Choose a training area and register your interest. Confirmed cohorts will have their own registration journey; registering interest does not secure a place." },
@@ -71,6 +72,9 @@ const contactMethods = [
 ];
 
 const Contact = () => {
+  const siteFaqs = useFaqs().data;
+  // Published FAQs from Admin > Site content replace the built-in list as soon as there is at least one.
+  const faqs = siteFaqs && siteFaqs.length > 0 ? siteFaqs.map((f) => ({ q: f.question, a: f.answer })) : defaultFaqs;
   const { toast } = useToast();
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [sending, setSending] = useState(false);

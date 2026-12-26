@@ -5,11 +5,13 @@ import Reveal from "@/components/Reveal";
 import { FOLDERS } from "@/lib/pathways";
 import CohortCard from "@/components/CohortCard";
 import { useCohorts } from "@/hooks/use-cohorts";
+import { useAnnouncements } from "@/hooks/use-site-content";
 import { programmeRegisterHref } from "@/lib/programmes";
 import "./LandingV2.css";
 
 const TrainingCalendar = () => {
   const { data: cohorts } = useCohorts();
+  const announcements = useAnnouncements().data ?? [];
   const hasCohorts = (cohorts ?? []).length > 0;
   return (
   <Layout>
@@ -33,6 +35,20 @@ const TrainingCalendar = () => {
             </div>
           </div>
         </section>
+
+        {announcements.length > 0 && (
+          <section className="container mx-auto px-6 lg:px-12 pt-10" aria-label="Announcements">
+            <ul className="space-y-3">
+              {announcements.slice(0, 3).map((a) => (
+                <li key={a.id} className="border border-border bg-card p-4">
+                  <p className="font-semibold">{a.title}</p>
+                  {a.body && <p className="text-sm text-muted-foreground mt-1">{a.body}</p>}
+                  {a.link && (a.link.startsWith("/") ? <Link to={a.link} className="text-sm underline mt-1 inline-block">Read more</Link> : <a href={a.link} rel="noopener noreferrer" className="text-sm underline mt-1 inline-block">Read more</a>)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {hasCohorts && (
           <section className="py-16 lg:py-20" aria-labelledby="cohort-heading">

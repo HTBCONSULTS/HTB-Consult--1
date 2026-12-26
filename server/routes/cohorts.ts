@@ -6,6 +6,8 @@ import { recordAudit } from "../lib/audit.js";
 import { availability, REASON_TEXT } from "../lib/cohortRules.js";
 import { SEATS_TAKEN_SQL, enrolLearnerInCohort } from "../lib/cohortSeat.js";
 import { parseCohortInput } from "../lib/cohortInput.js";
+import { queueEmail, courseVars } from "../lib/notify.js";
+import { appBaseUrl } from "../lib/appUrl.js";
 import { failed, waitlistPosition, joinWaitlist } from "../lib/enrolmentOps.js";
 import { withTransaction } from "../lib/tx.js";
 import { logger } from "../lib/logger.js";
@@ -200,6 +202,15 @@ adminRouter.patch("/:id", manage, async (req: AuthRequest, res) => {
       [v.course_id, v.name, v.start_date, v.end_date, v.registration_opens, v.registration_closes, v.session_days, v.session_time,
        v.timezone, v.tutor_id, v.tutor_name, v.capacity, v.delivery_method, v.meeting_url, v.venue, v.status, v.is_published, req.params.id]
     );
+    // Tell enrolled learners when anything about the schedule or joining details changed.
+    const watched: [string, string][] = [["start_date", "Start date"], ["end_date", "End date"], ["session_days", "Training days"], ["session_time", "Session time"], ["timezone", "Timezone"], ["delivery_method", "Delivery"], ["venue", "Venue"], ["meeting_url", "Joining link"]];
+    const day = (x: unknown) => (x instanceof Date ? `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}` : String(x ?? ""));
+    const changes = watched.filter(([k]) => day(current[0][k]) !== day(rows[0][k])).map(([k, label]) => (k === "meeting_url" ? `${label}: updated, see your dashboard` : `${label}: ${day(rows[0][k]) || "to be confirmed"}`));
+    if (changes.length && ["upcoming", "open", "in_progress"].includes(rows[0].status)) {
+      const vars = { ...(await courseVars(pool, rows[0].course_id, rows[0].id)), details: changes.join("\n") };
+      const learners = await pool.query("SELECT user_id FROM enrollments WHERE cohort_id = $1 AND status IN ('active','pending')", [rows[0].id]);
+      for (const l of learners.rows) await queueEmail(pool, { userId: l.user_id, template: "schedule_change", vars, link: `${appBaseUrl()}/my-learning` });
+    }
     await recordAudit(pool, { actor: req.user, action: "cohort.update", entityType: "cohort", entityId: String(req.params.id),
       details: { name: v.name, status: v.status, previousStatus: current[0].status, capacity: v.capacity } });
     return res.json(rows[0]);

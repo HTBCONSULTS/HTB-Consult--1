@@ -1,5 +1,7 @@
 import { availability } from "./cohortRules.js";
 import { lockCohort, type Db } from "./cohortSeat.js";
+import { queueEmail, courseVars } from "./notify.js";
+import { appBaseUrl } from "./appUrl.js";
 
 export type EnrolType = "standard" | "complimentary" | "sponsored" | "manual";
 
@@ -52,6 +54,10 @@ export async function promoteWaitlist(db: Db, cohortId: string | null): Promise<
       paid ? `A place has opened in "${next.title}". Complete your registration to confirm it.` : `You now have a place on "${next.title}".`,
       `/course/${next.course_id}`
     );
+    await queueEmail(db, {
+      userId: next.user_id, template: paid ? "waitlist_offer" : "enrolment_confirmation",
+      vars: await courseVars(db, next.course_id, cohortId), link: `${appBaseUrl()}/course/${next.course_id}`,
+    });
     promoted.push(next.id);
     room -= 1;
   }
@@ -171,6 +177,7 @@ export async function adminEnrol(
     id = ins.rows[0].id;
   }
   const c = await db.query(`SELECT title FROM courses WHERE id = $1`, [args.courseId]);
+  await queueEmail(db, { userId: args.userId, template: "enrolment_confirmation", vars: await courseVars(db, args.courseId, args.cohortId ?? null), link: `${appBaseUrl()}/course/${args.courseId}` });
   await notify(db, args.userId, "success", "Enrolment confirmed", `You have been enrolled in "${c.rows[0]?.title ?? "the course"}". You can now access it.`, `/course/${args.courseId}`);
   return { ok: true, enrolmentId: id };
 }

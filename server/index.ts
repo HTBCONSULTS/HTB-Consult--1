@@ -31,6 +31,9 @@ import dashboardRoutes from "./routes/dashboard.js";
 import uploadRoutes from "./routes/upload.js";
 import paymentsRoutes from "./routes/payments.js";
 import cybersecurityRoutes from "./routes/cybersecurity.js";
+import adminCommsRoutes from "./routes/adminComms.js";
+import { publicRouter as contentPublic, adminRouter as contentAdmin } from "./routes/content.js";
+import { startMailWorker } from "./lib/notify.js";
 import adminPaymentRoutes from "./routes/adminPayments.js";
 import enrolmentOpsRoutes from "./routes/enrolmentOps.js";
 import { publicRouter as cohortRoutes, adminRouter as adminCohortRoutes } from "./routes/cohorts.js";
@@ -247,6 +250,9 @@ app.use("/api/cohorts", cohortRoutes);
 app.use("/api/admin/cohorts", adminCohortRoutes);
 app.use("/api/admin/enrolments", enrolmentOpsRoutes);
 app.use("/api/admin/finance", adminPaymentRoutes);
+app.use("/api/admin/communications", adminCommsRoutes);
+app.use("/api/admin/content", contentAdmin);
+app.use("/api/content", contentPublic);
 app.use("/api/cyber-course", cyberCourseRoutes);
 app.use("/api/contact", contactRoutes);
 
@@ -277,5 +283,6 @@ const HOST = "0.0.0.0";
 app.listen(Number(PORT), HOST, () => {
   logger.info(`Server listening on http://${HOST}:${PORT}`);
   // Creates the bootcamp day courses up front so they show in the catalogue straight away.
+  startMailWorker(pool);
   ensureCyberTables().catch(err => logger.error("CYBER COURSE setup failed", { message: err?.message }));
 });
