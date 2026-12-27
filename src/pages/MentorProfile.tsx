@@ -37,7 +37,7 @@ const MentorProfile = () => {
     const mentor = data.mentor;
     const pathname = `/mentor/${encodeURIComponent(String(mentor.id || id || ""))}`;
     const canonical = `${SITE_ORIGIN}${pathname}`;
-    const description = String(mentor.bio || `${mentor.name}${mentor.title ? ` — ${mentor.title}` : ""} is an HTB Consult Academy industry mentor.`)
+    const description = String(mentor.bio || `${mentor.name}${mentor.title ? ` — ${mentor.title}` : ""} is an HTB Academy industry mentor.`)
       .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155);
     const image = mentor.avatar_url && /^https?:\/\//i.test(mentor.avatar_url) ? mentor.avatar_url : undefined;
     setSeoMetadata({
@@ -62,7 +62,7 @@ const MentorProfile = () => {
             description,
             url: canonical,
             ...(image ? { image } : {}),
-            worksFor: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+            worksFor: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
           },
         },
       ],

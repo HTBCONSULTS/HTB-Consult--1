@@ -1,5 +1,7 @@
 import { ArrowRight, CalendarDays, Clock3, Mail } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import RegisterInterestDialog from "@/components/RegisterInterestDialog";
 import Layout from "@/components/Layout";
 import Reveal from "@/components/Reveal";
 import { FOLDERS } from "@/lib/pathways";
@@ -13,6 +15,8 @@ const TrainingCalendar = () => {
   const { data: cohorts } = useCohorts();
   const announcements = useAnnouncements().data ?? [];
   const hasCohorts = (cohorts ?? []).length > 0;
+  const [interestOpen, setInterestOpen] = useState(false);
+  const confirmedKeys = new Set((cohorts ?? []).map((c) => FOLDERS.find((f) => f.key === c.course_category || f.aliases.includes(c.course_category))?.key));
   return (
   <Layout>
     <div className="htb20-landing-page">
@@ -25,7 +29,7 @@ const TrainingCalendar = () => {
               <Reveal onLoad index={1}><h1 className="text-5xl md:text-6xl font-normal text-[#142d4e] leading-tight mt-4 mb-6">Training Calendar</h1></Reveal>
               <Reveal onLoad index={2}><p className="htb20-page-intro">Explore the Academy’s planned learning formats and register your interest while cohort dates are being confirmed.</p></Reveal>
               <Reveal onLoad index={3} className="flex flex-wrap gap-3 mt-8">
-                <Link to="/contact" className="inline-flex items-center gap-2 rounded px-5 py-3 font-semibold" style={{ background: "#c8a65a", color: "#10233c" }}>Register your interest <ArrowRight size={16} /></Link>
+                <button type="button" onClick={() => setInterestOpen(true)} className="inline-flex items-center gap-2 rounded px-5 py-3 font-semibold" style={{ background: "#c8a65a", color: "#10233c" }}>Register your interest <ArrowRight size={16} /></button>
                 <Link to="/courses" className="inline-flex items-center gap-2 rounded border px-5 py-3 font-semibold" style={{ borderColor: "#142d4e", color: "#142d4e" }}>Explore courses <ArrowRight size={16} /></Link>
               </Reveal>
             </div>
@@ -54,7 +58,7 @@ const TrainingCalendar = () => {
           <section className="py-16 lg:py-20" aria-labelledby="cohort-heading">
             <div className="container mx-auto px-6 lg:px-12">
               <span className="htb20-page-label">Scheduled cohorts</span>
-              <h2 id="cohort-heading" className="text-4xl font-normal text-[#142d4e] mt-3 mb-8">Upcoming and current training</h2>
+              <h2 id="cohort-heading" className="text-4xl font-normal text-[#142d4e] mt-3 mb-8">Confirmed cohort dates, times and fees</h2>
               <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
                 {cohorts!.map((c) => (
                   <CohortCard
@@ -96,7 +100,7 @@ const TrainingCalendar = () => {
                   {FOLDERS.map((p, i) => (
                     <Reveal key={p.key} index={i} className="py-4 border-b" style={{ borderColor: "#dce2e8" }}>
                       <strong className="block text-[#142d4e]">{p.label}</strong>
-                      <span className="text-sm text-[#596779]">Upcoming cohort · date to be confirmed</span>
+                      <span className="text-sm text-[#596779]">{confirmedKeys.has(p.key) ? "Confirmed cohort listed above" : "Upcoming cohort · date to be confirmed"}</span>
                     </Reveal>
                   ))}
                 </div>
@@ -107,6 +111,7 @@ const TrainingCalendar = () => {
         </section>
       </main>
     </div>
+  <RegisterInterestDialog open={interestOpen} onOpenChange={setInterestOpen} />
   </Layout>
   );
 };

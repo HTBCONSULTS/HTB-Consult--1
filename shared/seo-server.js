@@ -61,7 +61,7 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "HTB Consult Academy",
+    name: "HTB Academy",
     url: SITE_ORIGIN,
     parentOrganization: {
       "@type": "Organization",
@@ -95,8 +95,8 @@ export function siteBreadcrumb(pathname, currentLabel) {
 export function sendSeoDocument(res, options) {
   const {
     pathname = "/",
-    title = "HTB Consult Academy",
-    description = "Practical training and professional learning from HTB Consult Academy.",
+    title = "HTB Academy",
+    description = "Practical training and professional learning from HTB Academy.",
     h1 = title,
     image = SOCIAL_IMAGE_URL,
     body = "",
@@ -126,12 +126,12 @@ export function sendSeoDocument(res, options) {
     <meta name="robots" content="${robots}" />
     <link rel="canonical" href="${escapeHtml(canonical)}" />
     <meta property="og:type" content="${escapeHtml(type)}" />
-    <meta property="og:site_name" content="HTB Consult Academy" />
+    <meta property="og:site_name" content="HTB Academy" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${escapeHtml(canonical)}" />
     <meta property="og:image" content="${escapeHtml(image)}" />
-    <meta property="og:image:alt" content="HTB Consult Academy" />
+    <meta property="og:image:alt" content="HTB Academy" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
@@ -141,7 +141,7 @@ export function sendSeoDocument(res, options) {
   </head>
   <body>
     <div id="seo-rendered-content" class="seo-fallback">
-      <header><a href="${SITE_ORIGIN}/" aria-label="HTB Consult Academy home">HTB Consult Academy</a></header>
+      <header><a href="${SITE_ORIGIN}/" aria-label="HTB Academy home">HTB Academy</a></header>
       <main><h1>${escapeHtml(h1)}</h1><p>${escapeHtml(description)}</p>${body}</main>
     </div>
     <div id="root"></div>

@@ -31,13 +31,13 @@ const differentiators = [
   {
     icon: Target,
     title: "Practical & Hands-on Learning",
-    desc: "Real projects, case studies and simulations to build job-ready skills.",
+    desc: "Case studies, scenarios and guided exercises that build skills you can use at work.",
     color: "bg-primary/10 text-primary",
   },
   {
     icon: UserCheck,
     title: "Industry Experienced Mentorship",
-    desc: "Learn from senior Business Analysts with years of real-world experience.",
+    desc: "Learn from experienced practitioners across business, technology, delivery and leadership.",
     color: "bg-blue-500/10 text-blue-500",
   },
   {
@@ -54,14 +54,14 @@ const differentiators = [
   },
   {
     icon: FileCheck,
-    title: "Tools & Templates Included",
-    desc: "Access real BA tools, templates and frameworks used in the industry.",
+    title: "Practical Tools & Resources",
+    desc: "Course resources, templates and frameworks you can reuse in your own work.",
     color: "bg-emerald-500/10 text-emerald-500",
   },
   {
     icon: Users,
-    title: "Trusted by Learners",
-    desc: "A growing community of aspiring and practising Business Analysts.",
+    title: "A Supportive Community",
+    desc: "Learn alongside students, graduates, working professionals and career changers.",
     color: "bg-rose-500/10 text-rose-500",
   },
 ];
@@ -75,17 +75,17 @@ const approachSteps = [
   {
     icon: BookOpen,
     title: "Strong Foundation",
-    desc: "We build your BA foundation with proven concepts and best practices.",
+    desc: "We build a solid foundation in your chosen discipline with proven concepts and good practice.",
   },
   {
     icon: Target,
     title: "Practical Application",
-    desc: "We apply learning through scenarios, case studies and real-world simulations.",
+    desc: "We apply learning through scenarios, case studies and practical workshops.",
   },
   {
     icon: Building2,
     title: "Industry Exposure",
-    desc: "We expose you to real projects, domain knowledge and industry expectations.",
+    desc: "We connect your learning to real workplace situations and professional expectations.",
   },
   {
     icon: TrendingUp,
@@ -97,14 +97,14 @@ const approachSteps = [
 const gains = [
   {
     icon: GraduationCap,
-    title: "Job-Ready Skills",
-    desc: "Develop the skills and competencies required to perform confidently as a Business Analyst.",
+    title: "Practical Skills",
+    desc: "Develop the capability to perform confidently in your chosen field.",
     color: "bg-primary/10 text-primary",
   },
   {
     icon: Briefcase,
     title: "Practical Experience",
-    desc: "Work on realistic scenarios and build a portfolio that sets you apart.",
+    desc: "Work through realistic scenarios and build evidence of what you can do.",
     color: "bg-blue-500/10 text-blue-500",
   },
   {
@@ -121,8 +121,8 @@ const gains = [
   },
   {
     icon: Award,
-    title: "Recognised Certificate",
-    desc: "Earn a certificate that validates your skills and completing journey.",
+    title: "Certificate of Completion",
+    desc: "Receive a certificate of completion when you meet the requirements set for your programme.",
     color: "bg-emerald-500/10 text-emerald-500",
   },
   {
@@ -136,26 +136,26 @@ const gains = [
 const audiences = [
   {
     icon: GraduationCap,
-    title: "Aspiring Business Analysts",
-    desc: "Start your BA journey with the right foundation.",
+    title: "Students & Graduates",
+    desc: "Start your career with a clear, structured foundation.",
     color: "bg-primary/10 text-primary",
   },
   {
     icon: RefreshCw,
     title: "Career Changers",
-    desc: "Transition into Business Analysis with confidence.",
+    desc: "Move into a new field with confidence and support.",
     color: "bg-blue-500/10 text-blue-500",
   },
   {
     icon: Star,
-    title: "Existing BAs",
-    desc: "Strengthen your practical skills and advance your career.",
+    title: "Team Leaders & Managers",
+    desc: "Strengthen leadership, delivery and change skills for your team.",
     color: "bg-amber-500/10 text-amber-500",
   },
   {
     icon: Briefcase,
     title: "Professionals",
-    desc: "Upskill and add value in digital transformation initiatives.",
+    desc: "Upskill and add value in digital, delivery and transformation work.",
     color: "bg-purple-500/10 text-purple-500",
   },
 ];
@@ -171,7 +171,7 @@ const About = () => {
       <section className="relative overflow-hidden min-h-[60vh] flex items-center -mt-[72px] pt-[72px]">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1573164713988-8665fc963095?w=1920&q=80&auto=format&fit=crop"
+            src="/photos/meeting.webp"
             alt=""
             className="w-full h-full object-cover object-center"
           />
@@ -211,7 +211,7 @@ const About = () => {
               <motion.p variants={fadeUp} custom={3}
                 className="text-base lg:text-lg text-white/70 leading-[1.8] max-w-lg"
               >
-                We don't just teach theory. We build confident, practical Business Analysts ready to create real impact.
+                We don't just teach theory. We help people build the practical confidence to create real impact in their work.
               </motion.p>
             </motion.div>
 
@@ -480,7 +480,7 @@ const About = () => {
                 Ready to build a career that creates impact?
               </h2>
               <p className="text-sm text-white/50 leading-relaxed">
-                Join HTB Academy and take the next step towards a future ready career in Business Analysis.
+                Join HTB Academy and take the next step in your professional growth across business, technology, delivery and leadership.
               </p>
             </div>
 

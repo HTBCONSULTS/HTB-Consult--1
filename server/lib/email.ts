@@ -78,12 +78,12 @@ export function buildVerificationEmailHtml(verifyUrl: string, userName: string) 
   <div class="wrapper">
     <div class="card">
       <div class="header">
-        <h1>HTB Consult Academy</h1>
+        <h1>HTB Academy</h1>
         <p>Account Verification</p>
       </div>
       <div class="body">
         <p>Hi ${userName || "there"},</p>
-        <p>Welcome to HTB Consult Academy! To activate your account and start learning, please verify your email address by clicking the button below. This link expires in <strong style="color:#e67000">24 hours</strong>.</p>
+        <p>Welcome to HTB Academy! To activate your account and start learning, please verify your email address by clicking the button below. This link expires in <strong style="color:#e67000">24 hours</strong>.</p>
         <p style="text-align:center">
           <a href="${verifyUrl}" class="btn">Verify My Email</a>
         </p>
@@ -149,7 +149,7 @@ export function buildResetEmailHtml(resetUrl: string, userName: string, includeC
   <div class="wrapper">
     <div class="card">
       <div class="header">
-        <h1>HTB Consult Academy</h1>
+        <h1>HTB Academy</h1>
         <p>Password Reset Request</p>
       </div>
       <div class="body">
@@ -157,7 +157,7 @@ export function buildResetEmailHtml(resetUrl: string, userName: string, includeC
         ${cyberWelcome}
         ${whatsappInvite}
         ${zoomReminder}
-        <p>We received a request to reset the password for your HTB Consult Academy account. Click the button below to set a new password. This link expires in <strong style="color:#e67000">1 hour</strong>.</p>
+        <p>We received a request to reset the password for your HTB Academy account. Click the button below to set a new password. This link expires in <strong style="color:#e67000">1 hour</strong>.</p>
         <p style="text-align:center">
           <a href="${resetUrl}" class="btn">Reset My Password</a>
         </p>

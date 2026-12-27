@@ -1,5 +1,5 @@
-import { CalendarDays, Clock3, MapPin, UserRound } from "lucide-react";
-import { formatDate, spacesText, STATUS_LABEL, type Cohort } from "@/hooks/use-cohorts";
+import { CalendarDays, Clock3, MapPin, UserRound, Timer, Tag } from "lucide-react";
+import { cohortDuration, cohortFee, formatDate, spacesText, STATUS_LABEL, type Cohort } from "@/hooks/use-cohorts";
 
 interface Props {
   cohort: Cohort;
@@ -32,10 +32,16 @@ const CohortCard = ({ cohort: c, showCourse = false, action }: Props) => {
       <ul className="mt-4 space-y-2 text-sm text-[#3d4b5c]">
         <li className="flex gap-2"><CalendarDays size={16} className="mt-0.5 shrink-0 text-[#82642c]" aria-hidden="true" />
           <span>{formatDate(c.start_date)}{c.end_date ? ` to ${formatDate(c.end_date)}` : ""}</span></li>
+        {cohortDuration(c) && (
+          <li className="flex gap-2"><Timer size={16} className="mt-0.5 shrink-0 text-[#82642c]" aria-hidden="true" />
+            <span>Duration: {cohortDuration(c)}</span></li>
+        )}
         {(c.session_days || c.session_time) && (
           <li className="flex gap-2"><Clock3 size={16} className="mt-0.5 shrink-0 text-[#82642c]" aria-hidden="true" />
             <span>{[c.session_days, c.session_time].filter(Boolean).join(", ")}{c.timezone ? ` (${c.timezone})` : ""}</span></li>
         )}
+        <li className="flex gap-2"><Tag size={16} className="mt-0.5 shrink-0 text-[#82642c]" aria-hidden="true" />
+          <span>Fee: <strong className="text-[#142d4e]">{cohortFee(c)}</strong></span></li>
         {where && (
           <li className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-[#82642c]" aria-hidden="true" /><span>{where}</span></li>
         )}

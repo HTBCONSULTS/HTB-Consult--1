@@ -65,3 +65,24 @@ export const STATUS_LABEL: Record<Cohort["effective_status"], string> = {
 export type MyCohort = Cohort & { enrolment_status: "active" | "pending" | "waitlisted" | "deferred"; waitlist_position?: number };
 export const useMyCohorts = (enabled = true) =>
   useQuery({ queryKey: ["cohorts", "mine"], enabled, queryFn: () => api.get<MyCohort[]>("/api/cohorts/mine") });
+
+/** Length of a cohort from its start and end dates, e.g. "5 days" or "6 weeks". */
+export function cohortDuration(c: Pick<Cohort, "start_date" | "end_date">): string | null {
+  if (!c.start_date || !c.end_date) return null;
+  const ms = Date.parse(c.end_date.slice(0, 10) + "T12:00:00Z") - Date.parse(c.start_date.slice(0, 10) + "T12:00:00Z");
+  if (!Number.isFinite(ms) || ms < 0) return null;
+  const days = Math.round(ms / 86400000) + 1;
+  if (days < 14) return `${days} day${days === 1 ? "" : "s"}`;
+  const weeks = Math.round(days / 7);
+  return `${weeks} weeks`;
+}
+
+/** Fee line for a cohort: pounds and, where set, naira. A zero price is shown as Free. */
+export function cohortFee(c: Pick<Cohort, "price" | "price_ngn">): string {
+  const gbp = Number(c.price);
+  if (!gbp && !c.price_ngn) return "Free";
+  const parts: string[] = [];
+  if (gbp > 0) parts.push(`£${gbp.toLocaleString("en-GB", { maximumFractionDigits: 2 })}`);
+  if (c.price_ngn && Number(c.price_ngn) > 0) parts.push(`₦${Number(c.price_ngn).toLocaleString("en-NG")}`);
+  return parts.join(" · ");
+}

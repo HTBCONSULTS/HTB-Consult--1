@@ -111,7 +111,7 @@ const ArticleReader = () => {
     if (article) {
       const pathname = `/blog/${encodeURIComponent(article.slug || slug || "")}`;
       const canonical = `${SITE_ORIGIN}${pathname}`;
-      const description = String(article.excerpt || article.content || `Read ${article.title} from HTB Consult Academy.`)
+      const description = String(article.excerpt || article.content || `Read ${article.title} from HTB Academy.`)
         .replace(/<[^>]*>/g, " ").replace(/[#*_>`~|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 155);
       const image = article.cover_image_url && /^https?:\/\//i.test(article.cover_image_url) ? article.cover_image_url : undefined;
       const datePublished = article.created_at && !Number.isNaN(Date.parse(article.created_at))
@@ -136,16 +136,16 @@ const ArticleReader = () => {
             description,
             mainEntityOfPage: canonical,
             datePublished,
-            author: { "@type": "Organization", name: article.author_name || "HTB Consult Academy" },
-            publisher: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+            author: { "@type": "Organization", name: article.author_name || "HTB Academy" },
+            publisher: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
             ...(image ? { image } : {}),
           },
         ],
       });
     } else if (isError) {
       setSeoMetadata({
-        title: "Article not found | HTB Consult Academy",
-        description: "Browse practical insights and learning resources from HTB Consult Academy.",
+        title: "Article not found | HTB Academy",
+        description: "Browse practical insights and learning resources from HTB Academy.",
         pathname: `/blog/${encodeURIComponent(slug || "")}`,
         noindex: true,
       });
@@ -269,7 +269,7 @@ const ArticleReader = () => {
               <div>
                 <p className="text-sm font-medium text-foreground">{article.author_name || "HTB Team"}</p>
                 <p className="text-xs text-muted-foreground capitalize">
-                  {article.author_role === "admin" ? "HTB Consult Team" : "Mentor"}
+                  {article.author_role === "admin" ? "HTB Academy Team" : "Mentor"}
                 </p>
               </div>
             </div>
@@ -323,7 +323,7 @@ const ArticleReader = () => {
                 <div>
                   <p className="text-sm font-semibold text-foreground">About {article.author_name || "the author"}</p>
                   <p className="text-xs text-muted-foreground capitalize">
-                    {article.author_role === "admin" ? "HTB Consult Team" : "Mentor"}
+                    {article.author_role === "admin" ? "HTB Academy Team" : "Mentor"}
                   </p>
                 </div>
               </div>

@@ -73,7 +73,7 @@ const Blog = () => {
             </div>
             <div>
               <h1 className="text-xl lg:text-2xl font-serif font-bold text-white text-shadow-lg">Blog</h1>
-              <p className="text-xs text-white/80 text-shadow">Insights, guides and updates from the HTB Consult team</p>
+              <p className="text-xs text-white/80 text-shadow">Insights, guides and updates from the HTB Academy team</p>
             </div>
           </motion.div>
 

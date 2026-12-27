@@ -108,7 +108,7 @@ const ResetPassword = () => {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <h2 className="font-serif text-2xl font-bold text-foreground mb-1">Set New Password</h2>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Choose a strong password for your HTB Consult Academy account.
+                    Choose a strong password for your HTB Academy account.
                   </p>
 
                   <div>

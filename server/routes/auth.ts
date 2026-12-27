@@ -26,9 +26,9 @@ async function sendVerificationEmail(userId: string, email: string, fullName: st
 
   await sendEmail({
     to: email,
-    subject: "Verify your HTB Consult Academy email address",
+    subject: "Verify your HTB Academy email address",
     html: buildVerificationEmailHtml(verifyUrl, fullName),
-    text: `Hi ${fullName || "there"},\n\nWelcome to HTB Consult Academy! Please verify your email address by visiting the link below (expires in 24 hours):\n\n${verifyUrl}\n\nIf you didn't create an account, you can safely ignore this email.\n\nHTB Consult Academy`,
+    text: `Hi ${fullName || "there"},\n\nWelcome to HTB Academy! Please verify your email address by visiting the link below (expires in 24 hours):\n\n${verifyUrl}\n\nIf you didn't create an account, you can safely ignore this email.\n\nHTB Academy`,
   });
 }
 
@@ -126,7 +126,7 @@ router.get("/verify-email", async (req, res) => {
 
     logger.info("Email verified", { email: maskEmail(record.email) });
     return res.json({
-      message: "Email verified successfully! Welcome to HTB Consult Academy.",
+      message: "Email verified successfully! Welcome to HTB Academy.",
       token: authToken,
       user: { id: record.user_id, email: record.email, full_name: record.full_name, role },
     });
@@ -353,9 +353,9 @@ router.post("/forgot-password", async (req, res) => {
         ? "Reminder: HTB Consult Cybersecurity Bootcamp"
         : includeCyberWelcome || whatsappGroupUrl
           ? "Welcome to HTB Consult Cybersecurity Programme — Set Your Password"
-          : "Reset your HTB Consult Academy password",
+          : "Reset your HTB Academy password",
       html: buildResetEmailHtml(resetUrl, user.full_name || "", includeCyberWelcome, whatsappGroupUrl, zoomUrl),
-      text: `Hi ${user.full_name || ""},\n\n${welcomeText}${whatsappText}${zoomText}Click this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore the email.\n\nHTB Consult Academy`,
+      text: `Hi ${user.full_name || ""},\n\n${welcomeText}${whatsappText}${zoomText}Click this link to reset your password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore the email.\n\nHTB Academy`,
     });
 
     return res.json({ message: "If that email is registered, a reset link has been sent." });

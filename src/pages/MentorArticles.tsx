@@ -96,7 +96,7 @@ const MentorArticles = () => {
               <CardContent className="p-12 text-center">
                 <Newspaper size={36} className="mx-auto text-muted-foreground mb-3 opacity-30" />
                 <p className="text-muted-foreground text-sm">You haven't written any articles yet.</p>
-                <p className="text-xs text-muted-foreground mt-1 mb-4">Share your expertise with the HTB Consult community.</p>
+                <p className="text-xs text-muted-foreground mt-1 mb-4">Share your expertise with the HTB Academy community.</p>
                 <Link to="/mentor/articles/new">
                   <Button className="bg-gradient-gold hover:opacity-90 gap-1.5">
                     <Plus size={15} /> Write your first article

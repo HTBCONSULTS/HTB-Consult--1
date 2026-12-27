@@ -16,7 +16,7 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "HTB Consult Academy",
+    name: "HTB Academy",
     url: SITE_ORIGIN,
     parentOrganization: {
       "@type": "Organization",
@@ -58,7 +58,7 @@ export function setSeoMetadata(metadata: SeoMetadata) {
   setMeta("name", "description", metadata.description);
   setMeta("name", "robots", robots);
   setMeta("property", "og:type", metadata.type || "website");
-  setMeta("property", "og:site_name", "HTB Consult Academy");
+  setMeta("property", "og:site_name", "HTB Academy");
   setMeta("property", "og:title", metadata.title);
   setMeta("property", "og:description", metadata.description);
   setMeta("property", "og:url", canonical);

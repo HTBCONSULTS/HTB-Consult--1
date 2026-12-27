@@ -31,7 +31,7 @@ function courseCards(courses = []) {
   const publicCourses = publishedCoursesInDisplayOrder(courses);
   if (!publicCourses.length) return "";
   return `<section aria-labelledby="available-courses"><h2 id="available-courses">Available courses</h2><ul>${publicCourses.map((course) =>
-    `<li><a href="${SITE_ORIGIN}/course/${encodeURIComponent(String(course.id))}">${escapeHtml(course.title)}</a><p>${escapeHtml(course.description || "Explore practical professional training from HTB Consult Academy.")}</p></li>`
+    `<li><a href="${SITE_ORIGIN}/course/${encodeURIComponent(String(course.id))}">${escapeHtml(course.title)}</a><p>${escapeHtml(course.description || "Explore practical professional training from HTB Academy.")}</p></li>`
   ).join("")}</ul></section>`;
 }
 
@@ -91,8 +91,8 @@ async function sendArticlePage(res, pathname, slug) {
     const missing = error?.status === 404;
     sendSeoDocument(res, {
       pathname,
-      title: missing ? "Article not found | HTB Consult Academy" : "Article temporarily unavailable | HTB Consult Academy",
-      description: "Browse practical insights and learning resources from HTB Consult Academy.",
+      title: missing ? "Article not found | HTB Academy" : "Article temporarily unavailable | HTB Academy",
+      description: "Browse practical insights and learning resources from HTB Academy.",
       h1: missing ? "Article not found" : "Article temporarily unavailable",
       body: '<p><a href="/blog">Return to the Academy blog</a></p>',
       status: missing ? 404 : 503,
@@ -103,8 +103,8 @@ async function sendArticlePage(res, pathname, slug) {
   if (!article || article.published === false || !article.title) {
     sendSeoDocument(res, {
       pathname,
-      title: "Article not found | HTB Consult Academy",
-      description: "Browse practical insights and learning resources from HTB Consult Academy.",
+      title: "Article not found | HTB Academy",
+      description: "Browse practical insights and learning resources from HTB Academy.",
       h1: "Article not found",
       body: '<p><a href="/blog">Return to the Academy blog</a></p>',
       status: 404,
@@ -113,7 +113,7 @@ async function sendArticlePage(res, pathname, slug) {
     return;
   }
   const text = stripMarkup(article.content || "");
-  const description = String(article.excerpt || text || `Read ${article.title} from HTB Consult Academy.`).slice(0, 155);
+  const description = String(article.excerpt || text || `Read ${article.title} from HTB Academy.`).slice(0, 155);
   const canonical = `${SITE_ORIGIN}${pathname}`;
   const image = /^https?:\/\//i.test(article.cover_image_url || "") ? article.cover_image_url : undefined;
   const datePublished = article.created_at && !Number.isNaN(Date.parse(article.created_at))
@@ -126,8 +126,8 @@ async function sendArticlePage(res, pathname, slug) {
     description,
     mainEntityOfPage: canonical,
     datePublished,
-    author: { "@type": "Organization", name: article.author_name || "HTB Consult Academy" },
-    publisher: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+    author: { "@type": "Organization", name: article.author_name || "HTB Academy" },
+    publisher: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
     ...(image ? { image } : {}),
   };
   const crumb = breadcrumbSchema([
@@ -155,8 +155,8 @@ async function sendMentorPage(res, pathname, id) {
   } catch {
     sendSeoDocument(res, {
       pathname,
-      title: "Mentor temporarily unavailable | HTB Consult Academy",
-      description: "Meet the HTB Consult Academy mentors supporting professional learning.",
+      title: "Mentor temporarily unavailable | HTB Academy",
+      description: "Meet the HTB Academy mentors supporting professional learning.",
       h1: "Mentor temporarily unavailable",
       status: 503,
       noindex: true,
@@ -169,8 +169,8 @@ async function sendMentorPage(res, pathname, id) {
   if (!mentor || !mentor.name) {
     sendSeoDocument(res, {
       pathname,
-      title: "Mentor not found | HTB Consult Academy",
-      description: "Browse published HTB Consult Academy mentors and courses.",
+      title: "Mentor not found | HTB Academy",
+      description: "Browse published HTB Academy mentors and courses.",
       h1: "Mentor not found",
       body: '<p><a href="/mentors">Browse our mentors</a></p>',
       status: 404,
@@ -179,7 +179,7 @@ async function sendMentorPage(res, pathname, id) {
     return;
   }
   const biography = stripMarkup(mentor.bio || "");
-  const description = String(biography || `${mentor.name}${mentor.title ? ` — ${mentor.title}` : ""} is an HTB Consult Academy industry mentor.`).slice(0, 155);
+  const description = String(biography || `${mentor.name}${mentor.title ? ` — ${mentor.title}` : ""} is an HTB Academy industry mentor.`).slice(0, 155);
   const canonical = `${SITE_ORIGIN}${pathname}`;
   const image = /^https?:\/\//i.test(mentor.avatar_url || "") ? mentor.avatar_url : undefined;
   const person = {
@@ -190,7 +190,7 @@ async function sendMentorPage(res, pathname, id) {
     description,
     url: canonical,
     ...(image ? { image } : {}),
-    worksFor: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+    worksFor: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
   };
   const schema = {
     "@context": "https://schema.org",
@@ -226,8 +226,8 @@ export default async function seoPage(req, res) {
   if (isPrivateRoute(pathname)) {
     sendSeoDocument(res, {
       pathname,
-      title: "Account | HTB Consult Academy",
-      description: "Sign in to access your HTB Consult Academy account.",
+      title: "Account | HTB Academy",
+      description: "Sign in to access your HTB Academy account.",
       h1: "Sign in to continue",
       body: '<p><a href="/auth">Sign in to your Academy account</a></p>',
       noindex: true,
@@ -246,8 +246,8 @@ export default async function seoPage(req, res) {
   if (pathname === "/pay" || pathname === "/pay/thanks") {
     sendSeoDocument(res, {
       pathname,
-      title: "Make a Payment | HTB Consult Academy",
-      description: "Pay HTB Consult Academy securely by card through Stripe.",
+      title: "Make a Payment | HTB Academy",
+      description: "Pay HTB Academy securely by card through Stripe.",
       h1: "Make a payment",
       body: '<p><a href="/contact">Contact us</a> if you have a question about a payment.</p>',
       noindex: true,
@@ -258,8 +258,8 @@ export default async function seoPage(req, res) {
   if (/^\/programmes\/[a-z0-9-]+\/register$/.test(pathname)) {
     sendSeoDocument(res, {
       pathname,
-      title: "Register for a Programme | HTB Consult Academy",
-      description: "Register your interest in an HTB Consult Academy programme. No payment required now.",
+      title: "Register for a Programme | HTB Academy",
+      description: "Register your interest in an HTB Academy programme. No payment required now.",
       h1: "Register for a Programme",
       body: '<p><a href="/services">View all programmes</a></p>',
     });
@@ -274,8 +274,8 @@ export default async function seoPage(req, res) {
 
   sendSeoDocument(res, {
     pathname,
-    title: "Page not found | HTB Consult Academy",
-    description: "The page you requested could not be found. Explore HTB Consult Academy courses and learning pathways.",
+    title: "Page not found | HTB Academy",
+    description: "The page you requested could not be found. Explore HTB Academy courses and learning pathways.",
     h1: "Page not found",
     body: '<p><a href="/courses">Browse Academy courses</a> or <a href="/">return home</a>.</p>',
     status: 404,

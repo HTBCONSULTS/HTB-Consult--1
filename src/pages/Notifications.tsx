@@ -60,7 +60,7 @@ const Notifications = () => {
           <h1 className="text-xl lg:text-2xl font-serif font-bold text-foreground mb-1 flex items-center gap-2">
             <Bell size={22} className="text-primary" /> Notifications
           </h1>
-          <p className="text-muted-foreground text-sm">Your latest activity and updates from HTB Consult</p>
+          <p className="text-muted-foreground text-sm">Your latest activity and updates from HTB Academy</p>
         </motion.div>
 
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="space-y-3">

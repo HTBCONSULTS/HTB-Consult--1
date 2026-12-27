@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Courses", path: "/courses" },
   { label: "Learning Pathways", path: "/services" },
   { label: "Training Calendar", path: "/training-calendar" },
+  { label: "Corporate Training", path: "/corporate-training" },
   { label: "Why HTB Academy", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
@@ -76,7 +77,7 @@ const Navbar = () => {
 
           {/* Logo */}
           <Link to="/" data-htb-nav="brand" className="flex items-center gap-2 shrink-0">
-            <img src={htbLogo} alt="HTB Consult Academy" className="htb20-logo" />
+            <img src={htbLogo} alt="HTB Academy" className="htb20-logo" />
           </Link>
 
           {/* Desktop links */}

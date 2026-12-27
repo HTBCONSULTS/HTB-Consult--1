@@ -20,6 +20,7 @@ import { programmeRegisterHref } from "@/lib/programmes";
 import { useCourses } from "@/hooks/use-courses";
 import { useEnrollments } from "@/hooks/use-enrollments";
 import { useAuth } from "@/contexts/AuthContext";
+import RegisterInterestDialog from "@/components/RegisterInterestDialog";
 import { breadcrumbSchema, courseListSchema, SEO_PAGES, SITE_ORIGIN, setSeoMetadata } from "@/lib/seo";
 import "./LandingV2.css";
 
@@ -106,7 +107,7 @@ function ProgrammePanel({ programme, accent, accentText, registrationHref }: { p
               to={registrationHref}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition-colors shadow-sm"
             >
-              Register Now <ArrowRight size={14} />
+              Register interest <ArrowRight size={14} />
             </Link>
           </div>
         </div>
@@ -182,7 +183,7 @@ function ProgrammePanel({ programme, accent, accentText, registrationHref }: { p
               to={registrationHref}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition-colors shadow-sm"
             >
-              Register Now <ArrowRight size={14} />
+              Register interest <ArrowRight size={14} />
             </Link>
           </div>
         </div>
@@ -219,6 +220,9 @@ const Courses = () => {
   const [sortBy, setSortBy] = useState<SortOption>("numeric");
   const [filters, setFilters] = useState<CatalogueFilters>(EMPTY_FILTERS);
   const [lockedCourse, setLockedCourse] = useState<{ title: string; category: string } | null>(null);
+  const [interestOpen, setInterestOpen] = useState(false);
+  const [interestArea, setInterestArea] = useState("");
+  const openInterest = (label = "") => { setInterestArea(label); setInterestOpen(true); };
 
   // Support ?category= deep-link
   useEffect(() => {
@@ -339,19 +343,19 @@ const Courses = () => {
           <motion.div initial="hidden" animate="visible">
             <motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-primary/30 mb-4 backdrop-blur-md">
               <GraduationCap size={13} className="text-primary" />
-              <span className="text-primary font-semibold tracking-[0.2em] uppercase text-xs">HTB Consult Academy</span>
+              <span className="text-primary font-semibold tracking-[0.2em] uppercase text-xs">HTB Academy</span>
             </motion.div>
             <motion.h1 variants={fadeUp} custom={1} className="text-4xl md:text-5xl lg:text-6xl font-serif font-normal text-white mb-4 text-shadow-lg leading-[1.08] tracking-display">
               Practical Training for <em className="text-gradient-gold not-italic">Professional Growth</em>
             </motion.h1>
             <motion.p variants={fadeUp} custom={2} className="text-lg text-white/85 max-w-2xl leading-relaxed text-shadow">
-              Practical skills training in business analysis, project delivery, digital transformation, and professional development — built from real consulting experience.
+              Practical skills training across six disciplines: business analysis, cybersecurity, agile and project delivery, AI, leadership, and process improvement and change.
             </motion.p>
             {!isLoading && courses && (
               <motion.div variants={fadeUp} custom={3} className="flex items-center gap-2 mt-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-white/15 backdrop-blur-md">
                   <BookOpen size={13} className="text-white/70" />
-                  <span className="text-xs text-white/85">{courses.length} courses available across {FOLDERS.length} pathways</span>
+                  <span className="text-xs text-white/85">{courses.length > 0 ? `${courses.length} course${courses.length === 1 ? "" : "s"} available now · other programmes upcoming` : `${FOLDERS.length} programmes upcoming for 2027 · register your interest`}</span>
                 </div>
               </motion.div>
             )}
@@ -390,12 +394,12 @@ const Courses = () => {
 
                 {/* Flagship programmes heading */}
                 <div className="text-center mb-10">
-                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary mb-3">Our Flagship Programmes</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary mb-3">Our Six Disciplines</p>
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-slate-900 leading-tight">
                     Build Skills. Create Impact. Grow Your Career.
                   </h2>
                   <p className="mt-3 text-sm md:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                    Focused training designed to build practical capability, business impact and career growth.
+                    Courses marked “Available now” can be joined today. Programmes marked “Upcoming” are being prepared for 2027: register your interest and we will contact you when dates are confirmed.
                   </p>
                 </div>
 
@@ -437,7 +441,9 @@ const Courses = () => {
                                   <Badge variant="outline" className={`text-[10px] border ${folder.tagCls} shrink-0`}>
                                     {folder.tag}
                                   </Badge>
-                                  {count > 0 && <span className="text-xs text-slate-500">{count} {count === 1 ? "course" : "courses"}</span>}
+                                  {count > 0
+                                    ? <span className="text-[11px] font-semibold px-2 py-0.5 border border-emerald-600/40 text-emerald-800 bg-emerald-50">Available now · {count} {count === 1 ? "course" : "courses"}</span>
+                                    : <span className="text-[11px] font-semibold px-2 py-0.5 border border-amber-700/40 text-amber-900 bg-amber-50">Upcoming programme</span>}
                                 </div>
                                 <h3 className="text-lg md:text-xl font-semibold text-slate-900 leading-snug mb-2 group-hover:text-slate-700 transition-colors">
                                   {folder.label}
@@ -612,16 +618,31 @@ const Courses = () => {
 
                 {/* Empty state */}
                 {!isLoading && filteredCourses.length === 0 && (
-                  <div className="text-center py-16">
-                    <div className="w-16 h-16 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center mx-auto mb-4">
-                      <BookOpen size={28} className="text-gray-300" />
+                  <div className="text-center py-14 px-4 max-w-xl mx-auto border border-slate-200 bg-slate-50">
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-4">
+                      <CalendarDays size={26} className="text-primary" />
                     </div>
-                    <p className="text-gray-500 mb-2">
-                      {isSearching ? "No courses match your search." : "No courses in this pathway yet."}
-                    </p>
-                    <button onClick={closeFolder} className="text-primary text-sm hover:underline mt-1">
-                      ← Back to all pathways
-                    </button>
+                    {isSearching ? (
+                      <>
+                        <p className="font-semibold text-slate-900 mb-2">No courses match your search.</p>
+                        <p className="text-sm text-slate-600 mb-4">Try another word, or register your interest and tell us what you are looking for.</p>
+                        <div className="flex flex-wrap gap-3 justify-center">
+                          <button type="button" className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold" style={{ background: "#c8a65a", color: "#10233c" }} onClick={() => openInterest("")}>Register interest</button>
+                          <button onClick={closeFolder} className="text-primary text-sm hover:underline">← Back to all pathways</button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 mb-2">Upcoming programme</p>
+                        <p className="font-semibold text-slate-900 mb-2">{activeFolderMeta?.label ?? "This programme"} is being prepared for 2027.</p>
+                        <p className="text-sm text-slate-600 mb-5">No courses are open for enrolment yet. Register your interest and we will contact you when dates, session times and fees are confirmed. Registering interest does not secure a place.</p>
+                        <div className="flex flex-wrap gap-3 justify-center">
+                          <button type="button" className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold" style={{ background: "#c8a65a", color: "#10233c" }} onClick={() => openInterest(activeFolderMeta?.label ?? "")}>Register interest <ArrowRight size={14} /></button>
+                          <Link to="/training-calendar" className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border" style={{ borderColor: "#142d4e", color: "#142d4e" }}>View training calendar</Link>
+                        </div>
+                        <button onClick={closeFolder} className="text-primary text-sm hover:underline mt-5">← Back to all pathways</button>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -799,6 +820,7 @@ const Courses = () => {
       </AnimatePresence>
 
       </div>
+      <RegisterInterestDialog open={interestOpen} onOpenChange={setInterestOpen} defaultArea={interestArea} />
 
     </Layout>
   );
