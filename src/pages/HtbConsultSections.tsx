@@ -25,18 +25,11 @@ const fadeIn = {
 };
 
 /* ── Data ── */
-const stats = [
-  { value: "500+", label: "Professionals Supported" },
-  { value: "15+",  label: "Years Experience" },
-  { value: "98%",  label: "Learner Satisfaction" },
-  { value: "50+",  label: "Organisations Served" },
-];
-
 const pillars = [
   {
     icon: Briefcase,
     title: "Real Consulting Experience",
-    desc: "Built from live project experience across business analysis, delivery and transformation.",
+    desc: "Built from HTB Consult's project and advisory work across business, technology, delivery and change.",
     color: "bg-primary/10 text-primary",
   },
   {
@@ -60,14 +53,14 @@ const pillars = [
 ];
 
 const individuals = [
-  "Build practical skills in business analysis and project delivery",
+  "Build practical skills across business analysis, cybersecurity, delivery, AI, leadership and change",
   "Gain real world understanding of how projects and organisations operate",
   "Improve career positioning through applied knowledge and guidance",
 ];
 
 const organisations = [
   "Strengthen team capability and performance",
-  "Support workforce development in key business areas",
+  "Support workforce development across key business and technology areas",
   "Improve delivery through structured, skills-based training",
 ];
 
@@ -126,31 +119,6 @@ export const HtbConsultSections = () => {
   return (
     <div id="htb-consult" className="scroll-mt-20">
 
-      {/* ─────────────────── STATS (white) ─────────────────── */}
-      <section className="py-16 lg:py-20 bg-white border-y border-slate-200 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(rgba(0,0,0,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.015) 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="container mx-auto px-6 lg:px-12 relative z-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial="hidden" whileInView="visible" viewport={{ once: true }}
-                custom={i} variants={fadeUp}
-                className="text-center"
-              >
-                <p className="text-4xl md:text-5xl font-serif font-bold text-gradient-gold mb-2">{stat.value}</p>
-                <p className="text-sm text-slate-500 font-medium">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ─────────────────── WHO WE ARE (white) ─────────────────── */}
       <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
@@ -180,7 +148,7 @@ export const HtbConsultSections = () => {
             <motion.p variants={fadeUp} custom={2}
               className="text-slate-500 mt-5 max-w-2xl mx-auto text-base leading-relaxed"
             >
-              HTB Consult Academy's programmes reflect how work is actually done across business analysis, project delivery, and digital transformation — grounded, relevant, and aligned with real industry expectations.
+              HTB Academy's programmes reflect how work is actually done across six disciplines: business analysis, cybersecurity, agile and project delivery, AI, leadership, and process improvement and change — grounded, relevant, and aligned with workplace expectations.
             </motion.p>
           </motion.div>
 

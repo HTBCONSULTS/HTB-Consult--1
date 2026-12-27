@@ -59,7 +59,7 @@ const CourseDetail = () => {
     if (data?.course) {
       const course = data.course;
       const pathname = `/course/${encodeURIComponent(String(course.id || id || ""))}`;
-      const description = String(course.description || `Explore ${course.title}, a professional course from HTB Consult Academy.`)
+      const description = String(course.description || `Explore ${course.title}, a professional course from HTB Academy.`)
         .replace(/\s+/g, " ").trim().slice(0, 155);
       const canonical = `${SITE_ORIGIN}${pathname}`;
       const image = course.thumbnail_url && /^https?:\/\//i.test(course.thumbnail_url) ? course.thumbnail_url : undefined;
@@ -78,7 +78,7 @@ const CourseDetail = () => {
           description: course.description || description,
           url: canonical,
           inLanguage: "en-GB",
-          provider: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+          provider: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
           ...(image ? { image } : {}),
           ...(Number.isFinite(price) && !course.is_locked ? {
             offers: {
@@ -94,8 +94,8 @@ const CourseDetail = () => {
       setSeoMetadata({ title: makePageTitle(course.title), description, pathname, image, schemas, noindex: isAdminPreview });
     } else if (isError) {
       setSeoMetadata({
-        title: "Course not found | HTB Consult Academy",
-        description: "Browse professional learning and published courses at HTB Consult Academy.",
+        title: "Course not found | HTB Academy",
+        description: "Browse professional learning and published courses at HTB Academy.",
         pathname: `/course/${encodeURIComponent(String(id || ""))}`,
         noindex: true,
       });
@@ -314,9 +314,9 @@ const CourseDetail = () => {
   /* ── What's included list — from DB, fallback to defaults ── */
   const defaultIncluded = [
     "Live interactive sessions",
-    "Industry case studies & datasets",
-    "BA tools, templates & frameworks",
-    "Simulation exercises",
+    "Case studies and practical scenarios",
+    "Course tools, templates & frameworks",
+    "Practical exercises",
     "Expert feedback & guidance",
     "Community access",
     "Certificate of completion",
@@ -329,8 +329,8 @@ const CourseDetail = () => {
   /* ── Key features in overview grid ── */
   const keyFeatures = [
     { icon: BarChart3, title: "Case Studies", desc: "Industry-based real-world cases" },
-    { icon: Monitor, title: "Simulations", desc: "Interactive BA simulations" },
-    { icon: FileText, title: "Tools & Templates", desc: "Practical BA tools and deliverables" },
+    { icon: Monitor, title: "Simulations", desc: "Interactive practical exercises" },
+    { icon: FileText, title: "Tools & Templates", desc: "Practical tools and templates" },
     { icon: UserCheck, title: "Expert Guidance", desc: "Feedback from industry experts" },
   ];
 
@@ -573,7 +573,7 @@ const CourseDetail = () => {
                         <div>
                           <p className="font-semibold text-foreground text-sm">Capstone Project</p>
                           <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">
-                            Work on an end-to-end BA simulation project and present your solution to a panel of experts.
+                            Complete an end-to-end practical project and present your solution for feedback.
                           </p>
                         </div>
                       </div>
@@ -742,8 +742,8 @@ const CourseDetail = () => {
                 <Award size={26} className="text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-serif font-bold text-white">Ready to apply your BA skills in the real world?</h3>
-                <p className="text-sm text-white/60 mt-0.5">Join the next batch and take the next step in your BA journey.</p>
+                <h3 className="text-lg font-serif font-bold text-white">Ready to apply your skills in the real world?</h3>
+                <p className="text-sm text-white/60 mt-0.5">Join the next batch and take the next step in your professional growth.</p>
               </div>
             </div>
             <div className="flex items-center gap-3 shrink-0">
@@ -868,10 +868,6 @@ const CourseSidebar = ({
             </Button>
           )}
 
-          <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground pt-1">
-            <Shield size={11} />
-            <span>30-Day Money Back Guarantee</span>
-          </div>
         </CardContent>
       </Card>
 

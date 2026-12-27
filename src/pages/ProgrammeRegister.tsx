@@ -60,7 +60,7 @@ const ProgrammeRegister = () => {
   return (
     <div className="cyber-page">
       <header>
-        <Link className="brand" to="/"><img className="academy-logo" src={htbLogo} alt="HTB Consult Academy" /></Link>
+        <Link className="brand" to="/"><img className="academy-logo" src={htbLogo} alt="HTB Academy" /></Link>
         <Link className="back" to="/courses">← Back to courses</Link>
       </header>
       <main>
@@ -83,7 +83,7 @@ const ProgrammeRegister = () => {
                 <label>Full name <b>*</b><input autoComplete="name" placeholder="Your full name" required maxLength={100} name="name" defaultValue={user?.full_name ?? ""} /></label>
                 <label>Email address <b>*</b><input type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} name="email" defaultValue={user?.email ?? ""} /></label>
                 <div className="row"><label>Country of residence <b>*</b><select name="country" defaultValue="" required><option value="" disabled>Select country</option><option>United Kingdom</option><option>Nigeria</option><option>Other</option></select></label><label>Current background <b>*</b><select name="background" defaultValue="" required><option value="" disabled>Select background</option><option>Student</option><option>Graduate</option><option>Career changer</option><option>Working professional</option><option>Business owner</option><option>Other</option></select></label></div>
-                <label>What would you like to achieve? <span className="optional">Optional</span><textarea name="goal" maxLength={1000} placeholder="For example, move into a Business Analyst role within a year." rows={2} /></label>
+                <label>What would you like to achieve? <span className="optional">Optional</span><textarea name="goal" maxLength={1000} placeholder="For example, build confidence in my current role or move into a new field within a year." rows={2} /></label>
                 <div className="trap" aria-hidden="true"><input tabIndex={-1} autoComplete="off" name="website" /></div>
                 <label className="consent"><input type="checkbox" required name="consent" /><span>I agree to HTB Academy contacting me by email about this programme. <Link to="/privacy">How we use your details</Link></span></label>
                 {submitError && <p className="error" role="alert">{submitError}</p>}

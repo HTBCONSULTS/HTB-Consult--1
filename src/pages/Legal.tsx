@@ -32,10 +32,10 @@ const LegalPage = ({ title, intro, children }: { title: string; intro: string; c
 );
 
 export const Privacy = () => (
-  <LegalPage title="Privacy Policy" intro="How HTB Consult Ltd (“HTB Consult Academy”, “we”, “us”) collects, uses and protects your personal data when you use this website and our courses.">
+  <LegalPage title="Privacy Policy" intro="How HTB Consult Ltd (“HTB Academy”, “we”, “us”) collects, uses and protects your personal data when you use this website and our courses.">
     <div>
       <h2>Who we are</h2>
-      <p>HTB Consult Academy is run by HTB Consult Ltd, the data controller for the personal data described here. Contact us about privacy at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or on <a href="tel:+447862056300">+44 7862 056300</a>.</p>
+      <p>HTB Academy is run by HTB Consult Ltd, the data controller for the personal data described here. Contact us about privacy at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or on <a href="tel:+447862056300">+44 7862 056300</a>.</p>
     </div>
     <div>
       <h2>What we collect</h2>
@@ -85,10 +85,10 @@ export const Privacy = () => (
 );
 
 export const Terms = () => (
-  <LegalPage title="Terms & Conditions" intro="These terms apply when you use the HTB Consult Academy website and enrol on our courses. By creating an account or enrolling, you agree to them.">
+  <LegalPage title="Terms & Conditions" intro="These terms apply when you use the HTB Academy website and enrol on our courses. By creating an account or enrolling, you agree to them.">
     <div>
       <h2>About us</h2>
-      <p>HTB Consult Academy is run by HTB Consult Ltd. Contact us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+      <p>HTB Academy is run by HTB Consult Ltd. Contact us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     </div>
     <div>
       <h2>Your account</h2>
@@ -120,7 +120,7 @@ export const Terms = () => (
     </div>
     <div>
       <h2>Certificates and outcomes</h2>
-      <p>Certificates confirm completion of an HTB Consult Academy course. Our training is designed to build practical skills, but we cannot guarantee a particular job, promotion or exam result.</p>
+      <p>Certificates confirm completion of an HTB Academy course. Our training is designed to build practical skills, but we cannot guarantee a particular job, promotion or exam result.</p>
     </div>
     <div>
       <h2>Liability</h2>

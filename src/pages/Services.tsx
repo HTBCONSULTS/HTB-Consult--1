@@ -20,19 +20,18 @@ const stages = [
     iconBg: "bg-blue-600",
     circleBg: "bg-blue-600",
     icon: BookOpen,
-    title: "Foundation Bootcamp",
-    short: "Foundation Bootcamp",
-    desc: "Build a strong foundation in Business Analysis principles, techniques and best practices.",
+    title: "Foundation Learning",
+    short: "Foundation Learning",
+    desc: "Build a confident starting point in the discipline you choose, with core concepts, vocabulary and good practice.",
     bullets: [
-      "Business Analysis Fundamentals",
-      "Requirements Elicitation",
-      "Documentation Techniques",
-      "Process Modelling (BPMN)",
-      "Stakeholder Management",
-      "Agile & Waterfall Basics",
-      "Tools Introduction",
+      "Business analysis and digital transformation basics",
+      "Cybersecurity fundamentals",
+      "Agile, product and project delivery basics",
+      "AI and prompt engineering foundations",
+      "Leadership and communication essentials",
+      "Process improvement and change basics",
     ],
-    outcome: "Strong foundation and core skillset.",
+    outcome: "A strong foundation and core skillset in your chosen discipline.",
     accentText: "text-blue-600",
     accentBorder: "border-blue-100",
   },
@@ -44,19 +43,17 @@ const stages = [
     iconBg: "bg-teal-600",
     circleBg: "bg-teal-600",
     icon: Target,
-    title: "Practical Application & Simulation",
-    short: "Practical Application & Simulation",
-    desc: "Apply your knowledge through hands-on exercises, case studies and real-world simulations.",
+    title: "Practical Application",
+    short: "Practical Application",
+    desc: "Apply what you have learned through hands-on exercises, workshops, case studies and realistic workplace scenarios.",
     bullets: [
-      "Real-world Case Studies",
-      "Requirements Analysis",
-      "Solution Evaluation",
-      "User Stories & Use Cases",
-      "Mock Interviews & Assessments",
-      "Deliverables Simulation",
-      "Tools & Templates Practice",
+      "Guided exercises and workshops",
+      "Realistic case studies and scenarios",
+      "Group discussion and peer learning",
+      "Practical templates and course resources",
+      "Feedback from experienced practitioners",
     ],
-    outcome: "Applied skills through practice and simulation.",
+    outcome: "Applied skills through guided practice.",
     accentText: "text-teal-600",
     accentBorder: "border-teal-100",
   },
@@ -68,19 +65,17 @@ const stages = [
     iconBg: "bg-purple-600",
     circleBg: "bg-purple-600",
     icon: Brain,
-    title: "Domain Specialisation",
-    short: "Domain Specialisation",
-    desc: "Specialise in your industry of choice and deepen your domain knowledge.",
+    title: "Specialisation",
+    short: "Specialisation",
+    desc: "Go deeper in the area that fits your role and ambitions, and build specialist capability.",
     bullets: [
-      "Banking Business Analysis",
-      "Insurance Business Analysis",
-      "Healthcare Business Analysis",
-      "Logistics & Warehouse Analysis",
-      "Other Emerging Domains",
-      "Domain Processes & Regulations",
-      "Industry Case Studies",
+      "Advanced programmes within each discipline",
+      "Sector and industry applications",
+      "Tools, methods and frameworks in depth",
+      "Role-focused learning routes",
+      "Planned advanced programmes, to be announced",
     ],
-    outcome: "Domain expertise and industry-relevant knowledge.",
+    outcome: "Deeper expertise you can apply in your role.",
     accentText: "text-purple-600",
     accentBorder: "border-purple-100",
   },
@@ -92,35 +87,34 @@ const stages = [
     iconBg: "bg-emerald-600",
     circleBg: "bg-emerald-600",
     icon: Users,
-    title: "Industry Project Experience & Mentorship",
-    short: "Industry Project Experience & Mentorship",
-    desc: "Work on real projects with expert mentors and build your professional portfolio to get hired.",
+    title: "Professional Impact",
+    short: "Professional Impact",
+    desc: "Turn learning into results at work, with mentoring, project application and a clear plan for your next career step.",
     bullets: [
-      "Real Industry Projects",
-      "Expert Mentorship",
-      "End-to-End Project Execution",
-      "Portfolio Development",
-      "Career Coaching",
-      "Job Readiness Preparation",
+      "Applying learning to a real work challenge",
+      "Mentoring and professional guidance",
+      "Portfolio and evidence of capability",
+      "Career and development planning",
+      "Continued learning across disciplines",
     ],
-    outcome: "Industry experience and career readiness.",
+    outcome: "Visible professional progress and clear next steps.",
     accentText: "text-emerald-600",
     accentBorder: "border-emerald-100",
   },
 ];
 
 const heroFeatures = [
-  { icon: BarChart3, title: "Structured", desc: "A clear progression from foundation to industry impact." },
-  { icon: Lightbulb, title: "Practical", desc: "Hands-on learning, simulations and real project experience." },
-  { icon: GraduationCap, title: "Career Focused", desc: "Build the skills and confidence to grow and get hired." },
+  { icon: BarChart3, title: "Structured", desc: "A clear progression from foundation to professional impact." },
+  { icon: Lightbulb, title: "Practical", desc: "Hands-on learning, workshops and realistic workplace scenarios." },
+  { icon: GraduationCap, title: "Career Focused", desc: "Build the skills and confidence to grow in your career." },
 ];
 
 const pathOptions = [
   {
     icon: BookOpen,
     stage: "Stage 1",
-    title: "New to Project Management and Digital Transformation",
-    desc: "Start from the beginning and build a strong foundation, step by step.",
+    title: "New to the subject",
+    desc: "Start from the beginning and build a strong foundation in your chosen discipline, step by step.",
     cta: "Start from Stage 1",
     href: "/courses",
     iconBg: "bg-blue-100 text-blue-600",
@@ -128,8 +122,8 @@ const pathOptions = [
   {
     icon: Target,
     stage: "Stage 2",
-    title: "Have Project Management and Digital Transformation",
-    desc: "Strengthen your hands-on experience through practical application and simulation.",
+    title: "Some experience already",
+    desc: "Strengthen your hands-on experience through practical application and guided scenarios.",
     cta: "Start from Stage 2",
     href: "/courses",
     iconBg: "bg-teal-100 text-teal-600",
@@ -137,8 +131,8 @@ const pathOptions = [
   {
     icon: Briefcase,
     stage: "Stage 3",
-    title: "Experienced Project Management and Digital Transformation",
-    desc: "Advance your career with specialisation and real project experience.",
+    title: "Experienced professional",
+    desc: "Advance your career with specialisation, mentoring and applied project work.",
     cta: "Explore Advanced Stages",
     href: "/courses",
     iconBg: "bg-purple-100 text-purple-600",
@@ -183,7 +177,7 @@ const Services = () => {
                 variants={fadeUp} custom={1}
                 className="text-base text-white/65 leading-relaxed mb-8 sm:mb-10 max-w-md"
               >
-                A structured learning pathway designed to turn aspiring Business Analysts into industry-ready professionals.
+                A structured route from foundation to professional impact across all six HTB Academy disciplines: business analysis, cybersecurity, agile and project delivery, AI, leadership, and process improvement and change.
               </motion.p>
 
               {/* Feature highlights */}
@@ -335,10 +329,10 @@ const Services = () => {
               </div>
               <div>
                 <h2 className="text-xl md:text-2xl font-serif font-normal text-white mb-1">
-                  Your future in Business Analysis starts here.
+                  Your next step starts here.
                 </h2>
                 <p className="text-sm text-white/60">
-                  Take the next step in your learning journey and become an industry-ready Business Analyst.
+                  Take the next step in your learning journey and build practical capability in the discipline that fits you.
                 </p>
               </div>
             </div>

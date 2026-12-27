@@ -55,7 +55,7 @@ export const Pay = () => {
         <form onSubmit={submit} className="bg-card border border-white/10 rounded-2xl shadow-xl w-full max-w-md p-8 space-y-5">
           <div className="text-center space-y-1">
             <h1 className="text-2xl font-serif font-bold text-white">Make a payment</h1>
-            <p className="text-sm text-white/50">HTB Consult Academy · secure card payment by Stripe</p>
+            <p className="text-sm text-white/50">HTB Academy · secure card payment by Stripe</p>
           </div>
 
           <div>
@@ -88,7 +88,7 @@ export const Pay = () => {
                 aria-describedby={fixedAmount ? "pay-amount-fixed" : undefined}
               />
             </div>
-            {fixedAmount && <p id="pay-amount-fixed" className="text-xs text-white/50 mt-1.5">This amount is set by HTB Consult Academy.</p>}
+            {fixedAmount && <p id="pay-amount-fixed" className="text-xs text-white/50 mt-1.5">This amount is set by HTB Academy.</p>}
           </div>
           <div>
             <label className="text-xs font-semibold text-white/70 mb-1.5 block" htmlFor="pay-for">What is this payment for? <span className="text-white/40 font-normal">(optional)</span></label>
@@ -145,7 +145,7 @@ export const PayThanks = () => {
               </p>
             </>
           )}
-          <Button asChild variant="outline" className="w-full"><Link to="/">Back to HTB Consult Academy</Link></Button>
+          <Button asChild variant="outline" className="w-full"><Link to="/">Back to HTB Academy</Link></Button>
         </div>
       </div>
     </Layout>

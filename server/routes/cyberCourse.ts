@@ -228,7 +228,7 @@ export function buildInviteEmailHtml(name: string, email: string, password: stri
     `<tr><td style="padding:6px 0;color:rgba(255,255,255,0.55);font-size:13px">${label}</td><td style="padding:6px 0 6px 16px;color:#fff;font-size:14px;font-family:monospace">${escapeHtml(value)}</td></tr>`;
   return `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#0e2a23;font-family:'Segoe UI',Arial,sans-serif">
 <div style="padding:40px 20px"><div style="max-width:520px;margin:0 auto;background:#162f28;border-radius:12px;overflow:hidden">
-<div style="background:linear-gradient(135deg,#e67000,#c85a00);padding:28px 40px;text-align:center"><h1 style="color:#fff;font-size:22px;margin:0">HTB Consult Academy</h1><p style="color:rgba(255,255,255,0.85);font-size:13px;margin:6px 0 0">Cybersecurity Bootcamp</p></div>
+<div style="background:linear-gradient(135deg,#e67000,#c85a00);padding:28px 40px;text-align:center"><h1 style="color:#fff;font-size:22px;margin:0">HTB Academy</h1><p style="color:rgba(255,255,255,0.85);font-size:13px;margin:6px 0 0">Cybersecurity Bootcamp</p></div>
 <div style="padding:32px 40px;color:rgba(255,255,255,0.78);font-size:14px;line-height:1.7">
 <p>Hi ${escapeHtml(name || "there")},</p>
 <p>We've created your HTB Academy account for the Cybersecurity Bootcamp. Sign in with these details:</p>

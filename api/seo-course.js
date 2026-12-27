@@ -21,8 +21,8 @@ export default async function seoCourse(req, res) {
   if (!id || id.includes("/") || id.length > 128) {
     sendSeoDocument(res, {
       pathname: "/course/not-found",
-      title: "Course not found | HTB Consult Academy",
-      description: "Browse professional learning and published courses at HTB Consult Academy.",
+      title: "Course not found | HTB Academy",
+      description: "Browse professional learning and published courses at HTB Academy.",
       h1: "Course not found",
       status: 404,
       noindex: true,
@@ -33,7 +33,7 @@ export default async function seoCourse(req, res) {
   if (requestUrl.searchParams.get("preview") === "1") {
     sendSeoDocument(res, {
       pathname,
-      title: "Administrator course preview | HTB Consult Academy",
+      title: "Administrator course preview | HTB Academy",
       description: "Administrator-only course preview.",
       h1: "Course preview",
       body: '<p>This preview is not indexed. Sign in as an administrator to view unpublished course details.</p>',
@@ -49,8 +49,8 @@ export default async function seoCourse(req, res) {
   } catch {
     sendSeoDocument(res, {
       pathname,
-      title: "Course temporarily unavailable | HTB Consult Academy",
-      description: "This course is temporarily unavailable. Browse published HTB Consult Academy courses.",
+      title: "Course temporarily unavailable | HTB Academy",
+      description: "This course is temporarily unavailable. Browse published HTB Academy courses.",
       h1: "Course temporarily unavailable",
       body: '<p><a href="/courses">Browse all courses</a></p>',
       status: 503,
@@ -65,8 +65,8 @@ export default async function seoCourse(req, res) {
   if (!course || !course.title) {
     sendSeoDocument(res, {
       pathname,
-      title: "Course not found | HTB Consult Academy",
-      description: "Browse professional learning and published courses at HTB Consult Academy.",
+      title: "Course not found | HTB Academy",
+      description: "Browse professional learning and published courses at HTB Academy.",
       h1: "Course not found",
       body: '<p><a href="/courses">Browse all courses</a></p>',
       status: 404,
@@ -75,7 +75,7 @@ export default async function seoCourse(req, res) {
     return;
   }
 
-  const description = String(course.description || `Explore ${course.title}, a professional course from HTB Consult Academy.`).replace(/\s+/g, " ").trim().slice(0, 155);
+  const description = String(course.description || `Explore ${course.title}, a professional course from HTB Academy.`).replace(/\s+/g, " ").trim().slice(0, 155);
   const canonical = `${SITE_ORIGIN}${pathname}`;
   const price = Number(course.price);
   const image = /^https?:\/\//i.test(course.thumbnail_url || "") ? course.thumbnail_url : undefined;
@@ -86,7 +86,7 @@ export default async function seoCourse(req, res) {
     description: String(course.description || description),
     url: canonical,
     inLanguage: "en-GB",
-    provider: { "@type": "Organization", name: "HTB Consult Academy", url: SITE_ORIGIN },
+    provider: { "@type": "Organization", name: "HTB Academy", url: SITE_ORIGIN },
     ...(image ? { image } : {}),
     ...(Number.isFinite(price) && !course.is_locked ? {
       offers: {

@@ -38,3 +38,17 @@
 .htb20-home .htb20-hero{background:linear-gradient(90deg,rgba(247,244,237,.97) 0%,rgba(247,244,237,.9) 38%,rgba(247,244,237,.45) 68%,rgba(247,244,237,.15) 100%),url(/photos/training-room.webp) center/cover no-repeat}
 .htb20-hero-art{background:linear-gradient(rgba(16,35,60,.78),rgba(16,35,60,.88))}
 @media(max-width:900px){.htb20-home .htb20-hero{background:linear-gradient(rgba(247,244,237,.93),rgba(247,244,237,.8)),url(/photos/training-room.webp) center/cover no-repeat}}
+
+/* Hero: professional learning photograph with the brand statement on a navy panel */
+.htb20-home .htb20-hero,.htb20-home .htb20-hero{background:var(--cream)}
+@media(max-width:900px){.htb20-home .htb20-hero{background:var(--cream)}}
+.htb20-home .htb20-hero-art.htb20-hero-photo{padding:0;min-height:430px;background:var(--deep);justify-content:flex-end;border:1px solid var(--line)}
+.htb20-hero-photo:before,.htb20-hero-photo:after{display:none}
+.htb20-hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.htb20-hero-photo .htb20-hero-caption{position:relative;z-index:1;padding:90px 30px 28px;background:linear-gradient(180deg,rgba(16,35,60,0),rgba(16,35,60,.88) 45%,rgba(16,35,60,.96));display:flex;flex-direction:column;gap:10px;text-shadow:none}
+.htb20-hero-photo .htb20-hero-caption:after{content:"";width:72px;height:5px;background:var(--gold);margin-top:6px}
+.htb20-hero-photo .htb20-hero-caption strong{font-size:38px;max-width:none}
+@media(max-width:560px){.htb20-home .htb20-hero-art.htb20-hero-photo{min-height:340px}.htb20-hero-photo .htb20-hero-caption strong{font-size:30px}}
+.htb20-tag.htb20-available{background:#e9f3ec;color:#215f3b;border-color:#b9d9c5}
+.htb20-tag.htb20-upcoming{background:#f7f4ed;color:#82642c;border-color:#e0cfa3}
+.htb20-tag.htb20-available,.htb20-tag.htb20-upcoming{display:inline-block;padding:3px 9px;border:1px solid}

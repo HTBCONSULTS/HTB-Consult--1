@@ -41,6 +41,7 @@ import enrolmentOpsRoutes from "./routes/enrolmentOps.js";
 import { publicRouter as cohortRoutes, adminRouter as adminCohortRoutes } from "./routes/cohorts.js";
 import cyberCourseRoutes, { ensureTables as ensureCyberTables } from "./routes/cyberCourse.js";
 import contactRoutes from "./routes/contact.js";
+import corporateRoutes from "./routes/corporate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -265,6 +266,7 @@ app.use("/api/admin/content", contentAdmin);
 app.use("/api/content", contentPublic);
 app.use("/api/cyber-course", cyberCourseRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/corporate-enquiry", corporateRoutes);
 
 // ── Static files (production) ─────────────────────────────────────────────────
 if (process.env.NODE_ENV === "production") {

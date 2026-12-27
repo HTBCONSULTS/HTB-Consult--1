@@ -75,7 +75,7 @@ describe("Academy SEO server handlers", () => {
     await seoPage({ method: "GET", url: "/api/seo-page?path=%2Fcourses" }, res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain("Business Analysis Courses | HTB Consult Academy");
+    expect(res.body).toContain("Professional Skills Courses | HTB Academy");
     expect(res.body).toContain('<link rel="canonical" href="https://academy.htbconsults.com/courses"');
     expect(res.body).toContain("Learn practical analysis methods.");
     expect(res.body).toContain("Business Analysis &lt;Basics&gt;");
@@ -97,7 +97,7 @@ describe("Academy SEO server handlers", () => {
     await seoCourse({ method: "GET", url: "/api/seo-course?id=course-1" }, res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain("Business Analysis Foundations | HTB Consult Academy");
+    expect(res.body).toContain("Business Analysis Foundations | HTB Academy");
     const schemas = schemasFromHtml(res.body);
     expect(schemas.map((schema) => schema["@type"])).toEqual(["Organization", "BreadcrumbList", "Course"]);
     expect(res.body).toContain('"priceCurrency":"GBP"');

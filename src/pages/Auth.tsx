@@ -15,10 +15,10 @@ import { useAuth, setToken } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 
 const features = [
-  { icon: BookOpen,   text: "Practical & Hands-on Learning",       sub: "Real projects, case studies and simulations." },
-  { icon: Users,      text: "Industry Expert Mentorship",          sub: "Learn from experienced Business Analysts." },
-  { icon: Target,     text: "Structured Learning Pathways",        sub: "Foundation to industry specialisation." },
-  { icon: TrendingUp, text: "Career Growth Focused",               sub: "Build skills and confidence to get hired." },
+  { icon: BookOpen,   text: "Practical & Hands-on Learning",       sub: "Case studies, workshops and guided exercises." },
+  { icon: Users,      text: "Industry Expert Mentorship",          sub: "Learn from experienced practitioners." },
+  { icon: Target,     text: "Structured Learning Pathways",        sub: "From foundation to professional impact." },
+  { icon: TrendingUp, text: "Career Growth Focused",               sub: "Build skills and confidence to grow in your career." },
 ];
 
 const Auth = () => {
@@ -140,7 +140,7 @@ const Auth = () => {
         <div className="relative z-10 flex flex-col h-full p-10 xl:p-14">
           {/* Logo */}
           <Link to="/" className="inline-flex items-center gap-2 mb-12 shrink-0">
-            <img src={htbLogo} alt="HTB Consult Academy" className="h-14 w-auto" />
+            <img src={htbLogo} alt="HTB Academy" className="h-14 w-auto" />
           </Link>
 
           {/* Headline */}
@@ -150,11 +150,11 @@ const Auth = () => {
               <span className="text-xs text-primary/80 uppercase tracking-widest font-medium">Join HTB Academy</span>
             </div>
             <h1 className="text-3xl xl:text-[2.5rem] font-serif font-bold text-white leading-[1.12] mb-4 tracking-tight">
-              Start Your Journey to Becoming an{" "}
-              <span className="text-gradient-gold">Industry-Ready Business Analyst</span>
+              Build skills. Grow mindset.{" "}
+              <span className="text-gradient-gold">Create impact.</span>
             </h1>
             <p className="text-sm text-white/55 leading-relaxed mb-10 max-w-sm">
-              Create your account to access world-class BA training, practical simulations and expert mentorship.
+              Create your account to follow your courses, track your progress and manage your registrations across all six HTB Academy disciplines.
             </p>
 
             {/* Feature list */}
@@ -175,24 +175,6 @@ const Auth = () => {
               })}
             </div>
 
-            {/* Testimonial */}
-            <div className="glass rounded-xl p-5 border border-white/8">
-              <div className="flex gap-1 mb-2">
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.967a1 1 0 00.95.69h4.174c.969 0 1.371 1.24.588 1.81l-3.376 2.452a1 1 0 00-.363 1.118l1.287 3.967c.3.921-.755 1.688-1.54 1.118L10 15.347l-3.957 2.872c-.784.57-1.838-.197-1.539-1.118l1.287-3.967a1 1 0 00-.363-1.118L2.052 9.394c-.783-.57-.38-1.81.588-1.81h4.174a1 1 0 00.95-.69L9.049 2.927z" /></svg>
-                ))}
-              </div>
-              <p className="text-sm text-white/70 italic leading-relaxed mb-3">
-                "HTB Academy gave me the practical skills and confidence I needed to transition into a BA role."
-              </p>
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary">A</div>
-                <div>
-                  <p className="text-xs font-semibold text-white">Aisha M.</p>
-                  <p className="text-[11px] text-white/40">Junior Business Analyst</p>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Back link */}
@@ -211,7 +193,7 @@ const Auth = () => {
         {/* Mobile logo */}
         <div className="lg:hidden mb-8 flex flex-col items-center">
           <Link to="/">
-            <img src={htbLogo} alt="HTB Consult Academy" className="h-10 w-auto mb-2" />
+            <img src={htbLogo} alt="HTB Academy" className="h-10 w-auto mb-2" />
           </Link>
         </div>
 

@@ -49,7 +49,7 @@ const quickLinks = [
   { label: "Courses", path: "/courses" },
   { label: "Learning Pathways", path: "/services" },
   { label: "Training Calendar", path: "/training-calendar" },
-  { label: "Corporate Training", path: "/#corporate" },
+  { label: "Corporate Training", path: "/corporate-training" },
   { label: "Why HTB Academy", path: "/about" },
   { label: "FAQs", path: "/#faq" },
   { label: "Contact", path: "/contact" },
@@ -78,7 +78,7 @@ const Footer = () => {
           {/* Brand column */}
           <div>
             <Link to="/" className="inline-block mb-5">
-              <img src={htbLogo} alt="HTB Consult Academy" className="h-16 w-auto opacity-90 hover:opacity-100 transition-opacity" />
+              <img src={htbLogo} alt="HTB Academy" className="h-16 w-auto opacity-90 hover:opacity-100 transition-opacity" />
             </Link>
             <p className="text-white/40 text-sm leading-relaxed mb-6">
               Build skills. Grow mindset.<br />
@@ -184,7 +184,7 @@ const Footer = () => {
       <div className="relative z-10 border-t border-white/5">
         <div className="container mx-auto px-4 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-white/25">
-            © {new Date().getFullYear()} HTB Consult Academy. All rights reserved.
+            © {new Date().getFullYear()} HTB Academy, operated by HTB Consult Ltd. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Link to="/privacy" className="text-xs text-white/25 hover:text-white/50 transition-colors">Privacy Policy</Link>

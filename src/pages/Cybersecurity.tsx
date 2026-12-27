@@ -43,7 +43,7 @@ const Cybersecurity = () => {
     <div className="cyber-page">
       <header>
         <a className="brand" href="/">
-          <img className="academy-logo" src={htbLogo} alt="HTB Consult Academy" />
+          <img className="academy-logo" src={htbLogo} alt="HTB Academy" />
         </a>
         <a className="back" href="/">← Back to academy</a>
       </header>

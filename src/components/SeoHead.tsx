@@ -20,18 +20,18 @@ export default function SeoHead() {
     } else if (pathname === "/pay" || pathname === "/pay/thanks") {
       setSeoMetadata({
         pathname,
-        title: "Make a Payment | HTB Consult Academy",
-        description: "Pay HTB Consult Academy securely by card through Stripe.",
+        title: "Make a Payment | HTB Academy",
+        description: "Pay HTB Academy securely by card through Stripe.",
         noindex: true,
       });
     } else if (!isCourse && !isArticle) {
       const isPrivate = PRIVATE_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
       setSeoMetadata({
         pathname,
-        title: isPrivate ? "Account | HTB Consult Academy" : "Page not found | HTB Consult Academy",
+        title: isPrivate ? "Account | HTB Academy" : "Page not found | HTB Academy",
         description: isPrivate
-          ? "Sign in to access your HTB Consult Academy account."
-          : "The page you requested could not be found. Explore HTB Consult Academy courses and learning pathways.",
+          ? "Sign in to access your HTB Academy account."
+          : "The page you requested could not be found. Explore HTB Academy courses and learning pathways.",
         noindex: true,
       });
     }
