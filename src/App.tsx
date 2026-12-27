@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import PageLoader from "@/components/PageLoader";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -80,7 +81,7 @@ function AppRoutes() {
   return (
     <>
       <SeoHead />
-      <Suspense fallback={<div role="status" aria-live="polite" className="p-8 text-center text-sm text-muted-foreground">Loading Academy page…</div>}>
+      <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/courses" element={<Courses />} />

@@ -1,3 +1,4 @@
+import PageLoader from "@/components/PageLoader";
 import { ReactNode, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -47,9 +48,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 
   if (authLoading || adminLoading) {
     return (
-      <div data-mode="light" className="portal min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
+      <PageLoader />
     );
   }
   if (!user) return null;
