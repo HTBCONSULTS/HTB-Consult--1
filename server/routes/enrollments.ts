@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "../db.js";
+import { canSelfEnrol } from "../lib/selfEnrol.js";
 import { requireAuth, type AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
@@ -24,9 +25,10 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
   const { course_id } = req.body;
   if (!course_id) return res.status(400).json({ error: "course_id required" });
   try {
-    // Locked courses (e.g. bootcamp days) are opened by an admin, never by self-enrolment.
-    const { rows: locked } = await pool.query("SELECT 1 FROM courses WHERE id::text = $1 AND is_locked = true", [String(course_id)]);
-    if (locked.length) return res.status(403).json({ error: "This course is locked. An admin will give you access." });
+    // Only free, published, unlocked courses can be joined here. Paid places come from a settled order.
+    const { rows: found } = await pool.query("SELECT published, is_locked, price, price_ngn FROM courses WHERE id::text = $1", [String(course_id)]);
+    const decision = canSelfEnrol(found[0]);
+    if (decision.ok === false) return res.status(decision.status).json({ error: decision.error });
     const { rows } = await pool.query(
       `INSERT INTO enrollments (user_id, course_id) VALUES ($1, $2)
        ON CONFLICT (user_id, course_id) DO NOTHING RETURNING *`,
