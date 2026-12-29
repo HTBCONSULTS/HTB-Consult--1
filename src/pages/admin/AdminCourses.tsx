@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Presentation, Lock, LockOpen, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Presentation, Lock, LockOpen, ChevronDown, ChevronUp, ExternalLink, Search, FolderOpen } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -196,6 +196,34 @@ const AdminCourses = () => {
     setShowAdvanced(false);
     setOpen(true);
   };
+
+  const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState("all");
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  // Courses grouped by category, in the order categories are set up. Uncategorised ones go last.
+  const { groups, shown } = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = (courses || []).filter((c: any) =>
+      (catFilter === "all" || (c.category || "Uncategorised") === catFilter) &&
+      (!q || `${c.title} ${c.category ?? ""} ${c.short_description ?? ""}`.toLowerCase().includes(q))
+    );
+    const order = (categoriesData || []).map((c) => c.name);
+    const map = new Map<string, any[]>();
+    for (const c of list) {
+      const k = c.category || "Uncategorised";
+      map.set(k, [...(map.get(k) || []), c]);
+    }
+    const rank = (k: string) => (order.indexOf(k) === -1 ? (k === "Uncategorised" ? 10001 : 10000) : order.indexOf(k));
+    const groups = [...map.entries()]
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+      .map(([name, items]) => ({ name, items: items.sort((a: any, b: any) => String(a.title).localeCompare(String(b.title))) }));
+    return { groups, shown: list.length };
+  }, [courses, categoriesData, search, catFilter]);
+  const categoryNames = useMemo(
+    () => [...new Set([...(categoriesData || []).map((c) => c.name), ...(courses || []).map((c: any) => c.category || "Uncategorised")])],
+    [courses, categoriesData]
+  );
 
   const f = (key: keyof CourseForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [key]: e.target.value });
@@ -454,6 +482,34 @@ const AdminCourses = () => {
           </Dialog>
         </motion.div>
 
+        {/* ── Find a course ───────────────────────────────────────── */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search courses" className="pl-9" />
+            </div>
+            <Select value={catFilter} onValueChange={setCatFilter}>
+              <SelectTrigger className="sm:w-64"><SelectValue placeholder="All categories" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {categoryNames.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {["all", ...categoryNames].map((n) => (
+              <button
+                key={n} type="button" onClick={() => setCatFilter(n)}
+                className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${catFilter === n ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+              >
+                {n === "all" ? "All" : n}
+              </button>
+            ))}
+          </div>
+          {(search || catFilter !== "all") && <p className="text-xs text-muted-foreground">Showing {shown} of {(courses || []).length} courses</p>}
+        </div>
+
         {/* ── Course List ─────────────────────────────────────────── */}
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="space-y-3">
           {isLoading ? (
@@ -463,7 +519,22 @@ const AdminCourses = () => {
               <CardContent className="p-8 text-center text-muted-foreground">No courses yet. Create your first course!</CardContent>
             </Card>
           ) : (
-            (courses || []).map((course: any) => (
+            groups.length === 0 ? (
+              <Card className="border-border bg-card"><CardContent className="p-8 text-center text-muted-foreground">No courses match your search.</CardContent></Card>
+            ) : groups.map((g) => (
+              <section key={g.name} className="space-y-2">
+                <button
+                  type="button" onClick={() => setCollapsed({ ...collapsed, [g.name]: !collapsed[g.name] })}
+                  className="flex w-full items-center gap-2 pt-2 text-left"
+                  aria-expanded={!collapsed[g.name]}
+                >
+                  <FolderOpen size={16} className="text-primary shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground">{g.name}</h2>
+                  <Badge variant="secondary" className="text-[10px]">{g.items.length}</Badge>
+                  <span className="h-px flex-1 bg-border" />
+                  {collapsed[g.name] ? <ChevronDown size={14} className="text-muted-foreground" /> : <ChevronUp size={14} className="text-muted-foreground" />}
+                </button>
+                {!collapsed[g.name] && g.items.map((course: any) => (
               <Card key={course.id} className="border-border bg-card hover:border-primary/20 transition-colors">
                 <CardContent className="p-4 flex items-center gap-4">
                   {/* Thumbnail */}
@@ -541,6 +612,8 @@ const AdminCourses = () => {
                   </div>
                 </CardContent>
               </Card>
+                ))}
+              </section>
             ))
           )}
         </motion.div>
