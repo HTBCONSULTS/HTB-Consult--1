@@ -70,11 +70,10 @@ const Index = () => {
                 <Reveal onLoad index={4}><p className="htb20-note">Structured training, practical application and professional guidance.</p></Reveal>
               </div>
               <Reveal onLoad index={2} className="htb20-hero-art htb20-hero-photo" aria-label="HTB Academy learning pathway">
-                <img src="/photos/training-room.webp" width="900" height="600" fetchPriority="high" decoding="async" alt="A facilitator leading a training session for a room of professionals" />
+                <img src="/photos/training-room-wide.webp" width="1085" height="722" fetchPriority="high" decoding="async" alt="A facilitator leading a training session for a room of professionals" />
                 <div className="htb20-hero-caption">
-                  <span className="htb20-eyebrow">Your next chapter starts here</span>
-                  <strong>Build skills.<br />Grow mindset.<br />Create impact.</strong>
-                  <p>Your ambition. Your pace. Your next step.</p>
+                  <strong>Build skills. Grow mindset. Create impact.</strong>
+                  <span>Your ambition. Your pace. Your next step.</span>
                 </div>
               </Reveal>
             </div>
@@ -170,7 +169,7 @@ const Index = () => {
             </div>
           </section>
 
-          <section className="htb20-contact"><div className="htb20-wrap htb20-contact-inner"><Reveal><span className="htb20-eyebrow">Start a conversation</span><h2>Ready for your next step?</h2><p>Need help choosing a programme? Get in touch with the Academy team.</p><a className="htb20-contact-email" href="mailto:training@htbconsults.com"><Mail size={16} /> training@htbconsults.com</a></Reveal><Reveal index={1} className="htb20-actions"><button type="button" className="htb20-button htb20-gold" onClick={() => openInterest()}>Register your interest <ArrowRight size={16} /></button><Link className="htb20-button htb20-outline" to="/training-calendar">View training calendar</Link></Reveal></div></section>
+          <section className="htb20-contact"><div className="htb20-wrap htb20-contact-inner"><Reveal><span className="htb20-eyebrow">Start a conversation</span><h2>Ready for your next step?</h2><p>Need help choosing a programme? Get in touch with the Academy team.</p><a className="htb20-contact-email" href="mailto:training@htbconsults.com"><Mail size={16} /> training@htbconsults.com</a></Reveal><Reveal index={1} className="htb20-contact-side"><figure className="htb20-photo htb20-photo-small"><img src="/photos/training-room-wide.webp" width="1085" height="722" loading="lazy" decoding="async" alt="A training session in progress at HTB Academy" /></figure><div className="htb20-actions"><button type="button" className="htb20-button htb20-gold" onClick={() => openInterest()}>Register your interest <ArrowRight size={16} /></button><Link className="htb20-button htb20-outline" to="/training-calendar">View training calendar</Link></div></Reveal></div></section>
         </main>
       </div>
       <RegisterInterestDialog open={interestOpen} onOpenChange={setInterestOpen} defaultArea={interestArea} />

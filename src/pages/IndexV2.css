@@ -52,3 +52,21 @@
 .htb20-tag.htb20-available{background:#e9f3ec;color:#215f3b;border-color:#b9d9c5}
 .htb20-tag.htb20-upcoming{background:#f7f4ed;color:#82642c;border-color:#e0cfa3}
 .htb20-tag.htb20-available,.htb20-tag.htb20-upcoming{display:inline-block;padding:3px 9px;border:1px solid}
+
+/* Hero photo: wider, shown whole (3:2) with the statement on a navy strip beneath */
+.htb20-home .htb20-hero-grid{grid-template-columns:.9fr 1.1fr;gap:48px}
+.htb20-home .htb20-hero-art.htb20-hero-photo{min-height:0;padding:0;display:block;background:var(--deep);border:1px solid var(--line)}
+.htb20-hero-photo>img{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:1085/722;object-fit:cover;object-position:center}
+.htb20-hero-photo .htb20-hero-caption:before{content:"";position:absolute;left:0;top:-5px;width:96px;height:5px;background:var(--gold)}
+.htb20-hero-photo .htb20-hero-caption{padding:18px 24px;background:var(--deep);gap:4px;flex-direction:column}
+.htb20-hero-photo .htb20-hero-caption:after{display:none}
+.htb20-hero-photo .htb20-hero-caption strong{font-size:22px;line-height:1.25;color:#fff}
+.htb20-hero-photo .htb20-hero-caption span{color:#d9c58f;font-size:14px}
+@media(max-width:900px){.htb20-home .htb20-hero-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.htb20-hero-photo .htb20-hero-caption strong{font-size:18px}.htb20-home .htb20-hero-art.htb20-hero-photo{min-height:0}}
+/* Smaller photo near the bottom of the page */
+.htb20-contact-side{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.htb20-photo.htb20-photo-small{margin:0;width:100%;max-width:340px}
+.htb20-photo-small img{width:100%;height:auto;aspect-ratio:1085/722;object-fit:cover}
+.htb20-photo-small:after{content:"";position:absolute;left:0;bottom:0;width:48px;height:4px;background:var(--gold)}
+@media(max-width:900px){.htb20-photo.htb20-photo-small{max-width:100%}}
