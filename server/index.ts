@@ -49,7 +49,7 @@ const PORT = process.env.SERVER_PORT || 3001;
 
 // ── Startup env audit ────────────────────────────────────────────────────────
 const REQUIRED_VARS = ["DATABASE_URL", "JWT_SECRET"];
-const OPTIONAL_VARS = ["GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "SMTP_HOST", "FRONTEND_URL"];
+const OPTIONAL_VARS = ["GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "SMTP_HOST", "FRONTEND_URL", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_UPLOAD_PRESET"];
 
 logger.info("=== HTB Consults server starting ===", { NODE_ENV: process.env.NODE_ENV, PORT });
 

@@ -6,11 +6,14 @@ const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
 async function cloudinaryUpload(buffer: Buffer, originalname: string, folder: string, resourceType: "image" | "raw" | "auto" = "auto") {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+  // Trim stray spaces and quotes that often sneak in when a secret is pasted
+  const clean = (v?: string) => (v ?? "").trim().replace(/^["']|["']$/g, "");
+  const cloudName = clean(process.env.CLOUDINARY_CLOUD_NAME);
+  const uploadPreset = clean(process.env.CLOUDINARY_UPLOAD_PRESET);
 
-  if (!cloudName || !uploadPreset) {
-    throw new Error("Cloudinary is not configured on the server.");
+  const missing = [!cloudName && "CLOUDINARY_CLOUD_NAME", !uploadPreset && "CLOUDINARY_UPLOAD_PRESET"].filter(Boolean);
+  if (missing.length) {
+    throw new Error(`Cloudinary is not configured on the server (missing: ${missing.join(", ")}).`);
   }
 
   const formData = new FormData();
@@ -24,7 +27,7 @@ async function cloudinaryUpload(buffer: Buffer, originalname: string, folder: st
 
   if (!res.ok) {
     const err = await res.json().catch(() => null) as any;
-    throw new Error(err?.error?.message || "Cloudinary upload failed");
+    throw new Error(err?.error?.message ? `Cloudinary says: ${err.error.message}` : `Cloudinary upload failed (HTTP ${res.status})`);
   }
 
   return res.json();
