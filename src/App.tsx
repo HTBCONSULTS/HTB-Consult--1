@@ -43,6 +43,7 @@ const AdminEnrollments = lazy(() => import("./pages/admin/AdminEnrollments"));
 const AdminCohorts = lazy(() => import("./pages/admin/AdminCohorts"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminProgrammes = lazy(() => import("./pages/admin/AdminProgrammes"));
+const AdminEnquiries = lazy(() => import("./pages/admin/AdminEnquiries"));
 const AdminArticles = lazy(() => import("./pages/admin/AdminArticles"));
 const AdminArticleEditor = lazy(() => import("./pages/admin/AdminArticleEditor"));
 const AdminCourseResources = lazy(() => import("./pages/admin/AdminCourseResources"));
@@ -119,6 +120,7 @@ function AppRoutes() {
           <Route path="/admin/cybersecurity-course" element={<AdminCyberCourse />} />
           <Route path="/admin/courses/:courseId/resources" element={<AdminCourseResources />} />
           <Route path="/admin/programmes" element={<AdminProgrammes />} />
+          <Route path="/admin/enquiries" element={<AdminEnquiries />} />
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/mentors" element={<AdminMentors />} />
           <Route path="/admin/mentors/:id" element={<AdminMentorDetail />} />

@@ -459,6 +459,25 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_courses_published_created ON courses (created_at DESC) WHERE published = true;
     `,
   },
+  {
+    id: "012_form_submissions",
+    description: "Inbox of every website form submission (contact, corporate enquiry, register interest)",
+    sql: `
+      CREATE TABLE IF NOT EXISTS form_submissions (
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        form_type  TEXT NOT NULL,
+        name       TEXT NOT NULL DEFAULT '',
+        email      TEXT NOT NULL DEFAULT '',
+        summary    TEXT NOT NULL DEFAULT '',
+        payload    JSONB NOT NULL DEFAULT '{}'::jsonb,
+        status     TEXT NOT NULL DEFAULT 'new',
+        emailed    BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_form_submissions_created ON form_submissions (created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_form_submissions_type ON form_submissions (form_type, status);
+    `,
+  },
 ];
 
 /** Runs every migration that has not run yet, oldest first. Returns the ids it applied. */

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
@@ -20,23 +21,28 @@ import { formatMoney, STATUS_LABEL } from "@/lib/money";
 type Status = keyof typeof STATUS_LABEL;
 interface Row {
   id: string; tx_ref: string; amount: string; currency: string; payment_status: Status; method: string; amount_paid: string;
-  amount_refunded: string; balance: string; discount_amount: string; discount_code: string | null; created_at: string;
+  amount_refunded: string; balance: string; discount_amount: string; discount_code: string | null; created_at: string; paid_at?: string | null;
   full_name: string; email: string; course_title: string; cohort_name: string | null;
 }
 interface Detail extends Row { transactions: { id: string; kind: string; amount: string; method: string; reference: string; note: string; created_at: string; recorded_by: string | null }[]; documents: { id: string; kind: string; number: string }[] }
 interface Discount { id: string; code: string; discount_type: "percent" | "fixed"; value: string; currency: string | null; max_uses: number; used_count: number; valid_until: string | null; active: boolean; course_title: string | null }
 
 const m = (n: string | number, c: string) => formatMoney(Number(n), c);
+const dt = (v?: string | null) => (v ? new Date(v).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 function PaymentsTab() {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [status, setStatus] = useState("all");
   const [q, setQ] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openId = searchParams.get("payment");
+  const setOpenId = (id: string | null) => { const n = new URLSearchParams(searchParams); if (id) n.set("payment", id); else n.delete("payment"); setSearchParams(n, { replace: true }); };
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [form, setForm] = useState({ amount: "", reference: "", note: "", revoke: false });
 
-  const list = useQuery({ queryKey: ["fin-payments", status, q], queryFn: () => api.get<Row[]>(`/api/admin/finance/payments?${status !== "all" ? `status=${status}&` : ""}q=${encodeURIComponent(q)}`) });
+  const list = useQuery({ queryKey: ["fin-payments", status, q, from, to], queryFn: () => api.get<Row[]>(`/api/admin/finance/payments?${status !== "all" ? `status=${status}&` : ""}${from ? `from=${from}&` : ""}${to ? `to=${to}&` : ""}q=${encodeURIComponent(q)}`) });
   const detail = useQuery({ queryKey: ["fin-payment", openId], enabled: !!openId, queryFn: () => api.get<Detail>(`/api/admin/finance/payments/${openId}`) });
   const refresh = () => { qc.invalidateQueries({ queryKey: ["fin-payments"] }); qc.invalidateQueries({ queryKey: ["fin-payment"] }); qc.invalidateQueries({ queryKey: ["fin-balances"] }); };
   const act = useMutation({
@@ -54,12 +60,15 @@ function PaymentsTab() {
           <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">All statuses</SelectItem>{Object.entries(STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
         </Select>
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">From <Input type="date" className="h-10 w-40" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">To <Input type="date" className="h-10 w-40" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        {(from || to) && <Button size="sm" variant="ghost" onClick={() => { setFrom(""); setTo(""); }}>Clear dates</Button>}
       </div>
       {list.isLoading ? <Skeleton className="h-40 w-full" /> : (list.data ?? []).length === 0 ? <Card><CardContent className="p-8 text-center text-muted-foreground">No payments found.</CardContent></Card> : (
         <div className="space-y-2">
           {list.data!.map((p) => (
             <Card key={p.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setOpenId(p.id)}><CardContent className="p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0"><p className="font-medium truncate">{p.full_name} <span className="text-xs text-muted-foreground">{p.email}</span></p><p className="text-xs text-muted-foreground">{p.course_title}{p.cohort_name ? ` · ${p.cohort_name}` : ""} · {p.method.replace("_", " ")}</p></div>
+              <div className="min-w-0"><p className="font-medium truncate">{p.full_name} <span className="text-xs text-muted-foreground">{p.email}</span></p><p className="text-xs text-muted-foreground">{p.course_title}{p.cohort_name ? ` · ${p.cohort_name}` : ""} · {p.method.replace("_", " ")}</p><p className="text-xs text-muted-foreground">Ordered {dt(p.created_at)}{p.paid_at ? ` · Paid ${dt(p.paid_at)}` : ""}</p></div>
               <div className="flex items-center gap-3 text-sm"><span>{m(p.amount_paid, p.currency)} / {m(p.amount, p.currency)}</span><Badge>{STATUS_LABEL[p.payment_status]}</Badge></div>
             </CardContent></Card>
           ))}
@@ -72,10 +81,11 @@ function PaymentsTab() {
           {!d ? <Skeleton className="h-32 w-full" /> : (
             <div className="space-y-4 text-sm">
               <div><p className="font-medium">{d.full_name} · {d.course_title}</p>
+                <p className="text-xs text-muted-foreground">{d.email} · Ordered {dt(d.created_at)}</p>
                 <p className="text-muted-foreground">Due {m(d.amount, d.currency)} · paid {m(d.amount_paid, d.currency)} · refunded {m(d.amount_refunded, d.currency)} · <Badge>{STATUS_LABEL[d.payment_status]}</Badge></p></div>
               {d.documents.length > 0 && <div className="flex flex-wrap gap-2">{d.documents.map((x) => <Link key={x.id} to={`/document/${x.id}`} className="rounded border px-2 py-0.5 text-xs hover:bg-muted">{x.number}</Link>)}</div>}
               <ul className="divide-y rounded border">{d.transactions.length === 0 ? <li className="p-2 text-muted-foreground">No money recorded yet.</li> : d.transactions.map((t) => (
-                <li key={t.id} className="p-2 flex justify-between gap-2"><span>{t.kind === "refund" ? "Refund" : "Payment"} · {t.method.replace("_", " ")}{t.reference ? ` · ${t.reference}` : ""}{t.note ? ` · ${t.note}` : ""}</span><span className={t.kind === "refund" ? "text-destructive" : ""}>{t.kind === "refund" ? "-" : ""}{m(t.amount, d.currency)}</span></li>
+                <li key={t.id} className="p-2 flex justify-between gap-2"><span><span className="text-xs text-muted-foreground block">{dt(t.created_at)}</span>{t.kind === "refund" ? "Refund" : "Payment"} · {t.method.replace("_", " ")}{t.reference ? ` · ${t.reference}` : ""}{t.note ? ` · ${t.note}` : ""}</span><span className={t.kind === "refund" ? "text-destructive" : ""}>{t.kind === "refund" ? "-" : ""}{m(t.amount, d.currency)}</span></li>
               ))}</ul>
               <div className="space-y-2 rounded border p-3">
                 <div className="grid grid-cols-2 gap-2">

@@ -119,9 +119,11 @@ export default function AdminDashboard() {
                 <Panel title="Recent payments" action={{ to: "/admin/finance", label: "All" }}>
                   {data.recent_payments.length === 0 ? <p className="text-sm text-muted-foreground"><CreditCard size={14} className="inline mr-1.5 text-primary" />No payments yet.</p> : (
                     <ul className="divide-y divide-border">{data.recent_payments.map((p) => (
-                      <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                        <span className="min-w-0"><span className="block truncate font-medium">{p.full_name}</span><span className="block truncate text-xs text-muted-foreground">{p.course_title}</span></span>
-                        <span className="shrink-0 text-right"><span className="block tabular-nums">{formatMoney(Number(p.amount), p.currency)}</span><span className="block text-xs text-muted-foreground">{STATUS_LABEL[p.payment_status]}</span></span>
+                      <li key={p.id}>
+                        <Link to={`/admin/finance?payment=${p.id}`} className="flex items-center justify-between gap-2 py-2 text-sm hover:bg-muted/40 rounded">
+                          <span className="min-w-0"><span className="block truncate font-medium">{p.full_name}</span><span className="block truncate text-xs text-muted-foreground">{p.course_title}</span><span className="block text-[11px] text-muted-foreground">{new Date(p.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span></span>
+                          <span className="shrink-0 text-right"><span className="block tabular-nums">{formatMoney(Number(p.amount), p.currency)}</span><span className="block text-xs text-muted-foreground">{STATUS_LABEL[p.payment_status]}</span></span>
+                        </Link>
                       </li>
                     ))}</ul>
                   )}

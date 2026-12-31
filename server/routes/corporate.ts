@@ -2,6 +2,7 @@ import { Router } from "express";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { sendEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { saveSubmission, markEmailed } from "../lib/formSubmissions.js";
 
 const router = Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,6 +66,13 @@ router.post("/", limiter, async (req, res) => {
     ["Training areas", disciplines.join("; ")], ["Participants", size], ["Delivery", delivery], ["Location", location || "Not given"], ["Timeframe", timeframe || "Not given"],
   ];
   const to = process.env.CONTACT_TO || "training@htbconsults.com";
+  const savedId = await saveSubmission({
+    formType: "corporate",
+    name,
+    email,
+    summary: `${org} · ${size} · ${disciplines.join("; ")}`,
+    payload: Object.fromEntries([...rows, ["Objectives", objectives]]),
+  });
   try {
     const sent = await sendEmail({
       to,
@@ -73,10 +81,12 @@ router.post("/", limiter, async (req, res) => {
       html: `<h2>Corporate training enquiry</h2><table cellpadding="6">${rows.map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v)}</td></tr>`).join("")}</table><p><strong>Objectives</strong></p><p style="white-space:pre-wrap">${esc(objectives)}</p><hr><p style="color:#888;font-size:12px">Sent from the corporate training form on academy.htbconsults.com. Reply to this email to respond to ${esc(name)}.</p>`,
       text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nObjectives:\n${objectives}`,
     });
-    if (!sent) return res.status(503).json({ error: "We couldn't send your enquiry right now. Please email training@htbconsults.com." });
+    if (sent) await markEmailed(savedId);
+    if (!sent && !savedId) return res.status(503).json({ error: "We couldn't send your enquiry right now. Please email training@htbconsults.com." });
     return res.json({ ok: true });
   } catch (err: any) {
     logger.error("Corporate enquiry email failed", { message: err?.message });
+    if (savedId) return res.json({ ok: true });
     return res.status(502).json({ error: "We couldn't send your enquiry right now. Please email training@htbconsults.com." });
   }
 });

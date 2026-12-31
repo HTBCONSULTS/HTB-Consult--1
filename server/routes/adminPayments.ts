@@ -23,16 +23,20 @@ router.get("/payments", view, async (req, res) => {
   const status = typeof req.query.status === "string" ? req.query.status : null;
   if (status && !(PAYMENT_STATUSES as string[]).includes(status)) return res.status(400).json({ error: "Unknown status" });
   const q = typeof req.query.q === "string" && req.query.q.trim() ? `%${req.query.q.trim()}%` : null;
+  const from = typeof req.query.from === "string" && DATE.test(req.query.from) ? req.query.from : null;
+  const to = typeof req.query.to === "string" && DATE.test(req.query.to) ? req.query.to : null;
   try {
     const { rows } = await pool.query(
       `SELECT p.id, p.tx_ref, p.amount, p.currency, p.payment_status, p.method, p.amount_paid, p.amount_refunded,
               GREATEST(p.amount - p.amount_paid, 0) AS balance, p.list_amount, p.discount_amount, p.created_at,
+              (SELECT max(t.created_at) FROM payment_transactions t WHERE t.payment_id = p.id AND t.kind = 'payment') AS paid_at,
               u.full_name, u.email, c.title AS course_title, ch.name AS cohort_name, d.code AS discount_code
        FROM course_payments p JOIN users u ON u.id = p.user_id JOIN courses c ON c.id = p.course_id
        LEFT JOIN cohorts ch ON ch.id = p.cohort_id LEFT JOIN discount_codes d ON d.id = p.discount_code_id
        WHERE ($1::text IS NULL OR p.payment_status = $1) AND ($2::text IS NULL OR u.email ILIKE $2 OR u.full_name ILIKE $2 OR p.tx_ref ILIKE $2)
+         AND ($3::date IS NULL OR p.created_at >= $3::date) AND ($4::date IS NULL OR p.created_at < ($4::date + 1))
        ORDER BY p.created_at DESC LIMIT 500`,
-      [status, q]
+      [status, q, from, to]
     );
     return res.json(rows);
   } catch {

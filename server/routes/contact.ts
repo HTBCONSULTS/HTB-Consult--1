@@ -2,6 +2,7 @@ import { Router } from "express";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { sendEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { saveSubmission, markEmailed } from "../lib/formSubmissions.js";
 
 const router = Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,6 +36,7 @@ router.post("/", contactLimiter, async (req, res) => {
   if (!m || m.length > 5000) return res.status(400).json({ error: "Please enter a message (up to 5000 characters)." });
 
   const to = process.env.CONTACT_TO || "training@htbconsults.com";
+  const savedId = await saveSubmission({ formType: "contact", name: n, email: e, summary: s || m, payload: { name: n, email: e, subject: s, message: m } });
   try {
     const sent = await sendEmail({
       to,
@@ -43,10 +45,13 @@ router.post("/", contactLimiter, async (req, res) => {
       html: `<p><strong>From:</strong> ${esc(n)} &lt;${esc(e)}&gt;</p>${s ? `<p><strong>Subject:</strong> ${esc(s)}</p>` : ""}<p style="white-space:pre-wrap">${esc(m)}</p><hr><p style="color:#888;font-size:12px">Sent from the contact form on academy.htbconsults.com. Reply to this email to answer ${esc(n)}.</p>`,
       text: `From: ${n} <${e}>\n${s ? `Subject: ${s}\n` : ""}\n${m}`,
     });
-    if (!sent) return res.status(503).json({ error: "We couldn't send your message right now. Please email training@htbconsults.com." });
+    if (sent) await markEmailed(savedId);
+    // The message is saved even when the email fails, so the team can still read it in the admin.
+    if (!sent && !savedId) return res.status(503).json({ error: "We couldn't send your message right now. Please email training@htbconsults.com." });
     return res.json({ ok: true });
   } catch (err: any) {
     logger.error("Contact form email failed", { message: err?.message });
+    if (savedId) return res.json({ ok: true });
     return res.status(502).json({ error: "We couldn't send your message right now. Please email training@htbconsults.com." });
   }
 });
