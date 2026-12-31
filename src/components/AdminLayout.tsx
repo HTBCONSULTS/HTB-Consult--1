@@ -3,7 +3,7 @@ import { ReactNode, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, FolderOpen,
-  ChevronLeft, Shield, UserCog, CalendarDays, Sun, Moon, LogOut, Newspaper, FileText, Award, CreditCard, ClipboardList, ShieldCheck, Mail
+  ChevronLeft, Layers, Shield, UserCog, CalendarDays, Sun, Moon, LogOut, Newspaper, FileText, Award, CreditCard, Mail
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/use-admin";
@@ -13,14 +13,11 @@ import { useTheme } from "@/contexts/ThemeContext";
 const adminGroups = [
   { title: "Admin", links: [{ icon: LayoutDashboard, label: "Overview", path: "/admin", exact: true }] },
   { title: "Learning", links: [
+    { icon: Layers, label: "Programmes", path: "/admin/programmes" },
     { icon: FolderOpen, label: "Categories", path: "/admin/categories" },
     { icon: BookOpen, label: "Courses", path: "/admin/courses" },
     { icon: FileText, label: "Resources", path: "/admin/resources" },
     { icon: Award, label: "Certificates", path: "/admin/certificates" },
-  ] },
-  { title: "Cybersecurity", links: [
-    { icon: ShieldCheck, label: "Bootcamp Course", path: "/admin/cybersecurity-course" },
-    { icon: ClipboardList, label: "Programme registrations", path: "/admin/cybersecurity-interests" },
   ] },
   { title: "People", links: [
     { icon: UserCog, label: "Users", path: "/admin/users" },
