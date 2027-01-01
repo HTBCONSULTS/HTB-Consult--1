@@ -6,7 +6,6 @@ import SidebarLayout from "./SidebarLayout";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppButton from "./WhatsAppButton";
-import ChristmasBadge from "./ChristmasBadge";
 import SiteBanner from "./SiteBanner";
 
 const PublicLayout = ({ children }: { children: ReactNode }) => {
@@ -23,7 +22,6 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
     <main id="main-content" tabIndex={-1} className="flex-1 pt-[72px] outline-none"><SiteBanner />{children}</main>
     <Footer />
     <WhatsAppButton />
-    <ChristmasBadge />
   </div>
   );
 };
