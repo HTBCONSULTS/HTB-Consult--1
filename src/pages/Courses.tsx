@@ -15,6 +15,7 @@ import {
   DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Layout from "@/components/Layout";
+import { Btn, BenefitStrip, PageHero } from "@/components/public/PublicShell";
 import { fadeUp } from "@/lib/animations";
 import { programmeRegisterHref } from "@/lib/programmes";
 import { useCourses } from "@/hooks/use-courses";
@@ -216,6 +217,7 @@ const Courses = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
+  const [folderFilter, setFolderFilter] = useState<"all" | "units" | "upcoming">("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortOption>("numeric");
   const [filters, setFilters] = useState<CatalogueFilters>(EMPTY_FILTERS);
@@ -321,52 +323,28 @@ const Courses = () => {
       <div className="htb20-landing-page">
 
       {/* ── Hero Header ─────────────────────────────────────── */}
-      <section className="relative py-20 lg:py-28 overflow-hidden -mt-[72px] pt-[140px] lg:pt-[160px]">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1280&q=72&auto=format&fit=crop"
-            srcSet="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=768&q=72&auto=format&fit=crop 768w, https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1280&q=72&auto=format&fit=crop 1280w"
-            sizes="100vw"
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 " style={{ background: "hsl(var(--hero-overlay) / 0.5)" }} />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to right, hsl(var(--hero-gradient-from) / 0.9), hsl(var(--hero-gradient-from) / 0.6) 60%, hsl(var(--hero-gradient-from) / 0.3))" }} />
-          <div className="absolute inset-0 grid-pattern opacity-20" />
-        </div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full bg-primary/6 blur-[100px]" />
-
-        <div className="container mx-auto px-4 lg:px-8 relative z-10">
-          <motion.div initial="hidden" animate="visible">
-            <motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-primary/30 mb-4 backdrop-blur-md">
-              <GraduationCap size={13} className="text-primary" />
-              <span className="text-primary font-semibold tracking-[0.2em] uppercase text-xs">HTB Academy</span>
-            </motion.div>
-            <motion.h1 variants={fadeUp} custom={1} className="text-4xl md:text-5xl lg:text-6xl font-serif font-normal text-white mb-4 text-shadow-lg leading-[1.08] tracking-display">
-              Practical Training for <em className="text-gradient-gold not-italic">Professional Growth</em>
-            </motion.h1>
-            <motion.p variants={fadeUp} custom={2} className="text-lg text-white/85 max-w-2xl leading-relaxed text-shadow">
-              Practical skills training across six disciplines: business analysis, cybersecurity, agile and project delivery, AI, leadership, and process improvement and change.
-            </motion.p>
-            {!isLoading && courses && (
-              <motion.div variants={fadeUp} custom={3} className="flex items-center gap-2 mt-5">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-white/15 backdrop-blur-md">
-                  <BookOpen size={13} className="text-white/70" />
-                  <span className="text-xs text-white/85">{courses.length > 0 ? `${courses.length} course${courses.length === 1 ? "" : "s"} available now · other programmes upcoming` : `${FOLDERS.length} programmes upcoming for 2027 · register your interest`}</span>
-                </div>
-              </motion.div>
-            )}
-          </motion.div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-background to-transparent" />
-      </section>
+      <div className="pp">
+        <PageHero
+          crumbs={[{ label: "Home", to: "/" }, { label: "Courses" }]}
+          eyebrow="Explore our programmes"
+          title="Practical training for professional growth."
+          intro="Practical skills training across six disciplines: business analysis, cybersecurity, agile and project delivery, AI, leadership, and process improvement and change."
+          actions={[{ label: "Explore programmes", href: "#programmes", arrow: true }, { label: "View training calendar", to: "/training-calendar", variant: "outline" }]}
+          image="/photos/training-room.webp"
+          alt="Learners taking part in a practical training session."
+          caption="Build skills. Grow mindset. Create impact."
+          captionSub={!isLoading && courses && courses.length > 0 ? `${courses.length} course${courses.length === 1 ? "" : "s"} available now · other programmes upcoming` : `${FOLDERS.length} programmes upcoming for 2027 · register your interest`}
+        />
+        <BenefitStrip items={[
+          { title: "Learn with structure", text: "Clear routes across six disciplines." },
+          { title: "Apply what you learn", text: "Scenarios, case studies and workshops." },
+          { title: "Fit learning around your life", text: "Self-paced and live formats." },
+        ]} />
+      </div>
 
       {/* ── Main Content Area ────────────────────────────────── */}
       <section className="py-12 lg:py-16 relative bg-white min-h-[50vh]">
-        <div className="container mx-auto px-4 lg:px-8 relative z-10">
+        <div className="pp-wrap relative z-10">
 
           <AnimatePresence mode="wait">
 
@@ -381,95 +359,58 @@ const Courses = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
               >
-                {/* Global search */}
-                <div className="relative max-w-lg mb-10">
-                  <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search across all pathways…"
-                    className="w-full pl-11 pr-4 py-3 bg-gray-100 border border-gray-200 rounded-xl text-sm placeholder:text-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 transition-all"
-                  />
-                </div>
-
-                {/* Flagship programmes heading */}
-                <div className="text-center mb-10">
-                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary mb-3">Our Six Disciplines</p>
-                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-slate-900 leading-tight">
-                    Build Skills. Create Impact. Grow Your Career.
-                  </h2>
-                  <p className="mt-3 text-sm md:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                    Courses marked “Available now” can be joined today. Programmes marked “Upcoming” are being prepared for 2027: register your interest and we will contact you when dates are confirmed.
-                  </p>
-                </div>
-
-                {/* Folder card grid */}
-                {isLoading ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Skeleton key={i} className="h-64 w-full rounded-2xl" />
-                    ))}
+                <div className="pp" id="programmes" style={{ scrollMarginTop: 90 }}>
+                  <div className="pp-head">
+                    <span className="pp-eyebrow">Our six disciplines</span>
+                    <h2>Find the direction that fits you.</h2>
+                    <p>Courses marked “Available now” can be joined today. Programmes marked “Upcoming” are being prepared for 2027: register your interest and we will contact you when dates are confirmed.</p>
                   </div>
-                ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {FOLDERS.map((folder, i) => {
-                      const Icon = folder.icon;
-                      const count = folderCounts[folder.key] ?? 0;
-                      return (
-                        <motion.div
-                          key={folder.key}
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{ once: true }}
-                          variants={fadeUp}
-                          custom={i}
-                        >
-                          <button
-                            onClick={() => openFolder(folder.key)}
-                            className={`w-full text-left pathway-card-${folder.tone} ${folder.surface} rounded-2xl border ${folder.borderIdle} ${folder.borderHover} ${folder.glow} overflow-hidden h-full flex flex-col transition-all duration-300 group card-lift`}
-                          >
-                            {/* Coloured accent strip */}
-                            <div className="h-0.5 w-full" style={{ background: folder.accent }} />
-
-                            <div className="p-6 md:p-7 flex-1 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 gap-y-5">
-                              <div className={`w-12 h-12 rounded-xl ${folder.iconBg} flex items-center justify-center shrink-0`}>
-                                <Icon size={22} className={folder.iconColor} />
-                              </div>
-
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap mb-2">
-                                  <Badge variant="outline" className={`text-[10px] border ${folder.tagCls} shrink-0`}>
-                                    {folder.tag}
-                                  </Badge>
-                                  {count > 0
-                                    ? <span className="text-[11px] font-semibold px-2 py-0.5 border border-emerald-600/40 text-emerald-800 bg-emerald-50">Available now · {count} {count === 1 ? "course" : "courses"}</span>
-                                    : <span className="text-[11px] font-semibold px-2 py-0.5 border border-amber-700/40 text-amber-900 bg-amber-50">Upcoming programme</span>}
-                                </div>
-                                <h3 className="text-lg md:text-xl font-semibold text-slate-900 leading-snug mb-2 group-hover:text-slate-700 transition-colors">
-                                  {folder.label}
-                                </h3>
-                                <p className="text-sm text-slate-600 leading-relaxed">
-                                  {folder.description}
-                                </p>
-                              </div>
-
-                              <div className="col-span-2 flex items-start gap-3 border-t border-slate-200/80 pt-4">
-                                <Users size={18} className="text-slate-700 mt-0.5 shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-semibold text-slate-800 mb-0.5">Ideal for</p>
-                                  <p className="text-sm text-slate-600 leading-relaxed">{folder.audience}</p>
-                                </div>
-                                <span className={`w-9 h-9 rounded-full ${folder.iconBg} ${folder.iconColor} flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform`}>
-                                  <ChevronRight size={17} />
-                                </span>
-                              </div>
+                  <div className="pp-toolbar">
+                    <div className="pp-filters" role="group" aria-label="Filter programmes">
+                      {([["all", `All programmes (${FOLDERS.length})`], ["units", `With learning units (${FOLDERS.filter((f) => (folderCounts[f.key] ?? 0) > 0).length})`], ["upcoming", `Upcoming (${FOLDERS.filter((f) => (folderCounts[f.key] ?? 0) === 0).length})`]] as const).map(([k, label]) => (
+                        <button key={k} type="button" className="pp-filter" aria-pressed={folderFilter === k} onClick={() => setFolderFilter(k)}>{label}</button>
+                      ))}
+                    </div>
+                    <label className="pp-search">
+                      <Search size={15} aria-hidden="true" />
+                      <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search across all pathways…" aria-label="Search programmes" />
+                    </label>
+                  </div>
+                  <p className="pp-results">Registering interest does not secure a place.</p>
+                  {isLoading ? (
+                    <div className="pp-grid pp-grid-3">
+                      {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-none" />)}
+                    </div>
+                  ) : (
+                    <div className="pp-grid pp-grid-3">
+                      {FOLDERS.filter((f) => folderFilter === "all" || (folderFilter === "units" ? (folderCounts[f.key] ?? 0) > 0 : (folderCounts[f.key] ?? 0) === 0)).map((folder) => {
+                        const count = folderCounts[folder.key] ?? 0;
+                        const format = folder.key.startsWith("Business Analysis") ? "Self-paced learning & live bootcamp" : folder.key.startsWith("Cybersecurity") ? "Five-day live bootcamp" : "Planned live workshops";
+                        return (
+                          <article key={folder.key} className={`pp-card pp-prog${count > 0 ? " pp-navy-top" : ""}`}>
+                            <span className={`pp-chip${count > 0 ? " pp-live" : ""}`}>{count > 0 ? `Available now · ${count} ${count === 1 ? "course" : "courses"}` : "Upcoming programme"}</span>
+                            <h3>{folder.label}</h3>
+                            <p>{folder.description}</p>
+                            <dl>
+                              <div><dt>Format: </dt><dd>{format}</dd></div>
+                              <div><dt>Ideal for: </dt><dd>{folder.audience}</dd></div>
+                            </dl>
+                            <div className="pp-prog-foot">
+                              <button type="button" className="pp-link" onClick={() => openFolder(folder.key)}>View programme →</button>
+                              <button type="button" className="pp-btn pp-btn-outline pp-btn-sm" onClick={() => openInterest(folder.label)}>Register interest</button>
                             </div>
-                          </button>
-                        </motion.div>
-                      );
-                    })}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div className="pp-cta" style={{ marginTop: 44 }}>
+                    <div className="pp-wrap pp-cta-inner">
+                      <div><h2>Not sure where to begin?</h2><p>Explore the learning pathways or talk to our team and we will help you choose.</p></div>
+                      <div className="pp-actions"><Btn label="Learning pathways" to="/services" arrow /><Btn label="Contact us" to="/contact" variant="outline" /></div>
+                    </div>
                   </div>
-                )}
+                </div>
               </motion.div>
             )}
 
